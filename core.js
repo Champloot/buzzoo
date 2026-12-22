@@ -17,7 +17,13 @@ const ROOMS=[
  {name:'Горка',chud:[30,120],solid:[[0,6,6,12],[16,15,16,3],[16,13,2,1],[16,14,1,1],[26,0,1,12]],water:[[6,16,10,2]],
   gir:[{x:230,y:250,dir:-1,st:0}],dillo:[[80,120,1]],plate:[350,300],gate:[26,12,3],exit:[600,300]},
  {name:'Все вместе',chud:[215,260],solid:[[0,13,13,5],[5,12,1,1],[6,7,6,1],[9,5,3,1],[11,6,1,1],[25,15,7,3],[27,0,1,12]],water:[[13,16,12,2]],
-  gir:[{x:356,y:260,dir:-1,st:2}],koa:[{x:18,y:260,h:140,dir:1}],ele:[{x:180,y:260}],dillo:[[240,260,-1]],plate:[210,140],gate:[27,12,3],exit:[600,300]}
+  gir:[{x:356,y:260,dir:-1,st:2}],koa:[{x:18,y:260,h:140,dir:1}],ele:[{x:180,y:260}],dillo:[[240,260,-1]],plate:[210,140],gate:[27,12,3],exit:[600,300]},
+ {name:'Навстречу',chud:[25,260],solid:[[0,13,3,5],[6,13,2,5],[11,12,2,6],[20,14,12,4]],water:[[3,16,3,2],[8,16,3,2],[13,16,7,2]],
+  gir:[{x:266,y:240,dir:-1,st:1},{x:111,y:260,dir:1,st:1}],exit:[600,280]},
+ {name:'Высокая дверь',solid:[[0,13,9,5],[9,15,5,3],[14,8,18,10],[14,0,1,5]],water:[],chud:[85,260],exit:[600,160],ele:[{x:140,y:260}],koa:[{x:236,y:300,h:120,dir:1}],plate:[45,260],gate:[14,5,3],dillo:[[205,300,-1]]},
+ {name:'Сквозняк',solid:[[0,14,9,4],[9,13,9,5],[18,14,14,4],[19,0,1,11]],water:[],chud:[115,280],exit:[600,280],ele:[{x:294,y:260}],dillo:[[535,280,1]],plate:[50,280],gate:[19,11,3]},
+ {name:'Мимо кнопки',chud:[25,260],solid:[[0,13,7,5],[9,13,1,5],[10,11,22,7],[17,0,1,8]],water:[[7,16,2,2]],
+  gir:[{x:152,y:260,dir:-1,st:1}],dillo:[[416,220,1]],plate:[186,260],gate:[17,8,3],exit:[600,220]}
 ];
 const body=(k,x,y,dir)=>({k,x,y,vx:0,vy:0,w:k=='chud'?14:k=='crate'?18:16,h:k=='chud'?26:k=='crate'?18:14,
   gnd:false,fly:false,dir:dir||1,roll:false,on:null,att:null,held:false,push:0,slip:0,climb:0,sl:0,sd2:1,air:9,hc:0,r:0,sx:x,sy:y,sd:dir||1});
@@ -51,10 +57,12 @@ function step(s,mv,call){
   s.g.forEach((g,i)=>{const d=R.gir[i];g.pa=g.a;if(g.to<0)return;g.p=Math.min(1,g.p+DT/(g.to?.35:.45));
     const e=g.p*g.p*(3-2*g.p);g.a=ANG[g.st]+(ANG[g.to]-ANG[g.st])*e;const h=headOf(d,g.a);
     for(const b of s.b)if(b.att&&b.att.g==i){const a=b.att;
-      if(a.part=='head'){b.x=h[0]+a.off;b.y=h[1]}else{b.x=a.x+(d.x-d.dir*16-a.x)*e;b.y=d.y-Math.sin(e*3.14)*10}
-      b.vx=b.vy=0;if(g.p>=1){b.att=null;b.gnd=true}}
+      let X=a.x+(d.x-d.dir*16-a.x)*e,Y=d.y-Math.sin(e*3.14)*10;if(a.part=='head'){X=h[0]+a.off;Y=h[1]}
+      b.vx=b.vy=0;if(hit(s,b,X,Y)){b.att=null;continue}b.x=X;b.y=Y; // упёрся в стену: голова едет дальше без него
+      if(g.p>=1){b.att=null;b.gnd=true}}
     if(g.p>=1){g.st=g.to;g.to=-1;g.a=ANG[g.st];
-      if(g.st==2)for(const b of s.b)if(!b.held&&Math.abs(b.x-d.x)<6+b.w/2&&b.y>d.y-L+1&&b.y-b.h<d.y)b.x=d.x+(Math.atan2(d.y-b.y,d.dir*(b.x-d.x))>=g.pa-.02?-1:1)*d.dir*(6+b.w/2+.1)}});
+      if(g.st==2)for(const b of s.b)if(!b.held&&Math.abs(b.x-d.x)<6+b.w/2&&b.y>d.y-L+1&&b.y-b.h<d.y){
+        const q=(Math.atan2(d.y-b.y,d.dir*(b.x-d.x))>=g.pa-.02?-1:1)*d.dir*(6+b.w/2+.1);b.x=d.x+(hit(s,b,d.x+q,b.y)?-q:q)}}});
   s.k.forEach((k,i)=>{const d=R.koa[i];if(!k.ph)return;k.t+=DT;
     if(k.ph==1&&k.t>=.35){k.ph=2;k.t=0;let m=17;s.b.forEach((b,j)=>{const q=Math.abs(b.x-d.x);if(!b.held&&!b.att&&q<m&&Math.abs(b.y-d.y)<10){m=q;k.held=j}});
       if(k.held>=0){const b=s.b[k.held];b.held=true;b.roll=b.fly=b.gnd=false;b.on=null;s.ev.push(['grab'])}}
@@ -82,8 +90,9 @@ function step(s,mv,call){
       const was=b.on&&b.on.g==i&&b.on.part,u0=d.dir*(b.x-d.x);
       if(was=='slope'&&b.vy>=0){ // лежит на шее (b.r: расстояние от плеча) и едет вниз, даже если шея движется
         const c=Math.cos(o.a);b.r-=b.sl*DT/Math.max(c,.7);
-        if(b.r>0&&o.st==2&&o.to<0){b.x=d.x-d.dir*(6.1+b.w/2);b.sl=0;ny=py;b.vy=0;return} // шея встала вертикально: соскальзывает на спину
-        if(b.r>0){b.x=d.x+d.dir*b.r*c;ny=d.y-b.r*Math.sin(o.a);b.vy=0;g=true;
+        if(b.r>0&&o.st==2&&o.to<0){const q=d.dir*(6.1+b.w/2);b.x=d.x+(hit(s,b,d.x-q,py)?q:-q);b.sl=0;ny=py;b.vy=0;return} // шея встала вертикально: соскальзывает на спину
+        if(b.r>0){const X=d.x+d.dir*b.r*c;if(hit(s,b,X,d.y-b.r*Math.sin(o.a))){b.sl=b.vx=0;ny=py;b.vy=0;return} // шея несёт в стену
+          b.x=X;ny=d.y-b.r*Math.sin(o.a);b.vy=0;g=true;
           if(o.st==0&&o.to<0){b.sl=0;on={g:i,part:'neck'}}else on={g:i,part:'slope'};return}
         b.x=d.x+d.dir*b.r;ny=d.y;b.vy=0;g=true;on={g:i,part:'back'};if(b.sl<130)b.sl=0;return}
       if((was=='back'&&u0>0||was=='climb')&&b.vy>=0){ // со спины шагнул на шею: немного взбегает и съезжает
