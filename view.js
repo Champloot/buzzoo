@@ -41,9 +41,9 @@ $('all').onclick=()=>{known=[0,0,0,0];done={};used=false;go(0);cv.focus()};
 
 // ---------- ввод ----------
 // колесо: вверх, вправо, вниз, влево = 4 звука от низкого к высокому
-const K={},wheel={on:false,sel:-1,src:'',x:0,y:0};let pend=-1,pendT=0,early=-1,earlyT=-9;
+const K={},wheel={on:false,sel:-1,src:'',x:0,y:0,stay:false,t:0},wc={X:0,Y:0,k:1},coarse=matchMedia('(pointer:coarse)').matches;let pend=-1,pendT=0,early=-1,earlyT=-9;
 const DIRK={ArrowUp:0,KeyW:0,ArrowRight:1,KeyD:1,ArrowDown:2,KeyS:2,ArrowLeft:3,KeyA:3};
-const open=src=>{Object.assign(wheel,{on:true,sel:-1,src})},call=n=>{if(!can(n)||demo)return;pend=n;pendT=.5;used=true},fire=()=>{if(wheel.on){wheel.on=false;if(wheel.sel>=0)call(wheel.sel)}};
+const open=src=>{Object.assign(wheel,{on:true,sel:-1,src,stay:false})},call=n=>{if(!can(n)||demo)return;pend=n;pendT=.5;used=true},fire=()=>{if(wheel.on){wheel.on=false;if(wheel.sel>=0)call(wheel.sel)}};
 addEventListener('keydown',e=>{if(!playing||edit||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const c=e.code;
   if(c=='Space'&&e.target.tagName=='BUTTON'&&e.target.id!='start')return;
   if(c=='Space'||c in DIRK)e.preventDefault();if(e.repeat)return;K[c]=true;
@@ -54,9 +54,14 @@ addEventListener('keydown',e=>{if(!playing||edit||e.ctrlKey||e.metaKey||e.altKey
 addEventListener('keyup',e=>{K[e.code]=false;if(e.code=='Space'&&wheel.src=='key')fire()});
 addEventListener('blur',()=>{for(const k in K)K[k]=false;wheel.on=false});
 const pt=(dx,dy,m)=>{wheel.sel=Math.hypot(dx,dy)<m?-1:Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy<0?0:2);if(!can(wheel.sel))wheel.sel=-1};
-cv.onpointerdown=e=>{if(!playing||edit||demo||wheel.on)return;cv.setPointerCapture(e.pointerId);open('ptr');wheel.x=e.clientX;wheel.y=e.clientY};
-cv.onpointermove=e=>{if(wheel.on&&wheel.src=='ptr')pt(e.clientX-wheel.x,e.clientY-wheel.y,18)};
-cv.onpointerup=()=>{if(wheel.src=='ptr')fire()};cv.onpointercancel=()=>{wheel.on=false};cv.oncontextmenu=e=>e.preventDefault();
+// Указатель: зажал, потянул, отпустил. Или короткий тап: колесо остаётся открытым, вторым тапом выбираешь сектор.
+const onWheel=e=>{const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)/r.width*640-wc.X,Y=(e.clientY-r.top)/r.height*360-wc.Y;if(Math.hypot(X,Y)<84*wc.k)pt(X,Y,18*wc.k);else wheel.sel=-1};
+const down=(el,e)=>{if(!playing||edit||demo)return;if(wheel.on){if(!wheel.stay)return;if(el!=cv){wheel.on=false;return}wheel.src='tap';el.setPointerCapture(e.pointerId);onWheel(e);return}
+  el.setPointerCapture(e.pointerId);open('ptr');wheel.x=e.clientX;wheel.y=e.clientY;wheel.t=performance.now()};
+const move=e=>{if(!wheel.on||wheel.stay&&wheel.src!='tap')return;if(wheel.src=='tap')onWheel(e);else if(wheel.src=='ptr')pt(e.clientX-wheel.x,e.clientY-wheel.y,18)};
+const up=e=>{if(!wheel.on)return;if(wheel.src=='tap')fire();else if(wheel.src=='ptr'&&!wheel.stay){
+  if(wheel.sel<0&&performance.now()-wheel.t<350&&Math.hypot(e.clientX-wheel.x,e.clientY-wheel.y)<18)wheel.stay=true;else fire()}};
+for(const el of [cv,$('ts')]){el.onpointerdown=e=>{if(el!=cv)e.preventDefault();down(el,e)};el.onpointermove=move;el.onpointerup=up;el.onpointercancel=()=>{wheel.on=false};el.oncontextmenu=e=>e.preventDefault()}
 for(const [id,k] of [['tl','tL'],['tr','tR']]){const b=$(id);b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);K[k]=true};b.onpointerup=b.onpointercancel=()=>{K[k]=false};b.oncontextmenu=e=>e.preventDefault()}
 let padX=0,padLock=false;
 function pad(){padX=0;const p=[...(navigator.getGamepads?.()||[])].find(Boolean);if(!p||!playing)return;
@@ -120,13 +125,13 @@ function gate(R){if(!R.gate)return;const [gx,gy,h]=R.gate,X=gx*T,p=R.plate,o=s.o
   for(let i=0;i<3;i++)rr(X+2+i*6.5,gy*T,4,hh,2,o?'#8fe3b0':'#ffd23f');rr(X,gy*T-3,T,6,2,INK);
   rr(p[0]-10,p[1]-(o?2:5),20,o?3:6,2,o?'#8fe3b0':'#ffd23f')}
 function sign(R){const [X,Y]=R.exit;if(X<320){x.save();x.translate(2*X,0);x.scale(-1,1);R={exit:[X,Y]}}ln([[X+16,Y],[X+16,Y-34]],3.5,'#7a5a4a');rr(X-2,Y-46,32,17,3,'#fff3d6');const u=Math.sin(clock*4)*1.5;ln([[X+5+u,Y-37.5],[X+21+u,Y-37.5]],3,'#ff5d8f');ln([[X+16+u,Y-42],[X+21+u,Y-37.5],[X+16+u,Y-33]],3,'#ff5d8f');if(X<320)x.restore()}
-function drawWheel(){if(!wheel.on)return;const c=s.b[0],X=Math.max(74,Math.min(566,c.x)),Y=c.y>175?76:284; // подальше от чудика, чтобы не закрывать действие
-  x.fillStyle='#14323a38';x.fillRect(0,0,640,360);
+function drawWheel(){if(!wheel.on)return;const c=s.b[0],k=Math.max(1,Math.min(1.5,560/cv.clientWidth)),m=72*k+4,X0=Math.max(m,Math.min(640-m,c.x)),Y0=c.y>175?m:360-m,X=0,Y=0;Object.assign(wc,{X:X0,Y:Y0,k}); // подальше от чудика, чтобы не закрывать действие
+  x.fillStyle='#14323a38';x.fillRect(0,0,640,360);x.save();x.translate(X0,Y0);x.scale(k,k);
   for(let i=0;i<4;i++){if(!kinds(i).length)continue;const a=-Math.PI/2+i*Math.PI/2,on=wheel.sel==i,r=on?68:62;x.fillStyle=on?'#fffaf0':'#1d4a53';x.beginPath();x.arc(X,Y,r,a-.74,a+.74);x.arc(X,Y,20,a+.7,a-.7,true);x.fill();
     if(!known[i]){el(X+Math.cos(a)*43,Y+Math.sin(a)*43,3,3,'#3d757e');continue}
-    const k=COL[i];wave(X+Math.cos(a)*43,Y+Math.sin(a)*43,34,FR[i],k,clock*(on?9:2),on?8:6)}
+    const col=COL[i];wave(X+Math.cos(a)*43,Y+Math.sin(a)*43,34,FR[i],col,clock*(on?9:2),on?8:6)}
   el(X,Y,15,15,'#ff5d8f');eye(X-4,Y-3,2.2);eye(X+4,Y-3,2.2);
-  if(wheel.sel<0){ln([[X-4,Y+5],[X+4,Y+5]],2,'#5b1230')}else el(X,Y+6,3.4,3.8,'#5b1230')} // рот закрыт: отпустишь, и будет тишина
+  if(wheel.sel<0){ln([[X-4,Y+5],[X+4,Y+5]],2,'#5b1230')}else el(X,Y+6,3.4,3.8,'#5b1230');x.restore()} // рот закрыт: отпустишь, и будет тишина
 // предпросмотр: что будет, если отпустить колесо прямо сейчас (только для уже знакомых звуков)
 function preview(){const n=wheel.on?wheel.sel:-1;if(n<0||!known[n])return;const R=ROOMS[room],a=clone(s),b=clone(s),N=78,path=s.b.map(()=>[]),dif=s.b.map(()=>0);
   b.cd=0;for(let i=0;i<N;i++){step(a,0,-1);step(b,0,i?-1:n);b.b.forEach((q,j)=>{path[j].push([q.x,q.y-q.h/2]);dif[j]=Math.max(dif[j],Math.hypot(q.x-a.b[j].x,q.y-a.b[j].y))})}
@@ -140,8 +145,8 @@ function draw(){const R=ROOMS[room],w=cv.clientWidth*devicePixelRatio|0,h=w*9/16
   for(const f of fx){const u=f.t/f.d;x.globalAlpha=1-u;if(f.k=='w'){for(let i=0;i<2;i++){x.strokeStyle=f.c;x.lineWidth=3;x.beginPath();const n=60,r=(f.r||90)*(u*.9+i*.12);for(let j=0;j<=n;j++){const a=j/n*6.2832,q=r+Math.sin(a*f.f*4)*3;x.lineTo(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q)}x.stroke()}}
     else if(f.k=='f'){const c=s.b[0],e=Math.max(0,u*1.6-.6),q=e*e*(3-2*e);x.globalAlpha=1;wave(f.x+(c.x-f.x)*q,f.y+(c.y-14-f.y)*q-Math.sin(q*3.14)*30,46-q*20,f.f,f.c,clock*10,10-q*4,4.5)}
     else if(f.k=='n')wave(f.x,f.y-u*10,30,f.f,f.c,clock*10,7,3);else el(f.x+f.vx*f.t,f.y+f.vy*f.t+260*f.t*f.t,f.r,f.r,f.c)}x.globalAlpha=1;
-  if(room==0&&!used&&known[1]&&!edit&&playing&&!wheel.on){const Y=70;rr(230,Y-26,180,52,14,'#143a40');rr(246,Y-13,58,26,6,'#eafaf4');x.strokeStyle='#143a40';x.lineWidth=2.5;x.beginPath();x.moveTo(262,Y-1);x.lineTo(262,Y+5);x.lineTo(288,Y+5);x.lineTo(288,Y-1);x.stroke();
-    const n=1;for(let i=1;i<2;i++){const a=-Math.PI/2+i*1.5708;x.fillStyle=n==i?'#ff5d8f':'#3d757e';x.beginPath();x.arc(362,Y,22,a-.7,a+.7);x.arc(362,Y,7,a+.6,a-.6,true);x.fill()}ln([[316,Y],[329,Y]],3,'#eafaf4');ln([[325,Y-4],[329,Y],[325,Y+4]],3,'#eafaf4')}
+  if(room==0&&!used&&known[1]&&!edit&&playing&&!wheel.on){const Y=70;rr(230,Y-26,180,52,14,'#143a40');if(coarse){const u=(clock*.9)%1;x.globalAlpha=1-u;x.strokeStyle='#ff5d8f';x.lineWidth=3;x.beginPath();x.arc(275,Y-6,5+u*14,0,7);x.stroke();x.globalAlpha=1;rr(270,Y-8,10,24,5,'#eafaf4');rr(264,Y+3,24,17,7,'#eafaf4')}else{rr(246,Y-13,58,26,6,'#eafaf4');x.strokeStyle='#143a40';x.lineWidth=2.5;x.beginPath();x.moveTo(262,Y-1);x.lineTo(262,Y+5);x.lineTo(288,Y+5);x.lineTo(288,Y-1);x.stroke();
+    }const n=1;for(let i=1;i<2;i++){const a=-Math.PI/2+i*1.5708;x.fillStyle=n==i?'#ff5d8f':'#3d757e';x.beginPath();x.arc(362,Y,22,a-.7,a+.7);x.arc(362,Y,7,a+.6,a-.6,true);x.fill()}ln([[316,Y],[329,Y]],3,'#eafaf4');ln([[325,Y-4],[329,Y],[325,Y+4]],3,'#eafaf4')}
   if(end){x.fillStyle='#143a40d9';x.fillRect(0,0,640,360);x.fillStyle='#eafaf4';x.textAlign='center';x.font='800 34px Rubik,sans-serif';x.fillText('Весь зоопарк пройден',320,150);x.font='500 16px Rubik,sans-serif';x.fillText('Выбери любую комнату внизу, чтобы поискать другое решение',320,182);for(let i=0;i<4;i++)wave(200+i*80,225,56,FR[i],COL[i],clock*4,9,4)}
   if(edit&&G.over)G.over(x);
   drawWheel();preview();
@@ -174,6 +179,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/10
       // зов не теряется, если зверь ещё занят: ждёт до полусекунды
       const busy=s.cd>0||pend==0&&s.e.some(e=>e.t>0)||pend==1&&s.g.some(g=>g.to>=0)||pend==2&&s.k.some(k=>k.ph);
       let c=-1;if(pend>=0&&(!busy||(pendT-=DT)<=0)){c=pend;pend=-1}step(s,mv,c);events()}}
+  $('ts').className=!used&&playing&&can(1)?'new':'';
   draw()}
 load(Math.min(room,ROOMS.length-1));requestAnimationFrame(frame);
 window.__zoo={get s(){return s},load};
