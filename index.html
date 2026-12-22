@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Buzzoo</title>
+<meta name="claude:search" content="Игра-головоломка в браузере, прототип из шести комнат. Чудик не умеет прыгать, зато подаёт звуки четырёх частот через колесо, и животные зоопарка на них откликаются: жираф, коала, слон и броненосец. Плоская яркая графика, платформер в духе коротких головоломок без текста.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#143a40;--ink:#eafaf4;--dim:#9cc9c0;--line:#2a5a60;--hot:#ff5d8f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:500 16px/1.4 Rubik,system-ui,sans-serif;display:grid;place-content:center;justify-items:center;padding:12px;overflow-x:clip}
+main{width:min(1240px,calc(100vw - 24px),calc((100vh - 120px)*16/9));min-width:min(320px,100%)}
+.stage{position:relative}
+canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;touch-action:none;background:#c9efe4;outline:none}
+#start{position:absolute;inset:0;border:0;border-radius:14px;background:#143a4099;color:var(--ink);font:inherit;cursor:pointer;display:grid;place-content:center;gap:10px;text-align:center}
+#start[hidden]{display:none}
+h1{margin:0;font-size:clamp(28px,6vw,52px);line-height:1.05;font-weight:800}
+#start span{justify-self:center;background:var(--hot);color:#2b0715;font-weight:800;padding:12px 26px;border-radius:99px}
+nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+nav button{height:44px;min-width:44px;padding:0 14px;border:0;border-radius:12px;background:var(--line);color:var(--ink);font:inherit;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+nav button[aria-current=true]{background:var(--hot);color:#2b0715;font-weight:800}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.gap{flex:1}
+p{margin:10px 0 0;color:var(--dim);font-size:14px}
+.ed main{width:min(1240px,calc(100vw - 24px),calc((100vh - 270px)*16/9))}
+body.ed{align-content:start}#props{min-height:40px}
+.ed #rooms,.ed .keys,.ed .tap,.ed .touch,.ed #re,.ed #all{display:none!important}
+[hidden]{display:none!important}
+#panel{margin-top:10px;display:grid;gap:8px}#panel div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#panel button,#panel select,#panel input{height:40px;padding:0 12px;border:0;border-radius:10px;background:var(--line);color:var(--ink);font:500 15px Rubik,system-ui,sans-serif;cursor:pointer}
+#panel input,#panel select{font-size:16px;max-width:210px}
+#panel button[aria-pressed=true]{background:#ffd23f;color:#24323a}#panel .go{background:var(--hot);color:#2b0715;font-weight:800}
+#panel button:disabled{opacity:.4;cursor:default}
+#panel textarea{flex:1 1 260px;height:64px;border:0;border-radius:10px;padding:8px;background:#0e2a2f;color:var(--ink);font:13px ui-monospace,monospace}
+#msg{color:var(--ink);font-size:15px;min-height:1.4em}
+.touch{display:none}
+@media(pointer:coarse){.touch{display:flex;gap:10px;margin-top:10px}.touch button{flex:1;height:64px;font-size:26px}.keys{display:none}}
+@media(pointer:fine){.tap{display:none}}
+</style></head><body>
+<main>
+<div class="stage"><canvas id="c" tabindex="0" aria-label="Игровое поле"></canvas>
+<button id="start"><h1>Buzzoo</h1><span>Играть</span></button></div>
+<nav class="touch"><button id="tl" aria-label="Влево">←</button><button id="tr" aria-label="Вправо">→</button></nav>
+<nav><span id="rooms" style="display:contents"></span><span class="gap"></span><button id="ed">Редактор</button><button id="re">Заново</button><button id="all">Всё сначала</button><button id="mu" aria-pressed="false">Звук вкл</button></nav>
+<section id="panel" hidden></section>
+<p class="keys">A и D или стрелки: идти. Держи пробел, стрелкой выбери звук, отпусти пробел. Передумал: нажми ту же стрелку ещё раз или Esc. Мышью: зажми на поле, потяни, отпусти; вернёшь в центр, звука не будет. Клавиши 1–4: звук сразу. R: заново.</p>
+<p class="tap">Звук: нажми на поле, потяни в сторону и отпусти. Передумал: верни палец в центр.</p>
+</main>
+<script src="core.js"></script><script src="view.js"></script><script src="editor.js"></script></body></html>
