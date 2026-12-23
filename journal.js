@@ -44,11 +44,11 @@ const PAGES=[
   ['ride','На нём можно ехать!',()=>{ground(2,198);thorn(20,190);dil(86,102,1,1);chud(86,85);arrow([[112,66],[164,66]]);ln([[58,62],[68,62]]);ln([[52,72],[66,72]])}]]]];
 function draw(cv,f,s){seed=s;const d=Math.min(2,devicePixelRatio||1)*1.5;cv.width=200*d;cv.height=124*d;x=cv.getContext('2d');x.scale(d,d);x.lineCap=x.lineJoin='round';f()}
 function render(){const n=G.notes,b=$('pages');b.textContent='';let got=0,all=0;
-  PAGES.forEach(([name,i,face,list],p)=>{const met=G.known[i],S=document.createElement('section'),h=document.createElement('h2');h.textContent=met?name:'Кто-то ещё…';S.append(h);
+  PAGES.forEach(([name,i,face,list],p)=>{const met=G.known[i],S=document.createElement('section'),h=document.createElement('h2');h.textContent=TR(met?name:'Кто-то ещё…');S.append(h);
     if(met){const c=document.createElement('canvas');c.className='face';c.setAttribute('aria-hidden','true');draw(c,face,p*97+5);S.append(c)}
-    const L=document.createElement('div');list.forEach(([k,t,f],q)=>{all++;const g=document.createElement('figure');if(n[k]){got++;const c=document.createElement('canvas');c.setAttribute('aria-hidden','true');draw(c,f,p*100+q*13+7);const l=document.createElement('figcaption');l.textContent=t;g.append(c,l);if(n[k]==1)g.className='fresh'}
-      else{g.className='no';g.textContent='?';g.setAttribute('aria-label','Ещё не видел')}L.append(g)});S.append(L);b.append(S)});
-  $('count').textContent=got+' из '+all;for(const k in n)n[k]=2;G.saveNotes()}
+    const L=document.createElement('div');list.forEach(([k,t,f],q)=>{all++;const g=document.createElement('figure');if(n[k]){got++;const c=document.createElement('canvas');c.setAttribute('aria-hidden','true');draw(c,f,p*100+q*13+7);const l=document.createElement('figcaption');l.textContent=TR(t);g.append(c,l);if(n[k]==1)g.className='fresh'}
+      else{g.className='no';g.textContent='?';g.setAttribute('aria-label',TR('Ещё не видел'))}L.append(g)});S.append(L);b.append(S)});
+  $('count').textContent=got+TR(' из ')+all;for(const k in n)n[k]=2;G.saveNotes()}
 G.book=()=>{if(dlg.open)return dlg.close();render();G.pause=true;dlg.showModal();$('jr').classList.remove('new');$('pages').scrollTop=0};
 dlg.addEventListener('close',()=>{G.pause=false;G.cv.focus()});dlg.addEventListener('click',e=>{if(e.target==dlg)dlg.close()});
 $('jr').onclick=G.book;$('shut').onclick=()=>dlg.close();

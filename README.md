@@ -49,3 +49,7 @@ node tools/check.js
 - `update.js`: следит за новой версией
 
 Перед коммитом: `node tools/version.js`. Он ставит номер версии, по которому открытые страницы узнают об обновлении.
+
+## Вид и ассеты
+
+Поле собрано из набора Kenney «Scribble Platformer» (CC0, `art/kenney`), звуки ударов из Kenney «Impact Sounds» и «Interface Sounds» (CC0, `sound`). Звери и чудик рисуются кодом и штрихуются на лету. Тексты и перевод в `lang.js`. Адреса: `?new` черновики комнат, `?edit` редактор.

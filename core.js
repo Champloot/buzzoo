@@ -19,6 +19,11 @@ const ROOMS=[
  {name:'В такт',chud:[455,300],solid:[[0,15,32,3],[27,0,1,12],[13,14,1,1],[6,0,1,14],[0,0,4,15]],ele:[{x:425,y:300}],dillo:[[510,300,-1]],plate:[90,300],gate:[27,12,3],exit:[605,300]},
  {name:'Через камень',chud:[115,260],solid:[[0,13,8,5],[8,15,18,3],[17,14,1,1],[26,14,6,4]],thorn:[[8,15,9],[18,15,8]],ele:[{x:56,y:260}],dillo:[[190,300,1]],exit:[600,280]}
 ];
+// черновики: видны только по адресу ?new, в игру не входят
+const DRAFTS=[
+ {name:'С горки',chud:[100,260],solid:[[0,13,13,5],[23,14,1,1],[13,15,16,3],[29,14,3,4]],thorn:[[13,15,10],[24,15,5]],gir:[{x:366,y:260,dir:-1,st:0}],dillo:[[570,300,-1]],exit:[600,280]},
+ {name:'Следом',chud:[70,300],solid:[[0,15,8,3],[8,13,1,5],[9,15,17,3],[26,14,6,4]],thorn:[[9,15,17]],koa:[{x:18,y:300,h:120,dir:1}],dillo:[[120,300,-1]],exit:[600,280]}
+];
 const body=(k,x,y,dir)=>({k,x,y,vx:0,vy:0,w:k=='chud'?14:k=='crate'?18:16,h:k=='chud'?26:k=='crate'?18:14,
   gnd:false,fly:false,land:0,dir:dir||1,roll:false,on:null,att:null,held:false,push:0,slip:0,climb:0,aim:0,ride:-1,rf:false,rc:0,sl:0,sd2:1,air:9,hc:0,r:0,sx:x,sy:y,sd:dir||1});
 function make(i){const r=ROOMS[i];return{i,t:0,dead:false,win:false,open:false,hold:0,cd:0,ev:[],
@@ -175,5 +180,5 @@ function step(s,mv,call){
     if(o!=s.open)s.ev.push([o?'open':'shut']);s.open=o}
   const c=s.b[0];if(!c.held&&c.gnd&&Math.abs(c.x-R.exit[0])<14&&Math.abs(c.y-R.exit[1])<30){s.win=true;s.ev.push(['win'])}}
 const clone=s=>({...s,ev:[],b:s.b.map(b=>({...b})),g:s.g.map(b=>({...b})),k:s.k.map(b=>({...b})),e:s.e.map(b=>({...b}))});
-root.ZOO={hit,ROLL,trees,low,LOW,KD,landAt,clone,T,DT,L,BACK,ROOMS,make,step,headOf};
+root.ZOO={DRAFTS,hit,ROLL,trees,low,LOW,KD,landAt,clone,T,DT,L,BACK,ROOMS,make,step,headOf};
 })(typeof window=='undefined'?globalThis:window);
