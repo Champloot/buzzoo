@@ -135,21 +135,22 @@ function elephant(d,e){const c='#a3b9e0',k='#8aa3d1',X=d.x,Y=d.y-5,up=e.t>.58?Ma
   el(X,Y-42,36,25,c);ln([[X-34,Y-46],[X-42,Y-28]],2.5,k);rr(X+20,Y-30-up,13,28,5,c);
   el(X+34,Y-54-up*.3,18,17,c);el(X+22,Y-52-up*.3,12,16,k,.15);
   ln([[X+48,Y-50-up*.3],[X+56,Y-36-up*.6],[X+54,Y-20-up*1.3],[X+61,Y-16-up*1.8]],8,c);ln([[X+45,Y-42-up*.3],[X+53,Y-40-up*.3]],3.5,'#fff');eye(X+40,Y-58-up*.3,2.2);x.restore()}
-// пасть: тёмная щель и кривые зубы разной величины; h растёт, когда чудик зовёт или летит
-function maw(X,Y,w,h,q=1){x.save();x.beginPath();x.moveTo(X-w,Y-h*.45);x.quadraticCurveTo(X,Y-h*.05,X+w,Y-h*.45);x.quadraticCurveTo(X+w*1.02,Y+h*.75,X,Y+h*.8);x.quadraticCurveTo(X-w*1.02,Y+h*.75,X-w,Y-h*.45);x.fillStyle='#4a0f2b';x.fill();x.clip();
-  if(h>7)el(X+q,Y+h*.72,w*.55,h*.3,'#ff96b6');x.fillStyle='#fffbe9';const t=(a,b,W,H)=>{x.beginPath();x.moveTo(a-W,b);x.lineTo(a+q*.4,b-H);x.lineTo(a+W,b);x.fill()},l=Y+h*.82,u=Y-h*.36,g=Math.min(1.5,h/6);
-  t(X-w*.62,l-h*.16,1.9,4.2*g);t(X-w*.12,l,1.7,2.9*g);t(X+w*.32,l,1.6,3.3*g);t(X+w*.7,l-h*.22,1.7,4.6*g);t(X-w*.36,u+h*.06,1.5,-2.2*g);t(X+w*.12,u+h*.12,1.7,-2.6*g);t(X+w*.52,u+h*.04,1.4,-1.8*g);x.restore()}
-// чудик: зубастый монстрик с рожками, разными глазами и хвостом
-function chud(b){const v=b.vx,w=Math.abs(v)>1&&b.gnd,k=w?Math.sin(clock*16):0,st=b.gnd?1-sq*.25:1+Math.min(.14,Math.abs(b.vy)/2200),q=b.dir,C='#ff5d8f',D='#d93a70',fall=!b.gnd&&!b.on&&b.vy>140;
-  x.save();x.translate(b.x,b.y);if(b.sl)x.rotate(-b.dir*.5);else if(b.fly)x.rotate(Math.sin(clock*9)*.25);x.scale(2-st,st);const y=w?-Math.abs(k)*1.2:0;
-  ln([[-q*6,-6+y],[-q*12,-6+y-k],[-q*14.5,-11+y-k*1.5]],4,D);el(-q*14.5,-12.5+y-k*1.5,2.6,3.2,'#ffd23f',q*.5); // хвост
-  for(const [o,z] of [[-4,-k],[4,k]]){const u=Math.max(0,z)*2.5;rr(o-3.2+z*2,-6-u,6.4,6,2.8,D);for(const c of [-1.5,1.3])rr(o+z*2+q+c-.6,-2-u,1.5,2,.7,'#fffbe9')} // лапы с когтями
-  x.translate(0,y);for(const o of [-1,1]){x.fillStyle='#ffe9b8';x.beginPath();x.moveTo(o*7.5,-29);x.quadraticCurveTo(o*10.5,-33,o*8.4,-38.5);x.quadraticCurveTo(o*4.5,-36.5,o*2.8,-32);x.fill()} // рожки
-  x.fillStyle=C;x.beginPath();x.moveTo(-9.5,-9);x.bezierCurveTo(-11,-22,-9.5,-35,0,-35);x.bezierCurveTo(9.5,-35,11,-22,9.5,-9);x.bezierCurveTo(9,-2.5,-9,-2.5,-9.5,-9);x.fill();
-  for(const [a,c,r] of [[-6.6,-17.5,1.3],[-7.4,-13.5,.9],[-5.6,-30,1.1]])el(-q*-a,c,r,r*1.2,D); // пятнышки на спине
-  const arm=b.gnd?w?k*1.5:0:-6;ln([[-q*7.5,-15],[-q*10.5,-11+arm]],3.4,D);ln([[q*7.5,-15],[q*11,-11.5+arm]],3.4,D);
-  el(q*3.9,-25,4.6,5,'#fff');el(-q*3.6,-24.5,3,3.3,'#fff');el(q*5.2,-24.6,2.2,2.6,'#1d2f35');el(-q*2.7,-24.3,1.5,1.8,'#1d2f35');el(q*5.9,-25.8,.8,.8,'#fff');el(-q*2.2,-25,.5,.5,'#fff');
-  maw(q*1.4,-14.2,7.4,mouth>0?13:fall?11:6.4,q);x.restore()}
+// рот: обычно улыбка с двумя клычками, на зов и в падении распахивается
+function smile(X,Y,o,z=1){x.save();x.translate(X,Y);x.scale(z,z);if(o<.05){ln([[-4,-.8],[-2.2,.9],[0,.2],[2.2,.9],[4,-.8]],1.3,'#7a1f45');x.fillStyle='#fffbe9';for(const a of [-2.500,2.5]){x.beginPath();x.moveTo(a-1.1,.7);x.lineTo(a,3.3);x.lineTo(a+1.1,.7);x.fill()}}
+  else{const h=3+o*5;x.beginPath();x.moveTo(-4.6,-1);x.quadraticCurveTo(0,.4,4.6,-1);x.bezierCurveTo(5,h*1.05,-5,h*1.05,-4.6,-1);x.fillStyle='#6b1238';x.fill();x.clip();el(0,h*.82,3,h*.3,'#ff9dbb');x.fillStyle='#fffbe9';for(const a of [-2.7,2.7]){x.beginPath();x.moveTo(a-1.200,-1);x.lineTo(a,2.3);x.lineTo(a+1.2,-1);x.fill()}}x.restore()}
+// глаз: большой зрачок с двумя бликами; c=1 закрыт
+function peep(X,Y,r,c,dx=0){if(c){ln([[X-r*.8,Y],[X,Y+r*.45],[X+r*.8,Y]],1.5,'#5b1230');return}el(X,Y,r,r*1.12,'#fff');el(X+dx,Y+.2,r*.76,r*.9,'#2a1836');el(X+dx+r*.26,Y-r*.36,r*.27,r*.3,'#fff');el(X+dx-r*.26,Y+r*.4,r*.14,r*.14,'#fff')}
+// чудик: пухлый монстрик с круглыми рожками, большими глазами и хвостиком-каплей
+function chud(b){const v=b.vx,w=Math.abs(v)>1&&b.gnd,k=w?Math.sin(clock*16):0,st=b.gnd?1-sq*.25+(w||calm?0:Math.sin(clock*2.6)*.018):1+Math.min(.14,Math.abs(b.vy)/2200),q=b.dir,C='#ff6f9c',D='#e04c7e',fall=!b.gnd&&!b.on&&b.vy>140;
+  x.save();x.translate(b.x,b.y);if(b.sl)x.rotate(-b.dir*.5);else if(b.fly)x.rotate(Math.sin(clock*9)*.25);x.scale(2-st,st);const y=w?-Math.abs(k)*1.3:0,wag=calm?0:Math.sin(clock*(w?14:4))*1.6;
+  x.lineCap='round';x.strokeStyle=C;x.lineWidth=4.5;x.beginPath();x.moveTo(-q*6,-5+y);x.quadraticCurveTo(-q*13,-3+y,-q*13.5,-9+y+wag*.5);x.stroke();el(-q*13.8,-11.5+y+wag*.5,2.9,3.6,'#ffd76a',q*(.35+wag*.06)); // хвостик
+  for(const [o,z] of [[-4.2,-k],[4.2,k]]){const u=Math.max(0,z)*2.5;rr(o-3.6+z*2,-5-u,7.2,5,2.5,D)}
+  x.translate(0,y);for(const o of [-1,1]){el(o*7,-32,3.1,4.6,'#ffe2a8',o*.42);el(o*6.6,-30.5,3.6,3,C)} // рожки-пуговки
+  x.fillStyle=C;x.beginPath();x.moveTo(-8.5,-8);x.bezierCurveTo(-9,-12,-11.5,-15,-11.5,-21);x.bezierCurveTo(-11.5,-36,11.5,-36,11.5,-21);x.bezierCurveTo(11.5,-15,9,-12,8.5,-8);x.bezierCurveTo(8,-2,-8,-2,-8.5,-8);x.fill();
+  el(q*1.2,-8,5.2,4.6,'#ffc2d4');for(const [a,c,r] of [[-8.200,-25,1.3],[-6.500,-28.500,1]])el(q*a,c,r,r,D); // пузико и веснушки
+  const up=b.gnd?w?k*1.4:0:-5;ln([[-q*8,-11.5],[-q*10.5,-8.5+up]],3.4,D);ln([[q*8,-11.5],[q*10.5,-8.5+up]],3.4,D);
+  const bl=mouth<=0&&!fall&&clock%3.7<.12;peep(q*1.8-5.3,-21.5,4.5,bl,q*.7);peep(q*1.8+5.3,-21.5,4.5,bl,q*.7);el(q*1.8-8.3,-15.6,2,1.2,'#ff9dbb');el(q*1.8+8.3,-15.6,2,1.2,'#ff9dbb');
+  smile(q*1.8,-15.2,mouth>0?1:fall?.7:0);x.restore()}
 function dillo(b){const c='#d9825f',k='#a9543a',q=b.dir;x.save();x.translate(b.x,b.y);
   if(b.roll||b.fly||b.held){x.translate(0,-8);x.rotate(b.x*.13);el(0,0,8.5,8.5,c);for(const r of [6,3.3]){x.strokeStyle=k;x.lineWidth=1.6;x.beginPath();x.arc(0,0,r,0,4.6);x.stroke()}}
   else{for(const o of [-4,3])rr(o-1.5,-4,3.4,4,1,'#f0b79a');ln([[-q*8,-4],[-q*14,-2]],2.6,'#f0b79a');el(q*8,-5.5,5.5,3.8,'#f0b79a',q*.25);el(q*6,-10,2,3,'#f0b79a');eye(q*8,-6.5,1.3);
@@ -205,8 +206,7 @@ function drawWheel(){if(!wheel.on||wheel.src=='num'&&performance.now()-wheel.t<1
     x.save();x.translate(X+C*51,Y+S*51);const z=on?1.2+(calm?0:Math.sin(clock*8)*.06):1;x.scale(z,z);face(i);x.restore();
     if(!coarse){x.save();x.translate(X+C*28,Y+S*28);x.rotate(a);x.fillStyle=on?'#1d4a53':'#eafaf4';x.beginPath();x.moveTo(6,0);x.lineTo(-3,-6);x.lineTo(-3,6);x.fill();x.restore();
       x.fillStyle=on?'#1d4a53':'#a9d3cb';x.font='700 11px Rubik,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(i+1,X+Math.cos(a+.52)*62,Y+Math.sin(a+.52)*62);x.textBaseline='alphabetic'}}
-  for(const o of [-1,1]){x.fillStyle='#ffe9b8';x.beginPath();x.moveTo(X+o*11,Y-9);x.quadraticCurveTo(X+o*14.5,Y-14,X+o*11.5,Y-20);x.quadraticCurveTo(X+o*7,Y-17.5,X+o*5,Y-13);x.fill()}
-  el(X,Y,15,15,'#ff5d8f');el(X+4.6,Y-4.500,4.8,5,'#fff');el(X-4.800,Y-4,3.3,3.5,'#fff');el(X+4.8,Y-4,2.3,2.6,'#1d2f35');el(X-4.500,Y-3.700,1.6,1.9,'#1d2f35');el(X+5.6,Y-5.2,.8,.8,'#fff');maw(X,Y+6,8.6,wheel.sel<0?5.5:10.5);x.restore()} // рот закрыт: отпустишь, и будет тишина
+  for(const o of [-1,1])el(X+o*10,Y-14,4,6,'#ffe2a8',o*.5);el(X,Y,15.5,15,'#ff6f9c');peep(X-6,Y-3,5.2,0);peep(X+6,Y-3,5.2,0);el(X-10,Y+4,2.3,1.4,'#ff9dbb');el(X+10,Y+4,2.3,1.4,'#ff9dbb');smile(X,Y+5,wheel.sel<0?0:.9,1.15);x.restore()} // рот закрыт: отпустишь, и будет тишина
 // предпросмотр: что будет, если отпустить колесо прямо сейчас (только для уже знакомых звуков)
 function preview(){const n=wheel.on?wheel.sel:-1;if(n<0||!known[n])return;const R=ROOMS[room],a=clone(s),b=clone(s),N=n==2?170:n==0&&s.k.some(k=>k.ph)?130:78,path=s.b.map(()=>[]),kp=s.k.map(()=>[]),dif=s.b.map(()=>0),at=Math.min(N-1,((clock*1.1)%(N*DT+.5))/DT|0);
   b.cd=0;for(let i=0;i<N;i++){step(a,0,-1);step(b,0,i?-1:n);b.b.forEach((q,j)=>{path[j].push({...q});dif[j]=Math.max(dif[j],Math.hypot(q.x-a.b[j].x,q.y-a.b[j].y))});b.k.forEach((q,j)=>kp[j].push({...q}))}
