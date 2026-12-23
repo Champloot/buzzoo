@@ -135,22 +135,22 @@ function elephant(d,e){const c='#a3b9e0',k='#8aa3d1',X=d.x,Y=d.y-5,up=e.t>.58?Ma
   el(X,Y-42,36,25,c);ln([[X-34,Y-46],[X-42,Y-28]],2.5,k);rr(X+20,Y-30-up,13,28,5,c);
   el(X+34,Y-54-up*.3,18,17,c);el(X+22,Y-52-up*.3,12,16,k,.15);
   ln([[X+48,Y-50-up*.3],[X+56,Y-36-up*.6],[X+54,Y-20-up*1.3],[X+61,Y-16-up*1.8]],8,c);ln([[X+45,Y-42-up*.3],[X+53,Y-40-up*.3]],3.5,'#fff');eye(X+40,Y-58-up*.3,2.2);x.restore()}
-// рот: обычно улыбка с двумя клычками, на зов и в падении распахивается
-function smile(X,Y,o,z=1){x.save();x.translate(X,Y);x.scale(z,z);if(o<.05){ln([[-4,-.8],[-2.2,.9],[0,.2],[2.2,.9],[4,-.8]],1.3,'#7a1f45');x.fillStyle='#fffbe9';for(const a of [-2.500,2.5]){x.beginPath();x.moveTo(a-1.1,.7);x.lineTo(a,3.3);x.lineTo(a+1.1,.7);x.fill()}}
-  else{const h=3+o*5;x.beginPath();x.moveTo(-4.6,-1);x.quadraticCurveTo(0,.4,4.6,-1);x.bezierCurveTo(5,h*1.05,-5,h*1.05,-4.6,-1);x.fillStyle='#6b1238';x.fill();x.clip();el(0,h*.82,3,h*.3,'#ff9dbb');x.fillStyle='#fffbe9';for(const a of [-2.7,2.7]){x.beginPath();x.moveTo(a-1.200,-1);x.lineTo(a,2.3);x.lineTo(a+1.2,-1);x.fill()}}x.restore()}
-// глаз: большой зрачок с двумя бликами; c=1 закрыт
-function peep(X,Y,r,c,dx=0){if(c){ln([[X-r*.8,Y],[X,Y+r*.45],[X+r*.8,Y]],1.5,'#5b1230');return}el(X,Y,r,r*1.12,'#fff');el(X+dx,Y+.2,r*.76,r*.9,'#2a1836');el(X+dx+r*.26,Y-r*.36,r*.27,r*.3,'#fff');el(X+dx-r*.26,Y+r*.4,r*.14,r*.14,'#fff')}
-// чудик: пухлый монстрик с круглыми рожками, большими глазами и хвостиком-каплей
-function chud(b){const v=b.vx,w=Math.abs(v)>1&&b.gnd,k=w?Math.sin(clock*16):0,st=b.gnd?1-sq*.25+(w||calm?0:Math.sin(clock*2.6)*.018):1+Math.min(.14,Math.abs(b.vy)/2200),q=b.dir,C='#ff6f9c',D='#e04c7e',fall=!b.gnd&&!b.on&&b.vy>140;
-  x.save();x.translate(b.x,b.y);if(b.sl)x.rotate(-b.dir*.5);else if(b.fly)x.rotate(Math.sin(clock*9)*.25);x.scale(2-st,st);const y=w?-Math.abs(k)*1.3:0,wag=calm?0:Math.sin(clock*(w?14:4))*1.6;
-  x.lineCap='round';x.strokeStyle=C;x.lineWidth=4.5;x.beginPath();x.moveTo(-q*6,-5+y);x.quadraticCurveTo(-q*13,-3+y,-q*13.5,-9+y+wag*.5);x.stroke();el(-q*13.8,-11.5+y+wag*.5,2.9,3.6,'#ffd76a',q*(.35+wag*.06)); // хвостик
-  for(const [o,z] of [[-4.2,-k],[4.2,k]]){const u=Math.max(0,z)*2.5;rr(o-3.6+z*2,-5-u,7.2,5,2.5,D)}
-  x.translate(0,y);for(const o of [-1,1]){el(o*7,-32,3.1,4.6,'#ffe2a8',o*.42);el(o*6.6,-30.5,3.6,3,C)} // рожки-пуговки
-  x.fillStyle=C;x.beginPath();x.moveTo(-8.5,-8);x.bezierCurveTo(-9,-12,-11.5,-15,-11.5,-21);x.bezierCurveTo(-11.5,-36,11.5,-36,11.5,-21);x.bezierCurveTo(11.5,-15,9,-12,8.5,-8);x.bezierCurveTo(8,-2,-8,-2,-8.5,-8);x.fill();
-  el(q*1.2,-8,5.2,4.6,'#ffc2d4');for(const [a,c,r] of [[-8.200,-25,1.3],[-6.500,-28.500,1]])el(q*a,c,r,r,D); // пузико и веснушки
-  const up=b.gnd?w?k*1.4:0:-5;ln([[-q*8,-11.5],[-q*10.5,-8.5+up]],3.4,D);ln([[q*8,-11.5],[q*10.5,-8.5+up]],3.4,D);
-  const bl=mouth<=0&&!fall&&clock%3.7<.12;peep(q*1.8-5.3,-21.5,4.5,bl,q*.7);peep(q*1.8+5.3,-21.5,4.5,bl,q*.7);el(q*1.8-8.3,-15.6,2,1.2,'#ff9dbb');el(q*1.8+8.3,-15.6,2,1.2,'#ff9dbb');
-  smile(q*1.8,-15.2,mouth>0?1:fall?.7:0);x.restore()}
+// Чудик изо всех сил старается быть страшным. o: 0 молчит, 1 рычит; f: 1 хмурится, 0 глаза круглые от испуга
+const PUR='#6d4bb3',PUD='#4d3288',YEL='#ffd23f';
+function mug(X,Y,q,f,o,bl,z=1){x.save();x.translate(X,Y);x.scale(z,z);
+  for(const a of [-1,1]){const E=a*5+q*.9;if(bl){ln([[E-3.2,.6],[E+3.2,.6]],1.7,PUD);continue}
+    x.save();x.beginPath();x.ellipse(E,0,4.3,4.9,0,0,7);x.fillStyle=YEL;x.fill();x.clip();el(E+q*.8,.7,3.1,3.9,'#21153d');el(E+q*.8+1,-1,1,1.1,'#fff');
+    if(f){x.fillStyle=PUR;x.beginPath();x.moveTo(E+a*7,-7);x.lineTo(E+a*7,-5);x.lineTo(E-a*6,-1.7);x.lineTo(E-a*6,-7);x.fill()}x.restore();if(f){x.strokeStyle=PUR;x.lineWidth=1.4;x.beginPath();x.ellipse(E,0,4.5,5.1,0,-2.6,-.55);x.stroke()}} // нахмуренное веко
+  const M=q*1.3;if(o){x.beginPath();x.moveTo(M-3.8,6.2);x.quadraticCurveTo(M,5,M+3.8,6.2);x.quadraticCurveTo(M+3.4,11.8,M,11.8);x.quadraticCurveTo(M-3.4,11.8,M-3.8,6.2);x.fillStyle='#21153d';x.fill();x.fillStyle='#fff';for(const a of [-2.2,2.2]){x.beginPath();x.moveTo(M+a-1.1,6);x.lineTo(M+a,8.6);x.lineTo(M+a+1.1,6);x.fill()}}
+  else{ln([[M-3,7.8],[M,7],[M+3,7.8]],1.4,PUD);x.fillStyle='#fff';for(const a of [-2,2]){x.beginPath();x.moveTo(M+a-1.1,7.9);x.lineTo(M+a,5);x.lineTo(M+a+1.1,7.9);x.fill()}} // клычки торчат снизу
+  x.restore()}
+function chud(b){const v=b.vx,w=Math.abs(v)>1&&b.gnd,k=w?Math.sin(clock*16):0,st=b.gnd?1-sq*.25+(w||calm?0:Math.sin(clock*2.4)*.014):1+Math.min(.14,Math.abs(b.vy)/2200),q=b.dir,scared=b.held||b.fly||b.sl>60||!b.gnd&&!b.on&&b.vy>90,roar=mouth>0;
+  x.save();x.translate(b.x,b.y);if(b.sl)x.rotate(-b.dir*.5);else if(b.fly)x.rotate(Math.sin(clock*9)*.25);x.scale(2-st,st);
+  for(const [o,z] of [[-4,-k],[4,k]])rr(o-3.3+z*2,-4.5-Math.max(0,z)*2.5,6.6,4.5,2.2,PUD);x.translate(0,w?-Math.abs(k)*1.3:0);
+  for(const o of [-1,1]){x.fillStyle=YEL;x.beginPath();x.moveTo(o*9.5,-26);x.quadraticCurveTo(o*11.8,-30,o*9.8,-35);x.quadraticCurveTo(o*5.5,-33.5,o*4,-30);x.fill()} // рожки
+  x.fillStyle=PUR;x.beginPath();x.moveTo(-9,-6);x.bezierCurveTo(-10,-12,-11.5,-15,-11.5,-20);x.bezierCurveTo(-11.5,-35,11.5,-35,11.5,-20);x.bezierCurveTo(11.5,-15,10,-12,9,-6);x.bezierCurveTo(8,-1.8,-8,-1.8,-9,-6);x.fill();
+  for(const o of [-1,1])ln(roar||scared?[[o*8.8,-10],[o*13,-16+Math.sin(clock*30)*.6]]:[[o*8.8,-11],[o*10.4,-6.500+(w?k*o*1.5:0)]],3.6,PUD); // рычит: лапы вверх
+  mug(0,-19.5,q,!scared,roar||scared,!roar&&!scared&&clock%4.1<.12);x.restore()}
 function dillo(b){const c='#d9825f',k='#a9543a',q=b.dir;x.save();x.translate(b.x,b.y);
   if(b.roll||b.fly||b.held){x.translate(0,-8);x.rotate(b.x*.13);el(0,0,8.5,8.5,c);for(const r of [6,3.3]){x.strokeStyle=k;x.lineWidth=1.6;x.beginPath();x.arc(0,0,r,0,4.6);x.stroke()}}
   else{for(const o of [-4,3])rr(o-1.5,-4,3.4,4,1,'#f0b79a');ln([[-q*8,-4],[-q*14,-2]],2.6,'#f0b79a');el(q*8,-5.5,5.5,3.8,'#f0b79a',q*.25);el(q*6,-10,2,3,'#f0b79a');eye(q*8,-6.5,1.3);
@@ -206,7 +206,8 @@ function drawWheel(){if(!wheel.on||wheel.src=='num'&&performance.now()-wheel.t<1
     x.save();x.translate(X+C*51,Y+S*51);const z=on?1.2+(calm?0:Math.sin(clock*8)*.06):1;x.scale(z,z);face(i);x.restore();
     if(!coarse){x.save();x.translate(X+C*28,Y+S*28);x.rotate(a);x.fillStyle=on?'#1d4a53':'#eafaf4';x.beginPath();x.moveTo(6,0);x.lineTo(-3,-6);x.lineTo(-3,6);x.fill();x.restore();
       x.fillStyle=on?'#1d4a53':'#a9d3cb';x.font='700 11px Rubik,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(i+1,X+Math.cos(a+.52)*62,Y+Math.sin(a+.52)*62);x.textBaseline='alphabetic'}}
-  for(const o of [-1,1])el(X+o*10,Y-14,4,6,'#ffe2a8',o*.5);el(X,Y,15.5,15,'#ff6f9c');peep(X-6,Y-3,5.2,0);peep(X+6,Y-3,5.2,0);el(X-10,Y+4,2.3,1.4,'#ff9dbb');el(X+10,Y+4,2.3,1.4,'#ff9dbb');smile(X,Y+5,wheel.sel<0?0:.9,1.15);x.restore()} // рот закрыт: отпустишь, и будет тишина
+  for(const o of [-1,1]){x.fillStyle=YEL;x.beginPath();x.moveTo(X+o*13,Y-6);x.quadraticCurveTo(X+o*16.5,Y-13,X+o*14,Y-20);x.quadraticCurveTo(X+o*8,Y-17,X+o*5,Y-12);x.fill()}
+  el(X,Y,15.5,15,PUR);mug(X,Y-3,0,1,wheel.sel>=0,0,1.15);x.restore()} // рот закрыт: отпустишь, и будет тишина
 // предпросмотр: что будет, если отпустить колесо прямо сейчас (только для уже знакомых звуков)
 function preview(){const n=wheel.on?wheel.sel:-1;if(n<0||!known[n])return;const R=ROOMS[room],a=clone(s),b=clone(s),N=n==2?170:n==0&&s.k.some(k=>k.ph)?130:78,path=s.b.map(()=>[]),kp=s.k.map(()=>[]),dif=s.b.map(()=>0),at=Math.min(N-1,((clock*1.1)%(N*DT+.5))/DT|0);
   b.cd=0;for(let i=0;i<N;i++){step(a,0,-1);step(b,0,i?-1:n);b.b.forEach((q,j)=>{path[j].push({...q});dif[j]=Math.max(dif[j],Math.hypot(q.x-a.b[j].x,q.y-a.b[j].y))});b.k.forEach((q,j)=>kp[j].push({...q}))}
@@ -217,7 +218,7 @@ function preview(){const n=wheel.on?wheel.sel:-1;if(n<0||!known[n])return;const 
   const dot=(X,Y)=>{x.globalAlpha=.55;el(X,Y,3.6,3.6,INK);el(X,Y,2.4,2.4,'#fff');x.globalAlpha=1};
   if(n==2||n==0)kp.forEach((p,j)=>{if(n==0&&p[N-1].at==s.k[j].at)return;const k=p[at];x.globalAlpha=.34;koala(trees(R)[k.at]||{x:k.x,y:k.y,h:1,dir:1},k);x.globalAlpha=1});
   path.forEach((p,j)=>{if(dif[j]<5)return;for(let i=3;i<N;i+=N>78?8:5)if(!p[i].held||j)dot(p[i].x,p[i].y-p[i].h/2);const e=p[N-1],q=p[at];
-    x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();const up=e.k=='chud'?9:0;x.roundRect(e.x-e.w/2-2,e.y-e.h-2-up,e.w+4,e.h+4+up,5);x.stroke();x.globalAlpha=.38;q.k=='crate'?crate(q):q.k=='dillo'?dillo(q):chud(q);x.globalAlpha=1})}
+    x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();const up=e.k=='chud'?6:0;x.roundRect(e.x-e.w/2-2,e.y-e.h-2-up,e.w+4,e.h+4+up,5);x.stroke();x.globalAlpha=.38;q.k=='crate'?crate(q):q.k=='dillo'?dillo(q):chud(q);x.globalAlpha=1})}
 // ---------- обучение: один шаг за раз, картинками клавиш ----------
 function lesson(){if(!playing||edit||demo||end||next!=null||s.dead||s.win)return null;const n=[1,0,2,3].find(can);
   if(!learn.walk)return'walk';if(slowNow)return wheel.on?wheel.sel==0?'slowFire':'slowPick':'slow';if(airOn)return'air';
@@ -256,7 +257,7 @@ function draw(){const R=ROOMS[room],w=cv.clientWidth*devicePixelRatio|0,h=w*9/16
   for(const f of fx){const u=f.t/f.d;x.globalAlpha=1-u;if(f.k=='w'){for(let i=0;i<2;i++){x.strokeStyle=f.c;x.lineWidth=3;x.beginPath();const n=60,r=(f.r||90)*(u*.9+i*.12);for(let j=0;j<=n;j++){const a=j/n*6.2832,q=r+Math.sin(a*f.f*4)*3;x.lineTo(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q)}x.stroke()}}
     else if(f.k=='f'){const c=s.b[0],e=Math.max(0,u*1.6-.6),q=e*e*(3-2*e);x.globalAlpha=1;wave(f.x+(c.x-f.x)*q,f.y+(c.y-14-f.y)*q-Math.sin(q*3.14)*30,46-q*20,f.f,f.c,clock*10,10-q*4,4.5)}
     else if(f.k=='!'){const Y=f.y-Math.min(1,u*5)*12;for(const [w,c] of [[8,INK],[4.5,'#ffd23f']]){ln([[f.x,Y-13],[f.x,Y-3]],w,c);el(f.x,Y+5,w/2,w/2,c)}}else if(f.k=='n')wave(f.x,f.y-u*10,30,f.f,f.c,clock*10,7,3);else el(f.x+f.vx*f.t,f.y+f.vy*f.t+260*f.t*f.t,f.r,f.r,f.c)}x.globalAlpha=1;
-  if(end){x.fillStyle='#143a40d9';x.fillRect(0,0,640,360);x.fillStyle='#eafaf4';x.textAlign='center';x.font='800 34px Rubik,sans-serif';x.fillText('Весь зоопарк пройден',320,150);x.font='500 16px Rubik,sans-serif';x.fillText('Выбери любую комнату внизу, чтобы поискать другое решение',320,182);for(let i=0;i<4;i++)wave(200+i*80,225,56,FR[i],COL[i],clock*4,9,4)}
+  if(end){x.fillStyle='#143a40d9';x.fillRect(0,0,640,360);x.fillStyle='#eafaf4';x.textAlign='center';x.font='800 34px Rubik,sans-serif';x.fillText('Сбежал! Продолжение следует',320,150);x.font='500 16px Rubik,sans-serif';x.fillText('Выбери любую комнату внизу, чтобы поискать другое решение',320,182);for(let i=0;i<4;i++)wave(200+i*80,225,56,FR[i],COL[i],clock*4,9,4)}
   if(edit&&G.over)G.over(x);
   if(!wheel.on)ruler();drawWheel();preview();teach();drawToast();
   if(wipe>0&&!edit){const c=s.b[0];x.fillStyle='#143a40';x.beginPath();x.rect(-20,-20,680,400);x.arc(c.x,c.y-13,Math.max(0,(1-wipe)*720),0,6.2832,true);x.fill('evenodd')}}
