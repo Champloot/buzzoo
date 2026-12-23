@@ -8,8 +8,11 @@ let s,room=0,done={},known=[0,0,0,0],fx=[],shake=0,wipe=1,wdir=-1,next=null,cloc
 let learn={walk:0,wheel:0,air:0,slow:0},walked=0,rollT=0,airT=0,slowTip=false;
 try{const p=JSON.parse(localStorage.zoo2||'{}'),d=localStorage.zoo3?JSON.parse(localStorage.zoo3):{known:p.known,done:{},room:0};
   if(!localStorage.zoo3){for(const i in p.done||{})done[+i<7?i:+i==7?12:+i+(+i==8?-1:+i==9?1:-2)]=1;if(p.used)learn.walk=1,learn.wheel=2;room=p.room<7?p.room:0}else{done=d.done||{};room=d.room||0;Object.assign(learn,d.learn)}
-  known=d.known||known}catch(e){}
-const save=()=>{try{localStorage.zoo3=JSON.stringify({done,known,learn,room:room=='ed'?0:room})}catch(e){}};
+  known=d.known||known;
+  const OLD=['Мостик и лифт','Бросок','Нора','Топот','В такт','Горка','Все вместе','Высокая дверь','Другое дерево','Туда и обратно','Сквозняк','Пересадка','Навстречу']; // раньше прогресс хранился по номерам
+  for(const k of Object.keys(done))if(OLD[k]){done[OLD[k]]=1;delete done[k]}
+  room=Math.max(0,ROOMS.findIndex(r=>r.name==(typeof room=='number'?OLD[room]:room)))}catch(e){}
+const save=()=>{try{localStorage.zoo3=JSON.stringify({done,known,learn,room:ROOMS[room=='ed'?0:room].name})}catch(e){}};
 function load(i){room=i;s=make(i);pend=-1;demo=null;meet=[0,1,2,3].filter(n=>kinds(n).length&&!known[n]);meetT=.7;rollT=airT=0;fx=[];end=false;save();bar()}
 // знакомство: незнакомый зверь поёт, волна летит к чудику и появляется в колесе
 let meet=[],meetT=0;
@@ -20,7 +23,7 @@ const spot=(n,i)=>{const R=ROOMS[room],d=n==0?R.ele[i]:n==1?R.gir[i]:n==2?s.k[i]
 function social(dt){if(meet.length&&(meetT-=dt)<=0){const n=meet.shift();meetT=1.2;ANS[n]();kinds(n).forEach((i,j)=>{const [X,Y]=spot(n,i);fx.push({k:'f',x:X,y:Y,f:FR[n],c:COL[n],t:0,d:1.3,end:j?0:()=>{known[n]=1;save();CALL[n]();fx.push({k:'w',x:s.b[0].x,y:s.b[0].y-14,f:FR[n],c:COL[n],t:0,d:.5,r:40})}})})}
   if((hum-=dt)<0){hum=3+Math.random()*3;const a=[0,1,2,3].filter(n=>known[n]&&kinds(n).length);if(a.length){const n=a[Math.random()*a.length|0],k=kinds(n),[X,Y]=spot(n,k[Math.random()*k.length|0]);fx.push({k:'n',x:X,y:Y,f:FR[n],c:COL[n],t:0,d:1.6})}}}
 function go(i){if(next==null){next=i;wdir=1}}
-function bar(){$('rooms').innerHTML=ROOMS.map((r,i)=>`<button data-i="${i}" title="${r.name}" aria-label="Комната ${i+1}: ${r.name}" aria-current="${i==room}">${i+1}${done[i]?' ✓':''}</button>`).join('')}
+function bar(){$('rooms').innerHTML=ROOMS.map((r,i)=>`<button data-i="${i}" title="${r.name}" aria-label="Комната ${i+1}: ${r.name}" aria-current="${i==room}">${i+1}${done[r.name]?' ✓':''}</button>`).join('')}
 $('rooms').onclick=e=>{const b=e.target.closest('button');if(b){go(+b.dataset.i);cv.focus()}};
 $('re').onclick=()=>{go(room);cv.focus()};
 
@@ -206,7 +209,7 @@ function events(){const R=ROOMS[room],c=s.b[0];for(const e of s.ev){const n=e[1]
   if(e[0]=='open'){tone(523,523,.12,'triangle',.2);tone(784,784,.2,'triangle',.2,.1)}if(e[0]=='shut')tone(400,260,.15,'triangle',.15);
   if(e[0]=='splash'){tone(500,120,.3,'sine',.3);puff(n,e[2],'#d9f6ff',16,130);if(s.dead)deadT=.7}
   if(e[0]=='win'){[523,659,784,1046].forEach((f,i)=>tone(f,f,.22,'triangle',.18,i*.09));if(room=='ed'){demo=null;setTimeout(()=>G.onWin&&G.onWin(),700);continue}
-    done[room]=1;save();if(room==ROOMS.length-1)end=true;else setTimeout(()=>{if(s.win)go(room+1)},500);bar()}}}
+    done[ROOMS[room].name]=1;save();if(room==ROOMS.length-1)end=true;else setTimeout(()=>{if(s.win)go(room+1)},500);bar()}}}
 let last=0,acc=0,bumpT=0;
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;clock+=dt;pad();
   mouth=Math.max(0,mouth-dt);shake=Math.max(0,shake-dt*3);sq=Math.max(0,sq-dt*6);
