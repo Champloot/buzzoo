@@ -4,7 +4,7 @@ const T=20,DT=1/60,G=900,WALK=95,HOP=300,L=100,BACK=50,ROLL=160;
 const ANG=[0,Math.PI/4,Math.PI/2];           // шея: 0 мостик, 1 трамплин, 2 вверх
 // solid: [x,y,w,h] в тайлах; y у существ это верх пола в пикселях
 const ROOMS=[
- {name:'Мостик и лифт',chud:[50,280],solid:[[0,14,9,4],[15,9,17,2],[17,11,15,7]],water:[[9,15,8,3]],
+ {name:'Мостик и лифт',chud:[50,280],solid:[[0,14,9,4],[15,9,17,2],[17,11,15,7]],water:[[9,17,8,1]],
   gir:[{x:288,y:280,dir:-1,st:2}],exit:[600,180]},
  {name:'Бросок',chud:[40,300],solid:[[0,15,9,3],[17,10,15,8]],water:[[9,16,8,2]],
   gir:[{x:250,y:200,dir:1,st:1}],koa:[{x:150,y:300,h:120,dir:1}],exit:[600,200]},
@@ -22,15 +22,24 @@ const ROOMS=[
   gir:[{x:266,y:240,dir:-1,st:1},{x:111,y:260,dir:1,st:1}],exit:[600,280]},
  {name:'Высокая дверь',solid:[[0,13,9,5],[9,15,5,3],[14,8,18,10],[14,0,1,5]],water:[],chud:[85,260],exit:[600,160],ele:[{x:140,y:260}],koa:[{x:236,y:300,h:120,dir:1}],plate:[18,260],gate:[14,5,3],dillo:[[205,300,-1]]},
  {name:'Сквозняк',solid:[[0,14,9,4],[9,13,9,5],[18,14,14,4],[19,0,1,11]],water:[],chud:[115,280],exit:[600,280],ele:[{x:294,y:260}],dillo:[[535,280,1]],plate:[50,280],gate:[19,11,3]},
- {name:'Мимо кнопки',chud:[25,260],solid:[[0,13,7,5],[9,13,1,5],[10,11,22,7],[17,0,1,8]],water:[[7,16,2,2]],
-  gir:[{x:152,y:260,dir:-1,st:1}],dillo:[[416,220,1]],plate:[186,260],gate:[17,8,3],exit:[600,220]}
+ {name:'Другое дерево',chud:[50,300],solid:[[0,15,24,3],[24,10,8,8]],
+  koa:[{x:150,y:300,h:140,dir:-1}],tree:[{x:420,y:300,h:140,dir:1}],ele:[{x:270,y:300}],exit:[600,200]},
+ {name:'Туда и обратно',chud:[250,300],solid:[[0,10,5,8],[5,15,19,3],[24,10,8,8],[27,0,1,7]],
+  koa:[{x:430,y:300,h:140,dir:1}],tree:[{x:200,y:300,h:140,dir:-1}],ele:[{x:315,y:300}],crate:[[360,300]],plate:[48,200],gate:[27,7,3],exit:[600,200]}
 ];
 const body=(k,x,y,dir)=>({k,x,y,vx:0,vy:0,w:k=='chud'?14:k=='crate'?18:16,h:k=='chud'?26:k=='crate'?18:14,
   gnd:false,fly:false,dir:dir||1,roll:false,on:null,att:null,held:false,push:0,slip:0,climb:0,sl:0,sd2:1,air:9,hc:0,r:0,sx:x,sy:y,sd:dir||1});
 function make(i){const r=ROOMS[i];return{i,t:0,dead:false,win:false,open:false,cd:0,ev:[],
   b:[body('chud',...r.chud),...(r.crate||[]).map(c=>body('crate',...c)),...(r.dillo||[]).map(c=>body('dillo',...c))],
   g:(r.gir||[]).map(g=>({st:g.st,to:-1,p:0,a:ANG[g.st],pa:ANG[g.st]})),
-  k:(r.koa||[]).map(()=>({ph:0,t:0,held:-1})),e:(r.ele||[]).map(()=>({t:0}))}}
+  k:(r.koa||[]).map((d,i)=>({ph:0,t:0,held:-1,at:i,x:d.x,y:d.y-d.h})),e:(r.ele||[]).map(()=>({t:0}))}}
+// Коала: 0 сидит наверху, 1 спускается, 2 лезет вверх, 3 падает, 4 бежит к другому дереву. Дерево = {x,y,h,dir}, номер в k.at
+const KD=.8,KRUN=150,trees=R=>[...R.koa||[],...R.tree||[]];
+const low=k=>k.ph==1&&k.t>=KD/2||k.ph==2&&k.t<KD/2; // нижняя половина дерева: тут топот её стряхивает
+function other(s,k){ // ближайшее свободное дерево, до которого можно добежать по ровной земле
+  const l=trees(ROOMS[s.i]),d=l[k.at],me={k:'koa',w:14,h:14},wall=(x,y)=>{const q=hit(s,me,x,y);return q&&!q.c};let best=k.at,m=1e9;
+  l.forEach((o,j)=>{const w=Math.abs(o.x-d.x);if(j==k.at||o.y!=d.y||w>=m||s.k.some(q=>q!=k&&q.at==j))return;
+    for(let u=0;u<=w;u+=7){const x=d.x+Math.sign(o.x-d.x)*u;if(wall(x,d.y)||!wall(x,d.y+4))return}m=w;best=j});return best}
 const headOf=(d,a)=>[d.x+d.dir*L*Math.cos(a),d.y-L*Math.sin(a)];
 function hit(s,b,x,y){ // первое препятствие, с которым пересекается прямоугольник
   const l=x-b.w/2,r=x+b.w/2,t=y-b.h,R=ROOMS[s.i];
@@ -63,11 +72,15 @@ function step(s,mv,call){
     if(g.p>=1){g.st=g.to;g.to=-1;g.a=ANG[g.st];
       if(g.st==2)for(const b of s.b)if(!b.held&&Math.abs(b.x-d.x)<6+b.w/2&&b.y>d.y-L+1&&b.y-b.h<d.y){
         const q=(Math.atan2(d.y-b.y,d.dir*(b.x-d.x))>=g.pa-.02?-1:1)*d.dir*(6+b.w/2+.1);b.x=d.x+(hit(s,b,d.x+q,b.y)?-q:q)}}});
-  s.k.forEach((k,i)=>{const d=R.koa[i];if(!k.ph)return;k.t+=DT;
-    if(k.ph==1&&k.t>=.35){k.ph=2;k.t=0;let m=17;s.b.forEach((b,j)=>{const q=Math.abs(b.x-d.x);if(!b.held&&!b.att&&q<m&&Math.abs(b.y-d.y)<10){m=q;k.held=j}});
-      if(k.held>=0){const b=s.b[k.held];b.held=true;b.roll=b.fly=b.gnd=false;b.on=null;s.ev.push(['grab'])}}
-    if(k.ph==2){const b=s.b[k.held],e=Math.min(1,k.t/.45);if(b){b.x=d.x;b.y=d.y-d.h*e}
-      if(e>=1){k.ph=0;k.held=-1;if(b){b.held=false;b.fly=true;b.vx=d.dir*210;b.vy=-270;b.dir=d.dir;s.ev.push(['throw'])}}}});
+  const TR=trees(R);
+  s.k.forEach((k,i)=>{let d=TR[k.at];if(!k.ph)return;k.t+=DT;const top=d.y-d.h;
+    if(low(k)&&s.e.some(e=>e.t<=.58&&e.t>.43)){const b=s.b[k.held];if(b)b.held=false;k.held=-1;k.at=other(s,k);k.ph=3;k.t=0;s.ev.push(['shake',k.x,k.y]);return}
+    if(k.ph==1){k.y=top+d.h*Math.min(1,k.t/KD);if(k.t>=KD){k.ph=2;k.t=0;let m=17;s.b.forEach((b,j)=>{const q=Math.abs(b.x-d.x);if(!b.held&&!b.att&&q<m&&Math.abs(b.y-d.y)<10){m=q;k.held=j}});
+      if(k.held>=0){const b=s.b[k.held];b.held=true;b.roll=b.fly=b.gnd=false;b.on=null;s.ev.push(['grab'])}}}
+    if(k.ph==2){const b=s.b[k.held],e=Math.min(1,k.t/KD);k.y=d.y-d.h*e;if(b){b.x=d.x;b.y=k.y}
+      if(e>=1){k.ph=0;k.held=-1;if(b){b.held=false;b.fly=true;b.vx=d.dir*210;b.vy=-270;b.dir=d.dir;s.ev.push(['throw'])}}}
+    if(k.ph==3){k.y=Math.min(d.y,k.y+300*DT);if(k.y>=d.y&&k.t>.35)k.ph=4}
+    if(k.ph==4){const q=d.x-k.x;k.x+=Math.sign(q)*Math.min(Math.abs(q),KRUN*DT);if(k.x==d.x){k.ph=2;k.t=0}}});
   for(const b of s.b){if(b.held||b.att)continue;
     if(!b.fly)b.vx=b.k=='chud'?mv*WALK:b.roll?b.dir*ROLL:b.k=='crate'&&!b.gnd?b.vx:0;
     if(b.sl){const o=b.on&&b.on.part=='slope'?s.g[b.on.g]:null;if(b.on){b.sd2=-R.gir[b.on.g].dir;b.dir=b.sd2}
@@ -120,5 +133,5 @@ function step(s,mv,call){
     const o=p||(s.open&&busy);if(o!=s.open)s.ev.push([o?'open':'shut']);s.open=o}
   const c=s.b[0];if(!c.held&&c.gnd&&Math.abs(c.x-R.exit[0])<14&&Math.abs(c.y-R.exit[1])<30){s.win=true;s.ev.push(['win'])}}
 const clone=s=>({...s,ev:[],b:s.b.map(b=>({...b})),g:s.g.map(b=>({...b})),k:s.k.map(b=>({...b})),e:s.e.map(b=>({...b}))});
-root.ZOO={clone,T,DT,L,BACK,ROOMS,make,step,headOf};
+root.ZOO={trees,low,KD,clone,T,DT,L,BACK,ROOMS,make,step,headOf};
 })(typeof window=='undefined'?globalThis:window);
