@@ -5,7 +5,7 @@ const INK='#24434b',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let edit=false,demo=null,hum=4,G={};
 let s,room=0,done={},known=[0,0,0,0],fx=[],shake=0,wipe=1,wdir=-1,next=null,clock=0,end=false,mouth=0,sq=0;
 // чему игрок уже научился: ходить, звать через колесо (раз), летать от топота, ловить момент при медленном времени
-let learn={walk:0,wheel:0,air:0,slow:0},walked=0,slowNow=false,airOn=false,airX=0,tipT=0,tipK='',tall=null;
+let learn={walk:0,wheel:0,air:0,slow:0},walked=0,slowNow=false,airOn=false,airX=0,tipT=0,tipK='',tall=null,topY=999;
 try{const p=JSON.parse(localStorage.zoo2||'{}'),d=localStorage.zoo3?JSON.parse(localStorage.zoo3):{known:p.known,done:{},room:0};
   if(!localStorage.zoo3){for(const i in p.done||{})done[+i<7?i:+i==7?12:+i+(+i==8?-1:+i==9?1:-2)]=1;if(p.used)learn.walk=1,learn.wheel=2;room=p.room<7?p.room:0}else{done=d.done||{};room=d.room||0;Object.assign(learn,d.learn)}
   known=d.known||known;
@@ -13,7 +13,7 @@ try{const p=JSON.parse(localStorage.zoo2||'{}'),d=localStorage.zoo3?JSON.parse(l
   for(const k of Object.keys(done))if(OLD[k]){done[OLD[k]]=1;delete done[k]}
   room=Math.max(0,ROOMS.findIndex(r=>r.name==(typeof room=='number'?OLD[room]:room)))}catch(e){}
 const save=()=>{try{localStorage.zoo3=JSON.stringify({done,known,learn,room:ROOMS[room=='ed'?0:room].name})}catch(e){}};
-function load(i){room=i;s=make(i);pend=-1;demo=null;meet=[0,1,2,3].filter(n=>kinds(n).length&&!known[n]);meetT=.7;slowNow=airOn=false;tall=null;fx=[];end=false;save();bar()}
+function load(i){room=i;s=make(i);pend=-1;demo=null;meet=[0,1,2,3].filter(n=>kinds(n).length&&!known[n]);meetT=.7;slowNow=airOn=false;tall=null;topY=999;tipT=0;fx=[];end=false;save();bar()}
 // знакомство: незнакомый зверь поёт, волна летит к чудику и появляется в колесе
 let meet=[],meetT=0;
 const kinds=n=>{const R=ROOMS[room];return n==3?s.b.map((b,i)=>b.k=='dillo'?i:-1).filter(i=>i>=0):((n==0?R.ele:n==1?R.gir:R.koa)||[]).map((_,i)=>i)};
@@ -215,6 +215,7 @@ function teach(){const l=lesson();if(!l)return;const c=s.b[0],n=[1,0,2,3].find(c
   if(l=='mouse')tip(['Зажми кнопку мыши и потяни к зверю']);
   if(l=='none')tip(['Держи',['space',true],', выбери зверя стрелкой и только потом отпусти']);
   if(l=='tall')tip(['Чудик слишком высокий, не пролезет. Кто здесь пониже?']);
+  if(l=='fall')tip(['Ничуть не больно! Падать можно с любой высоты']);
   if(l=='pick')tip(key1?['Держи',['space',true],'и нажми',[A,dn]]:['Выбери зверя']);
   if(l=='fire')tip(key1?['Так и будет. Теперь отпусти',['space',!dn]]:['Так и будет. Отпусти, чтобы позвать']);
   if(l=='slow')tip(['Время замерло. Подбрось броненосца:',[sp,dn]]);
@@ -267,7 +268,8 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/10
       const mv=wheel.on&&wheel.src=='key'?0:Math.sign((K.KeyD||K.ArrowRight||K.tR?1:0)-(K.KeyA||K.ArrowLeft||K.tL?1:0)+padX)||(wheel.on?0:tap);tap=0;
       // зов не теряется, если зверь ещё занят: ждёт до полусекунды
       const busy=s.cd>0||pend==0&&s.e.some(e=>e.t>0)||pend==1&&s.g.some(g=>g.to>=0)||pend==2&&s.k.some(k=>k.ph);
-      let c=-1;if(pend>=0&&(!busy||(pendT-=DT)<=0)){c=pend;pend=-1}const bx=s.b[0].x;step(s,mv,c);events();bumpT-=DT;const h=s.b[0];
+      let c=-1;if(pend>=0&&(!busy||(pendT-=DT)<=0)){c=pend;pend=-1}const bx=s.b[0].x;step(s,mv,c);events();bumpT-=DT;const h=s.b[0];if(!h.gnd)topY=Math.min(topY,h.y);else{const d=h.y-topY;topY=999;if(d>70&&!h.on){sq=1.6;puff(h.x,h.y,'#fff',9,60);tone(210,120,.12,'triangle',.25);tone(330,520,.14,'sine',.14,.12);if(d>90&&!learn.fall){learn.fall=1;save();say('fall')}}} // высокое падение: пружинит, и всё
+      
       if(mv&&h.gnd&&!h.on&&bumpT<=0&&Math.abs(h.x-bx)<.1){const S=ROOMS[room].solid,a=Math.floor((h.x+mv*11)/T),b=Math.round(h.y/T)-1,q=(a,b)=>S.some(c=>a>=c[0]&&a<c[0]+c[2]&&b>=c[1]&&b<c[1]+c[3]);
         if(!q(a,b)&&q(a,b-1)){bumpT=.9;sq=1;tone(190,110,.1,'triangle',.2);puff(h.x+mv*9,h.y-25,'#ffd23f',6,45);tall={x:h.x,y:h.y,q:mv,t:2.4};if(!wheel.on)say('tall')}}}}
   $('ts').className=learn.wheel<2&&playing&&can(1)?'new':'';

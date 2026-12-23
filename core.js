@@ -6,14 +6,14 @@ const ANG=[0,Math.PI/4,Math.PI/2];           // шея: 0 мостик, 1 тра
 const ROOMS=[
  {name:'Мостик и лифт',chud:[50,280],solid:[[0,14,9,4],[15,9,17,2],[17,11,15,7]],water:[[9,17,8,1]],gir:[{x:288,y:280,dir:-1,st:2}],exit:[600,180]},
  {name:'Бросок',chud:[40,300],solid:[[0,15,9,3],[17,10,15,8]],water:[[9,16,8,2]],gir:[{x:250,y:200,dir:1,st:1}],koa:[{x:150,y:300,h:120,dir:1}],exit:[600,200]},
- {name:'Не по росту',chud:[270,300],solid:[[0,15,32,3],[0,0,10,14],[0,14,4,1],[23,0,1,12]],dillo:[[340,300,-1]],plate:[92,300],gate:[23,12,3],exit:[600,300]},
+ {name:'Не по росту',chud:[300,160],solid:[[0,15,32,3],[13,8,4,1],[0,0,10,14],[0,14,4,1],[23,0,1,12]],dillo:[[340,300,-1]],plate:[92,300],gate:[23,12,3],exit:[600,300]},
  {name:'Нора',chud:[150,300],solid:[[0,15,32,3],[24,0,1,12],[6,9,18,1],[20,7,4,1]],koa:[{x:18,y:300,h:140,dir:1}],dillo:[[300,300,1]],plate:[470,180],gate:[24,12,3],exit:[600,300]},
  {name:'Подскок',chud:[150,300],solid:[[0,15,16,3],[16,13,16,5]],ele:[{x:215,y:300}],exit:[600,260]},
  {name:'Ступенька',chud:[60,300],solid:[[0,15,20,3],[20,12,12,6]],ele:[{x:200,y:300}],crate:[[391,300]],exit:[600,240]},
  {name:'Топот',chud:[330,300],solid:[[0,13,9,5],[9,15,12,3],[21,12,11,6]],ele:[{x:255,y:300}],crate:[[125,260]],exit:[600,240]},
  {name:'В такт',chud:[455,300],solid:[[0,15,32,3],[27,0,1,12],[13,14,1,1],[6,0,1,14],[0,0,4,15]],ele:[{x:425,y:300}],dillo:[[510,300,-1]],plate:[90,300],gate:[27,12,3],exit:[605,300]},
  {name:'Горка',chud:[30,120],solid:[[0,6,6,12],[16,15,16,3],[16,13,2,1],[16,14,1,1],[26,0,1,12]],water:[[6,16,10,2]],gir:[{x:230,y:250,dir:-1,st:0}],dillo:[[80,120,1]],plate:[350,300],gate:[26,12,3],exit:[600,300]},
- {name:'Все вместе',chud:[215,260],solid:[[0,13,13,5],[5,12,1,1],[6,7,6,1],[9,5,3,1],[11,6,1,1],[25,15,7,3],[27,0,1,12]],water:[[13,16,12,2]],gir:[{x:356,y:260,dir:-1,st:2}],koa:[{x:18,y:260,h:140,dir:1}],ele:[{x:180,y:260}],dillo:[[240,260,-1]],plate:[210,140],gate:[27,12,3],exit:[600,300]},
+ {name:'Все вместе',chud:[215,260],solid:[[0,13,13,5],[5,12,1,1],[6,7,6,1],[9,5,3,1],[11,6,1,1],[23,15,9,3],[27,0,1,12]],water:[[13,16,10,2]],gir:[{x:356,y:260,dir:-1,st:2}],koa:[{x:18,y:260,h:140,dir:1}],ele:[{x:180,y:260}],dillo:[[240,260,-1]],plate:[210,140],gate:[27,12,3],exit:[600,300]},
  {name:'Высокая дверь',chud:[100,260],solid:[[0,13,6,5],[6,14,8,4],[14,8,18,10],[14,0,1,5]],ele:[{x:56,y:260}],koa:[{x:236,y:280,h:120,dir:1}],dillo:[[262,280,-1]],plate:[18,260],gate:[14,5,3],exit:[600,160]},
  {name:'Другое дерево',chud:[40,300],solid:[[0,15,24,3],[24,10,8,8]],koa:[{x:120,y:300,h:60,dir:-1}],tree:[{x:250,y:300,h:140,dir:-1},{x:370,y:300,h:140,dir:1}],ele:[{x:172,y:300}],exit:[600,200]},
  {name:'Туда и обратно',chud:[250,300],solid:[[0,10,5,8],[5,15,19,3],[24,10,8,8],[27,0,1,7]],koa:[{x:430,y:300,h:140,dir:1}],tree:[{x:200,y:300,h:140,dir:-1}],ele:[{x:315,y:300}],crate:[[360,300]],plate:[48,200],gate:[27,7,3],exit:[600,200]},
@@ -124,16 +124,18 @@ function step(s,mv,call){
     if(q){if(b.vy>=0){ny=Math.min(ny,Math.max(q.t,b.y-1));g=true}else ny=b.y;b.vy=0}
     // спина, шея-мостик и голова: платформы, на которые встают сверху
     s.g.forEach((o,i)=>{const d=R.gir[i],h=headOf(d,o.a),m=4;
-      const was=b.on&&b.on.g==i&&b.on.part,u0=d.dir*(b.x-d.x);
+      const was=b.on&&b.on.g==i&&b.on.part,pu=d.dir*(px-d.x);let u0=d.dir*(b.x-d.x);
+      // шея встаёт или опускается: у основания она уже стена, сквозь неё не пройти ни с какой стороны
+      if(o.to>=0&&(o.st==2||o.to==2)&&was!='slope'&&was!='climb'&&b.y>d.y-26&&ny-b.h<d.y&&(pu>0?u0<=0:u0>=0)){u0=pu>0?.1:-.1;b.x=d.x+d.dir*u0;b.vx=0}
       if(was=='slope'&&b.vy>=0){ // лежит на шее (b.r: расстояние от плеча) и едет вниз, даже если шея движется
         const c=Math.cos(o.a);b.r-=b.sl*DT/Math.max(c,.7);
         if(b.r>0&&o.st==2&&o.to<0){const q=d.dir*(6.1+b.w/2);b.x=d.x+(hit(s,b,d.x-q,py)?q:-q);b.sl=0;ny=py;b.vy=0;return} // шея встала вертикально: соскальзывает на спину
         if(b.r>0){const X=d.x+d.dir*b.r*c;if(hit(s,b,X,d.y-b.r*Math.sin(o.a))){b.sl=b.vx=0;ny=py;b.vy=0;return} // шея несёт в стену
           b.x=X;ny=d.y-b.r*Math.sin(o.a);b.vy=0;g=true;
           if(o.st==0&&o.to<0){b.sl=0;on={g:i,part:'neck'}}else on={g:i,part:'slope'};return}
-        b.x=d.x+d.dir*b.r;ny=d.y;b.vy=0;g=true;on={g:i,part:'back'};if(b.sl<130)b.sl=0;return}
+        b.x=d.x+d.dir*b.r;ny=d.y;b.vy=0;g=true;on={g:i,part:'back'};b.sl=b.sl<60?0:Math.max(170,b.sl);return}
       if((was=='back'&&u0>0&&d.dir*(px-d.x)<=0||was=='climb')&&b.vy>=0){ // со спины шагнул на шею: немного взбегает и съезжает
-        if(o.to>=0||u0<=0){if(u0>0)b.x=d.x;ny=d.y;b.vy=0;g=true;on={g:i,part:'back'};return}
+        if(o.to>=0||u0<=0){if(u0>0)b.x=d.x-d.dir*.1;ny=d.y;b.vy=0;g=true;on={g:i,part:'back'};return}
         if(o.st==1){if(!b.slip){b.slip=d.dir;b.climb=Math.max(40,Math.abs(b.vx));if(b.roll){b.roll=false;b.dir=-b.dir}}
           ny=d.y-u0;b.vy=0;g=true;on={g:i,part:'climb'};return}}
       const plat=(x0,x1,y,part)=>{const lo=Math.min(x0,x1)-m,hi=Math.max(x0,x1)+m;
