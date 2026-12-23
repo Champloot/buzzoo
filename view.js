@@ -156,9 +156,28 @@ function gate(R){if(!R.gate)return;const [gx,gy,h]=R.gate,X=gx*T,o=s.open?1:0;
   rr(X+1,Y+hh-h*T,T-2,h*T,2,D);for(let i=1;i<h*2;i++)ln([[X+3,Y+hh-i*10],[X+T-3,Y+hh-i*10]],1.6,E);x.strokeStyle=E;x.lineWidth=2;x.strokeRect(X+2,Y+hh-h*T+1,T-4,h*T-2);
   el(X+T/2,Y+hh-h*T*.5,5.5,5.5,E);el(X+T/2,Y+hh-h*T*.5-1,1.8,1.8,D);rr(X+T/2-1,Y+hh-h*T*.5-1,2,4.5,1,D);x.restore()} // дверь с замком
 // провод от кнопки к двери: загорается, пока кнопка нажата
-function wire(R){if(!R.gate)return;const [px,py]=R.plate,[a,b,h]=R.gate,X=a*T+T/2,Y=py+11,E=Y>(b+h)*T?(b+h)*T+1:b*T-3,p=[[px,py],[px,Y],[X,Y],[X,E]],o=s.open;
-  ln(p,5,'#1b3138');ln(p,2.6,o?'#7df0a8':'#c98a1e');const L1=11,L2=Math.abs(X-px),L3=Math.abs(E-Y),all=L1+L2+L3;
-  if(o)for(let i=0;i<5;i++){let u=(clock*170+i*all/5)%all,q=u<L1?[px,py+u]:u<L1+L2?[px+Math.sign(X-px)*(u-L1),Y]:[X,Y+Math.sign(E-Y)*(u-L1-L2)];el(q[0],q[1],3.4,3.4,'#eafff1')}}
+// Путь: по клеткам земли с наименьшим числом поворотов. Если сплошной земли нет, через столб и по воздуху к стене над дверью.
+const ROUTES=new WeakMap();
+function route(R){const key=R.plate+'|'+R.gate,old=ROUTES.get(R.solid);if(old&&old.key==key)return old;
+  const [px,py]=R.plate,[a,b,h]=R.gate,S=(x,y)=>x>=0&&x<32&&y>=0&&y<18&&R.solid.some(c=>x>=c[0]&&x<c[0]+c[2]&&y>=c[1]&&y<c[1]+c[3]),D=[[1,0],[-1,0],[0,1],[0,-1]],mid=(x,y)=>[x*T+T/2,y*T+T/2];
+  const sx=Math.max(0,Math.min(31,Math.floor(px/T))),sy=Math.round(py/T),best={},Q=[[{x:sx,y:sy,d:2,c:0,p:null}]],nodes=[];
+  if(S(sx,sy))for(let c=0;c<Q.length;c++)for(const n of Q[c]||[]){const k=n.x+','+n.y+','+n.d;if(k in best)continue;best[k]=1;nodes.push(n);
+    D.forEach(([u,v],d)=>{if(S(n.x+u,n.y+v)){const w=c+1+(d==n.d?0:4);(Q[w]=Q[w]||[]).push({x:n.x+u,y:n.y+v,d,c:w,p:n})}})}
+  const back=n=>{const l=[];for(;n;n=n.p)l.unshift(mid(n.x,n.y));l[0][0]=px;if(l[1]&&l[1][0]==mid(sx,0)[0])l[1][0]=px;for(let i=2;i<l.length&&l[i][0]==mid(sx,0)[0]&&l[i-1][0]==px;i++)l[i][0]=px;return[[px,py],...l]};
+  const X=a*T+T/2,end=nodes.find(n=>n.x==a&&(n.y==b+h||n.y==b-1));let r;
+  if(end)r={ground:back(end).concat([[X,end.y==b-1?b*T-2:(b+h)*T+1]])};
+  else{const top=nodes.filter(n=>!S(n.x,n.y-1)&&!S(n.x,n.y-2)&&n.y>3&&Math.abs(n.x-sx)>0).sort((p,q)=>Math.abs(p.x-a)-Math.abs(q.x-a)||p.y-q.y)[0],g=top?back(top):[[px,py]],bx=top?mid(top.x,0)[0]:px,by=top?top.y*T:py,ty=by-46; // верхушка столба
+    let ey=b*T-3;if(S(a,b-1)){let t=b-1;while(S(a,t-1))t--;ey=Math.max(t*T+14,Math.min(b*T-14,ty+16))}
+    const side=X>bx?-1:1,W=X+side*(T/2+4),air=[];for(let i=0;i<=16;i++){const u=i/16;air.push([bx+(W-bx)*u,ty+(ey-ty)*u+Math.sin(u*Math.PI)*Math.min(26,Math.abs(W-bx)*.1)])}
+    r={ground:g.concat(top?[[bx,by]]:[]),pole:[bx,by,ty],air,hook:[W,ey,side],wall:[[W,ey],[X,ey],[X,b*T-2]]}}
+  r.key=key;r.all=[...r.ground,...(r.air||[]),...(r.wall||[])];ROUTES.set(R.solid,r);return r}
+function wire(R){const r=route(R),o=s.open,c=o?'#7df0a8':'#c98a1e',buried=p=>{ln(p,7,'#16292f');ln(p,2.6,c)};buried(r.ground);
+  if(r.pole){const [X,Y,t]=r.pole,[hx,hy,q]=r.hook;buried(r.wall);ln(r.air,4.5,INK);ln(r.air,2,c);
+    rr(X-3.5,t+2,7,Y-t,1.5,'#7a5238');rr(X-3.5,t+2,2.5,Y-t,1,'#93684a');rr(X-13,t+7,26,4.5,1.5,'#7a5238');for(const u of [-9.5,0,9.5]){rr(X+u-2.5,t+(u?1:-5),5,7,2,'#dfeef0');rr(X+u-2.5,t+(u?3.5:-2.500),5,1.5,0,'#8fa7ad')}
+    x.fillStyle=INK;x.beginPath();x.moveTo(X,Y-32);x.lineTo(X+10.5,Y-13);x.lineTo(X-10.5,Y-13);x.fill();x.fillStyle='#ffd23f';x.beginPath();x.moveTo(X,Y-28.500);x.lineTo(X+7.5,Y-15);x.lineTo(X-7.500,Y-15);x.fill();ln([[X+1.5,Y-24.500],[X-1.5,Y-20.500],[X+1.5,Y-20.500],[X-1,Y-16.500]],1.6,INK);
+    rr(hx-3.5,hy-5,7,10,2,'#dfeef0');rr(hx-3.5,hy-1,7,2,0,'#8fa7ad')}
+  if(o){const p=r.all,d=p.map((q,i)=>i?Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):0),L=d.reduce((a,b)=>a+b,0),n=Math.max(3,Math.round(L/70));
+    for(let i=0;i<n;i++){let u=(clock*170+i*L/n)%L,k=1;while(k<p.length-1&&u>d[k])u-=d[k++];const f=d[k]?u/d[k]:0;el(p[k-1][0]+(p[k][0]-p[k-1][0])*f,p[k-1][1]+(p[k][1]-p[k-1][1])*f,3.4,3.4,'#eafff1')}}}
 const plate=R=>{if(!R.gate)return;const [X,Y]=R.plate,o=s.b.some(b=>b.gnd&&Math.abs(b.x-X)<14&&Math.abs(b.y-Y)<4);wire(R);const h=o?3:10,C=s.open?'#59c489':'#ffb52e';rr(X-15,Y-3,30,5,2,INK);rr(X-13,Y-4,26,3,1.5,'#8fa7ad');
   x.fillStyle=INK;x.beginPath();x.ellipse(X,Y-4,11.5,h+1.5,0,Math.PI,0);x.fill();x.fillStyle=C;x.beginPath();x.ellipse(X,Y-4,10,h,0,Math.PI,0);x.fill();if(!o)el(X-3.5,Y-10,3,1.5,'#fff3cf',-.4);
   if(o&&!s.pr){s.pr=1;if(!demo&&!edit){learn.press=(learn.press||0)+1;save()}}
