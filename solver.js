@@ -4,7 +4,7 @@ if(typeof importScripts=='function')importScripts('core.js');else if(typeof requ
 const Z=globalThis.ZOO,N=6,r=Math.round;
 const key=s=>{let t=s.open?'o':'';
   for(const b of s.b)t+=r(b.x/7)+','+r(b.y/7)+','+r(b.vy/45)+','+(b.fly?Math.sign(b.vx):0)+(b.roll?'r':'')+r(b.sl/40)+(b.k=='dillo'?b.dir:'')+(b.held?'h':'')+(b.att?'a':'')+'|';
-  for(const g of s.g)t+=g.st+','+g.to+','+r(g.p*9)+'|';for(const k of s.k)t+=k.at+","+r(k.x/10)+","+k.ph+','+r(k.t*20)+'|';for(const e of s.e)t+=r(Math.max(0,e.t)*20)+'|';
+  for(const g of s.g)t+=g.st+','+g.to+','+r(g.p*9)+'|';for(const k of s.k)t+=k.at+","+r(k.x/10)+","+(k.ph>4?r(k.y/10)+","+r(k.vy/60)+",":"")+k.ph+','+r(k.t*20)+'|';for(const e of s.e)t+=r(Math.max(0,e.t)*20)+'|';
   let a=2166136261,b=5381;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,33)^c}return(a>>>0)*2097152+((b>>>0)&2097151)};
 function search(start,mvs,calls,goal,limit,tick,K=1){ // K>1: решения реже, зато хватает на длинные комнаты
   const Q=[],best=new Map;let n=0;const push=(c,o)=>{const k=key(o.s),p=best.get(k);if(p!=null&&p<=c)return;best.set(k,c);(Q[c]=Q[c]||[]).push(o)};

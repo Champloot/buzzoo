@@ -103,8 +103,8 @@ function tree(d){const q=d.dir,t=d.y-d.h;x.strokeStyle='#7a5a4a';x.lineWidth=11;
   for(const [a,b,r] of [[-14,-12,17],[6,-22,20],[24,-12,15]])el(d.x+q*a,t+b-6,r*1.15,r,'#3aa86b');for(const [a,b,r] of [[0,-24,9],[18,-20,7]])el(d.x+q*a,t+b-6,r,r*.8,'#58c487');
   // куда бросит: ветка с листом
   ln([[d.x+q*8,t+2],[d.x+q*30,t-3]],4,'#7a5a4a');el(d.x+q*36,t-5,8,4,'#58c487',-q*.4)}
-function koala(d,k){const run=k.ph==4,y=k.y+16-40*Math.max(0,(k.y-d.y+d.h)/d.h)+(run?6-Math.abs(Math.sin(clock*16))*5:0);
-  const X=k.x+(run||k.ph==3?0:d.dir*3),c='#a7a3c7',dk='#847fa8';el(X,y+7,9,11,c);el(X,y+9,5,7,'#e6e3f5');for(const o of [-1,1]){el(X+o*9,y-9,6,6,dk);el(X+o*9,y-9,3.4,3.4,'#f3c9dc')}
+function koala(d,k){const run=k.ph==4,y=k.y+(k.ph>3?-24:16-40*Math.max(0,(k.y-d.y+d.h)/d.h))+(run?6-Math.abs(Math.sin(clock*16))*5:0);
+  const X=k.x+(k.ph>2?0:d.dir*3),c='#a7a3c7',dk='#847fa8';el(X,y+7,9,11,c);el(X,y+9,5,7,'#e6e3f5');for(const o of [-1,1]){el(X+o*9,y-9,6,6,dk);el(X+o*9,y-9,3.4,3.4,'#f3c9dc')}
   el(X,y-4,10,8.5,c);el(X,y-2,2.6,3.6,'#38324f');const bl=!k.ph&&clock%4<2.4;for(const o of [-1,1])bl?ln([[X+o*5-1.6,y-5],[X+o*5+1.6,y-5]],1.5,'#38324f'):eye(X+o*5,y-5,1.7);
   const r=k.ph?12:7;for(const o of [-1,1])ln([[X+o*7,y+3],[X+o*r,y+(k.ph?12:8)]],4.5,dk)}
 function elephant(d,e){const c='#7f9fd6',k='#6484bf',X=d.x,Y=d.y,up=e.t>.58?Math.min(1,(.7-e.t)*11)*15:0,b=e.t>.48&&e.t<.58?3:0;
@@ -140,14 +140,14 @@ function preview(){const n=wheel.on?wheel.sel:-1;if(n<0||!known[n])return;const 
   b.cd=0;for(let i=0;i<N;i++){step(a,0,-1);step(b,0,i?-1:n);b.b.forEach((q,j)=>{path[j].push([q.x,q.y-q.h/2]);dif[j]=Math.max(dif[j],Math.hypot(q.x-a.b[j].x,q.y-a.b[j].y))})}
   if(n==1)(R.gir||[]).forEach((d,i)=>{const g=s.g[i];if(g.to<0){const h=headOf(d,[0,Math.PI/4,Math.PI/2][(g.st+1)%3]);x.globalAlpha=.55;ln([[d.x,d.y+5],[h[0],h[1]+6]],11,COL[1]);el(h[0],h[1]+6,13,7,COL[1]);x.globalAlpha=1}});
   // топот стряхнёт коалу: стрелка к новому дереву
-  if(n==0)b.k.forEach((k,i)=>{if(k.at==s.k[i].at)return;const o=trees(R)[k.at],X=s.k[i].x,q=Math.sign(o.x-X);x.globalAlpha=.9;for(let u=14;u<Math.abs(o.x-X)-14;u+=12)el(X+q*u,o.y-9,3,3,'#fff');
+  if(n==0)b.k.forEach((k,i)=>{const o=trees(R)[k.at];if(!o||k.at==s.k[i].at)return;const X=s.k[i].x,q=Math.sign(o.x-X);x.globalAlpha=.9;for(let u=14;u<Math.abs(o.x-X)-14;u+=12)el(X+q*u,o.y-9,3,3,'#fff');
     x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(o.x+o.dir*3,o.y-o.h+20,15,0,7);x.stroke();x.globalAlpha=1});
   path.forEach((p,j)=>{if(dif[j]<5)return;for(let i=3;i<N;i+=N>78?8:5)el(p[i][0],p[i][1],3,3,'#fff');const e=p[N-1],q=s.b[j];x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.roundRect(e[0]-q.w/2,e[1]-q.h/2,q.w,q.h,5);x.stroke()})}
 function draw(){const R=ROOMS[room],w=cv.clientWidth*devicePixelRatio|0,h=w*9/16|0;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
   x.setTransform(w/640,0,0,w/640,0,0);sky();if(shake>0&&!calm)x.translate(Math.sin(clock*90)*shake*5,Math.cos(clock*70)*shake*6);
   trees(R).forEach(tree);(R.ele||[]).forEach((d,i)=>elephant(d,s.e[i]));sign(R);
   gate(R);water(R);ground(R);(R.gir||[]).forEach((d,i)=>giraffe(d,s.g[i]));
-  for(const b of s.b.slice(1))b.k=='crate'?crate(b):dillo(b);if(!s.dead)chud(s.b[0]);s.k.forEach(k=>koala(trees(R)[k.at],k));
+  for(const b of s.b.slice(1))b.k=='crate'?crate(b):dillo(b);if(!s.dead)chud(s.b[0]);s.k.forEach(k=>koala(trees(R)[k.at]||{x:k.x,y:k.y,h:1,dir:1},k));
   for(const f of fx){const u=f.t/f.d;x.globalAlpha=1-u;if(f.k=='w'){for(let i=0;i<2;i++){x.strokeStyle=f.c;x.lineWidth=3;x.beginPath();const n=60,r=(f.r||90)*(u*.9+i*.12);for(let j=0;j<=n;j++){const a=j/n*6.2832,q=r+Math.sin(a*f.f*4)*3;x.lineTo(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q)}x.stroke()}}
     else if(f.k=='f'){const c=s.b[0],e=Math.max(0,u*1.6-.6),q=e*e*(3-2*e);x.globalAlpha=1;wave(f.x+(c.x-f.x)*q,f.y+(c.y-14-f.y)*q-Math.sin(q*3.14)*30,46-q*20,f.f,f.c,clock*10,10-q*4,4.5)}
     else if(f.k=='n')wave(f.x,f.y-u*10,30,f.f,f.c,clock*10,7,3);else el(f.x+f.vx*f.t,f.y+f.vy*f.t+260*f.t*f.t,f.r,f.r,f.c)}x.globalAlpha=1;
