@@ -107,6 +107,11 @@ function ground(R){const inS=(a,b)=>R.solid.some(c=>a>=c[0]&&a<c[0]+c[2]&&b>=c[1
   const brick=(a,b)=>R.solid.some(c=>!c[1]&&a>=c[0]&&a<c[0]+c[2]&&b<c[3]);
   for(let b=0;b<18;b++)for(let a=0;a<32;a++)if(inS(a,b)&&!brick(a,b)){const h=(a*37+b*91)%17;if(h<4)rr(a*T+3+h,b*T+7+h,7,3,1.5,'#3b6673');
     if(b&&!inS(a,b-1)){x.fillStyle='#4fbf7d';x.fillRect(a*T-.3,b*T,T+.6,5);for(let i=0;i<3;i++)el(a*T+3+i*7,b*T+5,3.6,2.6+((h+i)%3)*.8,'#4fbf7d')}}}
+// колючки: кусты с шипами, выше земли на ладонь
+function thorns(R){for(const [a,b,n] of R.thorn||[])for(let i=0;i<n*2;i++){const X=a*T+5+i*10,Y=b*T,h=(i*37+a*13)%7,sw=calm?0:Math.sin(clock*1.6+i)*.7,k=i%2?1:-1;
+    x.strokeStyle=i%3?'#7b2d52':'#5d2143';x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(X-7,Y+1);x.quadraticCurveTo(X-2+sw,Y-13-h,X+8,Y-3);x.stroke();
+    for(const [u,v,q] of [[-5,-6,-1],[-1,-9-h*.6,-.2],[4,-7-h*.3,.8]]){x.fillStyle='#ffd9e4';x.beginPath();x.moveTo(X+u-1.7+sw,Y+v);x.lineTo(X+u+q*4+sw,Y+v-6.5);x.lineTo(X+u+1.7+sw,Y+v);x.fill()}
+    if(h==3)el(X+k*2,Y-5,2.2,2.2,'#e0457a')}}
 function burrows(R,inS){const wet=(a,b)=>(R.water||[]).some(c=>a>=c[0]&&a<c[0]+c[2]&&b>=c[1]),is=(a,b)=>a>=0&&a<32&&b>0&&b<17&&!inS(a,b)&&!wet(a,b)&&inS(a,b-1)&&inS(a,b+1);
   for(let b=1;b<17;b++)for(let a=0;a<32;a++)if(is(a,b)){const X=a*T,Y=b*T;x.fillStyle='#1b3138';x.fillRect(X-.3,Y-.3,T+.6,T+.6);
     for(const q of [-1,1])if(!is(a+q,b)&&!inS(a+q,b)){const E=q<0?X-.3:X+T+.3;x.fillStyle=R.solid.some(c=>!c[1]&&a>=c[0]&&a<c[0]+c[2]&&b-1<c[3])?'#8c5449':'#2f5661';x.beginPath();x.moveTo(E,Y-1);x.lineTo(E-q*11,Y-1);x.quadraticCurveTo(E-q*1,Y,E,Y+11);x.fill(); // скруглённый вход
@@ -144,7 +149,7 @@ function mug(X,Y,q,f,o,bl,z=1){x.save();x.translate(X,Y);x.scale(z,z);
   const M=q*1.3;if(o){x.beginPath();x.moveTo(M-3.8,6.2);x.quadraticCurveTo(M,5,M+3.8,6.2);x.quadraticCurveTo(M+3.4,11.8,M,11.8);x.quadraticCurveTo(M-3.4,11.8,M-3.8,6.2);x.fillStyle='#21153d';x.fill();x.fillStyle='#fff';for(const a of [-2.2,2.2]){x.beginPath();x.moveTo(M+a-1.1,6);x.lineTo(M+a,8.6);x.lineTo(M+a+1.1,6);x.fill()}}
   else{ln([[M-3,7.8],[M,7],[M+3,7.8]],1.4,PUD);x.fillStyle='#fff';for(const a of [-2,2]){x.beginPath();x.moveTo(M+a-1.1,7.9);x.lineTo(M+a,5);x.lineTo(M+a+1.1,7.9);x.fill()}} // клычки торчат снизу
   x.restore()}
-function chud(b){const v=b.vx,w=Math.abs(v)>1&&b.gnd,k=w?Math.sin(clock*16):0,st=b.gnd?1-sq*.25+(w||calm?0:Math.sin(clock*2.4)*.014):1+Math.min(.14,Math.abs(b.vy)/2200),q=b.dir,scared=b.held||b.fly||b.sl>60||!b.gnd&&!b.on&&b.vy>90,roar=mouth>0;
+function chud(b){const v=b.vx,up=b.ride>=0,w=Math.abs(v)>1&&b.gnd||up&&s.b[b.ride].roll,k=w?Math.sin(clock*16):0,st=b.gnd?1-sq*.25+(w||calm?0:Math.sin(clock*2.4)*.014):1+Math.min(.14,Math.abs(b.vy)/2200),q=b.dir,scared=b.held||b.fly||b.sl>60||!b.gnd&&!b.on&&b.vy>90,roar=mouth>0;
   x.save();x.translate(b.x,b.y);if(b.sl)x.rotate(-b.dir*.5);else if(b.fly)x.rotate(Math.sin(clock*9)*.25);x.scale(2-st,st);
   for(const [o,z] of [[-4,-k],[4,k]])rr(o-3.3+z*2,-4.5-Math.max(0,z)*2.5,6.6,4.5,2.2,PUD);x.translate(0,w?-Math.abs(k)*1.3:0);
   for(const o of [-1,1]){x.fillStyle=YEL;x.beginPath();x.moveTo(o*9.5,-26);x.quadraticCurveTo(o*11.8,-30,o*9.8,-35);x.quadraticCurveTo(o*5.5,-33.5,o*4,-30);x.fill()} // рожки
@@ -152,7 +157,7 @@ function chud(b){const v=b.vx,w=Math.abs(v)>1&&b.gnd,k=w?Math.sin(clock*16):0,st
   for(const o of [-1,1])ln(roar||scared?[[o*8.8,-10],[o*13,-16+Math.sin(clock*30)*.6]]:[[o*8.8,-11],[o*10.4,-6.500+(w?k*o*1.5:0)]],3.6,PUD); // рычит: лапы вверх
   mug(0,-19.5,q,!scared,roar||scared,!roar&&!scared&&clock%4.1<.12);x.restore()}
 function dillo(b){const c='#d9825f',k='#a9543a',q=b.dir;x.save();x.translate(b.x,b.y);
-  if(b.roll||b.fly||b.held){x.translate(0,-8);x.rotate(b.x*.13);el(0,0,8.5,8.5,c);for(const r of [6,3.3]){x.strokeStyle=k;x.lineWidth=1.6;x.beginPath();x.arc(0,0,r,0,4.6);x.stroke()}}
+  if(b.roll||b.fly||b.held||s.b[0].ride>=0&&s.b[s.b[0].ride].x==b.x){x.translate(0,-8);x.rotate(b.x*.13);el(0,0,8.5,8.5,c);for(const r of [6,3.3]){x.strokeStyle=k;x.lineWidth=1.6;x.beginPath();x.arc(0,0,r,0,4.6);x.stroke()}}
   else{for(const o of [-4,3])rr(o-1.5,-4,3.4,4,1,'#f0b79a');ln([[-q*8,-4],[-q*14,-2]],2.6,'#f0b79a');el(q*8,-5.5,5.5,3.8,'#f0b79a',q*.25);el(q*6,-10,2,3,'#f0b79a');eye(q*8,-6.5,1.3);
     x.fillStyle=c;x.beginPath();x.ellipse(0,-3,9.5,11,0,Math.PI,0);x.fill();for(const o of [-4,0,4])ln([[o,-12+Math.abs(o)*.4],[o,-4]],1.4,k)}x.restore()}
 function crate(b){const X=b.x,Y=b.y;rr(X-10.5,Y-20.5,21,21,2.5,'#5a3418');rr(X-9,Y-19,18,18,1,'#e0a458');for(const o of [-13,-7])ln([[X-6,Y+o],[X+6,Y+o]],1.2,'#a86a2c');
@@ -252,7 +257,7 @@ function teach(){const l=lesson();if(!l)return;const c=s.b[0],n=[1,0,2,3].find(c
 function draw(){const R=ROOMS[room],w=cv.clientWidth*devicePixelRatio|0,h=w*9/16|0;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
   x.setTransform(w/640,0,0,w/640,0,0);sky();if(shake>0&&!calm)x.translate(Math.sin(clock*90)*shake*5,Math.cos(clock*70)*shake*6);
   trees(R).forEach(tree);(R.ele||[]).forEach((d,i)=>elephant(d,s.e[i]));sign(R);
-  gate(R);water(R);ground(R);plate(R);(R.gir||[]).forEach((d,i)=>giraffe(d,s.g[i]));
+  gate(R);water(R);ground(R);thorns(R);plate(R);(R.gir||[]).forEach((d,i)=>giraffe(d,s.g[i]));
   for(const b of s.b.slice(1))b.k=='crate'?crate(b):dillo(b);if(!s.dead)chud(s.b[0]);s.k.forEach(k=>koala(trees(R)[k.at]||{x:k.x,y:k.y,h:1,dir:1},k));
   for(const f of fx){const u=f.t/f.d;x.globalAlpha=1-u;if(f.k=='w'){for(let i=0;i<2;i++){x.strokeStyle=f.c;x.lineWidth=3;x.beginPath();const n=60,r=(f.r||90)*(u*.9+i*.12);for(let j=0;j<=n;j++){const a=j/n*6.2832,q=r+Math.sin(a*f.f*4)*3;x.lineTo(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q)}x.stroke()}}
     else if(f.k=='f'){const c=s.b[0],e=Math.max(0,u*1.6-.6),q=e*e*(3-2*e);x.globalAlpha=1;wave(f.x+(c.x-f.x)*q,f.y+(c.y-14-f.y)*q-Math.sin(q*3.14)*30,46-q*20,f.f,f.c,clock*10,10-q*4,4.5)}
@@ -274,7 +279,8 @@ function events(){const R=ROOMS[room],c=s.b[0];for(const e of s.ev){const n=e[1]
   if(e[0]=='land'){sq=1;tone(140,80,.1,'triangle',.25)}if(e[0]=='bonk')tone(180,110,.09,'square',.07);
   if(e[0]=='open'){tone(523,523,.12,'triangle',.2);tone(784,784,.2,'triangle',.2,.1)}if(e[0]=='shut')tone(400,260,.15,'triangle',.15);
   if(e[0]=='splash'){tone(500,120,.3,'sine',.3);puff(n,e[2],'#d9f6ff',16,130);if(s.dead){deadT=.7;drown=ROOMS[room].name=='Через лужу'}}
-  if(e[0]=='wake'){tone(880,1250,.12,'triangle',.2);puff(n,e[2]-10,'#ffd23f',7,70);fx.push({k:'!',x:n,y:e[2]-26,t:0,d:.9})}
+  if(e[0]=='mount'){sq=1;tone(240,420,.1,'triangle',.2)}
+  if(e[0]=='ouch'){tone(620,300,.16,'square',.09);tone(900,500,.1,'triangle',.12,.05);puff(n,e[2]-8,'#ffd23f',9,110);deadT=.55}
   if(e[0]=='win'){[523,659,784,1046].forEach((f,i)=>tone(f,f,.22,'triangle',.18,i*.09));if(room=='ed'){demo=null;setTimeout(()=>G.onWin&&G.onWin(),700);continue}
     done[ROOMS[room].name]=1;save();if(room==ROOMS.length-1)end=true;else setTimeout(()=>{if(s.win)go(room+1)},500);bar()}}}
 // журнал: записываем только то, что случилось на глазах у игрока
@@ -283,7 +289,8 @@ function watch(){const c=s.b[0],R=ROOMS[room],d=s.b.filter(b=>b.k=='dillo');
   if(c.on&&c.on.part=='neck')note('bridge');if(c.att&&c.att.part=='head')note('lift');if(s.b.some(b=>b.on&&b.on.part=='slope'&&b.sl>90))note('slide');
   if(s.b.some(b=>b.k=='crate'&&Math.abs(b.push)==150)&&s.k.some(k=>k.ph==4))note('push');
   if(d.some(b=>b.gnd&&!b.on&&hit(s,{...b,h:26},b.x,b.y)&&!hit(s,b,b.x,b.y)))note('hole');
-  for(const e of s.ev){if(e[0]=='throw')note(c.fly&&c.vy<-150?'throw':'item');if(e[0]=='shake')note('fall');if(e[0]=='brake')note('water');if(e[0]=='wake')note('wake');if(e[0]=='bonk'&&d.length)note('turn')}
+  for(const e of s.ev){if(e[0]=='throw')note(c.fly&&c.vy<-150?'throw':'item');if(e[0]=='shake')note('fall');if(e[0]=='brake')note('water');if(e[0]=='bonk'&&d.length)note('turn')}
+  if(c.ride>=0&&s.b[c.ride].roll)note('ride');if(R.thorn&&d.some(b=>b.gnd&&c.ride<0&&b.roll&&R.thorn.some(t=>b.x>t[0]*T&&b.x<(t[0]+t[2])*T)))note('armor');
   if(s.e.some(e=>e.t>0)){if(!c.gnd&&c.hc>.2)note('jump');if(d.some(b=>b.roll&&!b.gnd&&b.hc>.2))note('hop')}}
 document.fonts?.load('700 21px Caveat','Записал').catch(()=>{});
 function drawToast(){if(toast<=0)return;x.font='700 21px Caveat,cursive';const W=x.measureText('Записал в журнал').width+46,u=Math.min(1,toast*3,(3.2-toast)*4),X=640-(W+10)*u,Y=14;x.save();x.translate(X,Y);x.rotate(-.025);rr(0,0,W,38,3,'#fbf4df');ln([[8,31],[W-8,31]],1,'#b9cfe0');x.fillStyle='#3d4452';x.font='700 21px Caveat,cursive';x.textAlign='left';x.textBaseline='middle';x.fillText('Записал в журнал',34,19);ln([[11,27],[23,11]],4,'#e0a458');ln([[9.500,29.500],[11,27]],2,'#3d4452');x.textBaseline='alphabetic';x.restore()}
@@ -294,7 +301,7 @@ function frame(t){requestAnimationFrame(frame);const dt=G.pause?0:Math.min(.05,(
   if(playing&&!edit&&next==null)social(dt);fx=fx.filter(f=>f.t<f.d);
   if(next!=null&&(wipe+=dt*(next==room?8:3.5))>=1){wipe=1;load(next);next=null;wdir=-1}else if(next==null)wipe=Math.max(0,wipe-dt*4);
   if(deadT>0&&(deadT-=dt)<=0){if(room=='ed'||!safe||hit(s,s.b[0],safe[0],safe[1]))go(room);else{ // вылезает там, где последний раз твёрдо стоял; звери и ящики остаются на местах
-    const c=s.b[0];Object.assign(c,{x:safe[0],y:safe[1],vx:0,vy:0,aim:0,sl:0,fly:false,gnd:true,on:null,att:null});s.dead=false;pend=-1;airOn=false;topY=999;tap=0;for(const k of ['KeyA','KeyD','ArrowLeft','ArrowRight','tL','tR'])K[k]=false;
+    const c=s.b[0];Object.assign(c,{ride:-1,rc:0,x:safe[0],y:safe[1],vx:0,vy:0,aim:0,sl:0,fly:false,gnd:true,on:null,att:null});s.dead=false;pend=-1;airOn=false;topY=999;tap=0;for(const k of ['KeyA','KeyD','ArrowLeft','ArrowRight','tL','tR'])K[k]=false;
     puff(c.x,c.y-8,'#d9f6ff',12,90);tone(260,520,.18,'sine',.16);if(drown){drown=false;tipK='steer';tipT=6}}}
   if(playing&&!edit&&next==null){const c0=s.b[0],mvn=K.KeyD||K.ArrowRight||K.tR||K.KeyA||K.ArrowLeft||K.tL||padX||tap;
     if(arm&&clock-arm>HOLD){arm=0;if(playing&&!wheel.on)open('key')}tipT=Math.max(0,tipT-dt);if(tall&&((tall.t-=dt)<=0||Math.abs(s.b[0].x-tall.x)>14))tall=null;
@@ -309,7 +316,7 @@ function frame(t){requestAnimationFrame(frame);const dt=G.pause?0:Math.min(.05,(
       const mv=wheel.on&&wheel.src=='key'?0:Math.sign((K.KeyD||K.ArrowRight||K.tR?1:0)-(K.KeyA||K.ArrowLeft||K.tL?1:0)+padX)||(wheel.on?0:tap);tap=0;
       // зов не теряется, если зверь ещё занят: ждёт до полусекунды
       const busy=s.cd>0||pend==0&&s.e.some(e=>e.t>0)||pend==1&&s.g.some(g=>g.to>=0)||pend==2&&s.k.some(k=>k.ph);
-      let c=-1;if(pend>=0&&(!busy||(pendT-=DT)<=0)){c=pend;pend=-1}const bx=s.b[0].x;step(s,mv,c);events();watch();bumpT-=DT;const h=s.b[0];if(h.gnd&&!h.on&&!s.dead&&hit(s,h,h.x-12,h.y+3)&&hit(s,h,h.x+12,h.y+3)&&!s.b.some(c=>c.k=='crate'&&Math.abs(c.x-h.x)<22&&Math.abs(c.y-18-h.y)<3))safe=[h.x,h.y];if(!h.gnd)topY=Math.min(topY,h.y);else{const d=h.y-topY;topY=999;if(d>70&&!h.on){sq=1.6;puff(h.x,h.y,'#fff',9,60);tone(210,120,.12,'triangle',.25);tone(330,520,.14,'sine',.14,.12);if(d>90&&!learn.fall){learn.fall=1;save();say('fall')}}} // высокое падение: пружинит, и всё
+      let c=-1;if(pend>=0&&(!busy||(pendT-=DT)<=0)){c=pend;pend=-1}const bx=s.b[0].x;step(s,mv,c);events();watch();bumpT-=DT;const h=s.b[0];if(h.gnd&&!h.on&&h.ride<0&&!s.dead&&!(ROOMS[room].thorn||[]).some(t=>h.x+14>t[0]*T&&h.x-14<(t[0]+t[2])*T&&Math.abs(h.y-t[1]*T)<4)&&hit(s,h,h.x-12,h.y+3)&&hit(s,h,h.x+12,h.y+3)&&!s.b.some(c=>c.k=='crate'&&Math.abs(c.x-h.x)<22&&Math.abs(c.y-18-h.y)<3))safe=[h.x,h.y];if(!h.gnd)topY=Math.min(topY,h.y);else{const d=h.y-topY;topY=999;if(d>70&&!h.on){sq=1.6;puff(h.x,h.y,'#fff',9,60);tone(210,120,.12,'triangle',.25);tone(330,520,.14,'sine',.14,.12);if(d>90&&!learn.fall){learn.fall=1;save();say('fall')}}} // высокое падение: пружинит, и всё
       
       if(mv&&h.gnd&&!h.on&&bumpT<=0&&Math.abs(h.x-bx)<.1){const S=ROOMS[room].solid,a=Math.floor((h.x+mv*11)/T),b=Math.round(h.y/T)-1,q=(a,b)=>S.some(c=>a>=c[0]&&a<c[0]+c[2]&&b>=c[1]&&b<c[1]+c[3]);
         if(!q(a,b)&&q(a,b-1)){bumpT=.9;sq=1;tone(190,110,.1,'triangle',.2);puff(h.x+mv*9,h.y-25,'#ffd23f',6,45);tall={x:h.x,y:h.y,q:mv,t:2.4};if(!wheel.on)say('tall')}}}}

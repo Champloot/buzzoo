@@ -19,6 +19,7 @@ const koala=(X,Y)=>{arc(X-8,Y-7,4.5);arc(X+8,Y-7,4.5);arc(X,Y,8.5,7.5);hatch(X,Y
 const tree=(X,Y,h,q)=>{ln([[X-3,Y],[X-2,Y-h]]);ln([[X+3,Y],[X+2,Y-h]]);for(const [a,b,r] of [[-13,2,11],[13,2,11],[0,-8,14]])arc(X+a,Y-h-6+b,r,r*.8);if(q){ln([[X,Y-h+4],[X+q*24,Y-h-1]],INKC,2.4);arc(X+q*28,Y-h-2,5,2.6)}};
 const ele=(X,Y)=>{hatch(X-2,Y-26,19,13,6);arc(X-2,Y-26,23,16);arc(X+23,Y-33,11,11);arc(X+16,Y-32,6,9);dot(X+27,Y-35);ln([[X+32,Y-30],[X+37,Y-20],[X+35,Y-10],[X+40,Y-8]],INKC,2.2);for(const o of [-18,-8,6,15])ln([[X+o,Y-14],[X+o,Y]],INKC,2.4)};
 const dil=(X,Y,q=1,roll)=>{if(roll){arc(X,Y-9,9);arc(X,Y-9,5,5,.5,5)}else{arc(X,Y-3,12,12,Math.PI,6.283);ln([[X-12,Y-3],[X+q*12,Y-3]]);ln([[X+q*10,Y-7],[X+q*18,Y-5],[X+q*11,Y-2]]);for(const o of [-6,-1,4])ln([[X+o-1,Y-3],[X+o,Y-13]],'#8a90a0',1);ln([[X-5,Y-3],[X-5,Y]]);ln([[X+5,Y-3],[X+5,Y]])}};
+const thorn=(a,b)=>{for(let q=a;q<b;q+=12){ln([[q,104],[q+5,92],[q+12,103]]);ln([[q+3,95],[q-1,89]],INKC,1.1);ln([[q+8,96],[q+11,89]],INKC,1.1)}};
 const box=(X,Y)=>{ln([[X-9,Y],[X-9,Y-18],[X+9,Y-18],[X+9,Y],[X-9,Y]]);ln([[X-8,Y-1],[X+8,Y-17]]);ln([[X-9,Y-14],[X+9,Y-14]],'#8a90a0',1)};
 const star=(X,Y)=>{for(let i=0;i<6;i++)ln([[X+Math.cos(i*1.05)*4,Y+Math.sin(i*1.05)*4],[X+Math.cos(i*1.05)*10,Y+Math.sin(i*1.05)*10]],RED,1.5)};
 // ---------- записи: зверь → [ключ, подпись, рисунок 200×124] ----------
@@ -39,7 +40,8 @@ const PAGES=[
   ['turn','Катится до стены и разворачивается',()=>{ground(2,198);ln([[172,104],[172,40],[194,40],[194,104]]);arrow([[60,82],[150,82]]);arrow([[150,68],[84,68]]);dil(158,104,-1);star(172,90)}],
   ['hole','Пролезет там, где я не пройду',()=>{ground(2,198);ln([[104,40],[104,82],[196,82]]);ln([[104,40],[196,40]]);for(const y of [54,68])ln([[104,y],[196,y]],'#8a90a0',1);chud(84,104);dil(140,104,1);arrow([[158,96],[188,96]])}],
   ['water','Воды боится: тормозит на краю',()=>{ground(2,112,84);dil(98,84,1);water(116,198);arrow([[40,74],[76,74]]);ln([[122,60],[122,72]],RED,2.4);dot(122,78,1.8)}],
-  ['wake','Вкатится в зверя и разбудит. Только его одного!',()=>{ground(2,198);ele(136,104);arrow([[36,92],[70,92]]);dil(88,104,1,1);star(108,92);ln([[150,34],[150,48]],RED,2.6);dot(150,54,2)}]]]];
+  ['armor','Он в панцире: колючки ему нипочём',()=>{ground(2,198);thorn(60,190);dil(112,102,1,1);arrow([[130,82],[172,82]]);chud(26,104);ln([[44,60],[44,74]],RED,2.6);dot(44,80,2)}],
+  ['ride','На нём можно ехать!',()=>{ground(2,198);thorn(20,190);dil(86,102,1,1);chud(86,85);arrow([[112,66],[164,66]]);ln([[58,62],[68,62]]);ln([[52,72],[66,72]])}]]]];
 function draw(cv,f,s){seed=s;const d=Math.min(2,devicePixelRatio||1)*1.5;cv.width=200*d;cv.height=124*d;x=cv.getContext('2d');x.scale(d,d);x.lineCap=x.lineJoin='round';f()}
 function render(){const n=G.notes,b=$('pages');b.textContent='';let got=0,all=0;
   PAGES.forEach(([name,i,face,list],p)=>{const met=G.known[i],S=document.createElement('section'),h=document.createElement('h2');h.textContent=met?name:'Кто-то ещё…';S.append(h);

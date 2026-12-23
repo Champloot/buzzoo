@@ -17,16 +17,16 @@ function rects(ch,water){const g=R().grid.map(r=>[...r].map(c=>c==ch)),o=[];
     if(water&&y&&R().grid[y-1].slice(x,x+w).includes(ch)){const t=o.find(q=>q[0]<=x&&q[0]+q[2]>=x+w&&q[1]+q[3]==y);o.push(t?[x,t[1],w,h+t[3]]:[x,y,w,h])}else o.push([x,y,w,h])}
   return o}
 function build(){const r=R(),of=k=>r.ents.filter(e=>e.k==k),p=of('plate')[0],g=of('gate')[0],c=of('chud')[0],x=of('exit')[0];
-  return{name:r.name,wake:r.wake===0?0:1,chud:[c.x,c.y],exit:[x.x,x.y],solid:rects('#'),water:rects('~',true),gir:of('gir').map(e=>({x:e.x,y:e.y,dir:e.dir,st:e.st})),...Object.fromEntries(['koa','tree'].map(k=>[k,of(k).map(e=>({x:e.x,y:e.y,h:e.h,dir:e.dir}))])),
+  return{name:r.name,chud:[c.x,c.y],exit:[x.x,x.y],solid:rects('#'),water:rects('~',true),gir:of('gir').map(e=>({x:e.x,y:e.y,dir:e.dir,st:e.st})),...Object.fromEntries(['koa','tree'].map(k=>[k,of(k).map(e=>({x:e.x,y:e.y,h:e.h,dir:e.dir}))])),
     ele:of('ele').map(e=>({x:e.x,y:e.y})),dillo:of('dillo').map(e=>[e.x,e.y,e.dir]),crate:of('crate').map(e=>[e.x,e.y]),...(g?{gate:[Math.floor(g.x/T),Math.round(g.y/T)-g.h,g.h],plate:p?[p.x,p.y]:[-99,-99]}:{})}}
 function fromGame(i){const q=ROOMS[i],g=Array.from({length:H},()=>Array(W).fill('.')),fill=(l,c)=>(l||[]).forEach(([x,y,w,h])=>{for(let j=y;j<y+h&&j<H;j++)for(let k=x;k<x+w&&k<W;k++)g[j][k]=c});
   fill(q.water,'~');fill(q.solid,'#');const e=[{k:'chud',x:q.chud[0],y:q.chud[1]},{k:'exit',x:q.exit[0],y:q.exit[1]}];
   for(const k of ['gir','koa','tree','ele'])(q[k]||[]).forEach(d=>e.push({k,...d}));(q.dillo||[]).forEach(d=>e.push({k:'dillo',x:d[0],y:d[1],dir:d[2]}));(q.crate||[]).forEach(d=>e.push({k:'crate',x:d[0],y:d[1]}));
   if(q.gate)e.push({k:'plate',x:q.plate[0],y:q.plate[1]},{k:'gate',x:q.gate[0]*T+10,y:(q.gate[1]+q.gate[2])*T,h:q.gate[2]});
-  return{name:q.name+' (копия)',wake:q.wake?1:0,grid:g.map(r=>r.join('')),ents:e}}
+  return{name:q.name+' (копия)',grid:g.map(r=>r.join('')),ents:e}}
 // проверка чужого кода: только известные поля и числа в пределах поля
 function clean(d){if(!d||!Array.isArray(d.grid)||d.grid.length!=H||!Array.isArray(d.ents)||d.ents.length>60)throw 0;const num=(v,a,b,z)=>Number.isFinite(+v)?Math.max(a,Math.min(b,+v)):z;
-  const o={name:String(d.name||'Без названия').slice(0,40),wake:d.wake===0?0:1,grid:d.grid.map(r=>{r=String(r).replace(/[^#~.]/g,'.');return(r+'.'.repeat(W)).slice(0,W)}),
+  const o={name:String(d.name||'Без названия').slice(0,40),grid:d.grid.map(r=>{r=String(r).replace(/[^#~.]/g,'.');return(r+'.'.repeat(W)).slice(0,W)}),
     ents:d.ents.filter(e=>e&&Object.hasOwn(NAMES,e.k)).map(e=>({k:e.k,x:num(e.x,0,640,50),y:num(e.y,0,360,300),dir:+e.dir<0?-1:1,st:Math.round(num(e.st,0,2,2)),h:Math.round(num(e.h,1,TR(e)?300:18,TR(e)?120:3))}))};
   for(const k of ONE){const a=o.ents.filter(e=>e.k==k);if(a.length>1)o.ents=o.ents.filter(e=>e.k!=k||e==a[0])}
   for(const k of ['chud','exit'])if(!o.ents.some(e=>e.k==k))o.ents.push({...blank().ents.find(e=>e.k==k)});return o}
