@@ -12,7 +12,8 @@ const arrow=(p,dash)=>{if(dash)x.setLineDash([6,5]);ln(p,RED,1.9);x.setLineDash(
 const curve=(a,b,h,n=12)=>Array.from({length:n+1},(_,i)=>{const u=i/n;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u-Math.sin(u*Math.PI)*h]});
 const ground=(a,b,y=104)=>{ln([[a,y],[b,y]]);for(let q=a+6;q<b-4;q+=13)ln([[q,y+2],[q-5,y+8]],'#8a90a0',.9)};
 const water=(a,b,y=108)=>{for(const o of [0,6])ln(Array.from({length:9},(_,i)=>[a+(b-a)*i/8,y+o+(i%2?-2.5:1)]),'#5b86a8',1.2)};
-const chud=(X,Y)=>{arc(X,Y-16,6.5,12);dot(X-1.5,Y-20);dot(X+3,Y-20);ln([[X,Y-28],[X-3,Y-35]]);arc(X-4,Y-36,1.6);ln([[X-3,Y-4],[X-3,Y]]);ln([[X+3,Y-4],[X+3,Y]])};
+const chud=(X,Y)=>{ln([[X-7,Y-5],[X-8,Y-16],[X-6,Y-26],[X,Y-29],[X+6,Y-26],[X+8,Y-16],[X+7,Y-5],[X,Y-3],[X-7,Y-5]]);for(const o of [-1,1])ln([[X+o*6,Y-25],[X+o*7.5,Y-33],[X+o*2.5,Y-28]]);arc(X-3,Y-21,2);arc(X+3.4,Y-21.5,3);dot(X-2.6,Y-21,.9);dot(X+4,Y-21,1.2);
+  ln([[X-5.5,Y-13],[X-3.5,Y-9.500],[X-1.500,Y-13],[X+.5,Y-9.500],[X+2.5,Y-13],[X+4,Y-9.500],[X+5.5,Y-13],[X-5.500,Y-13]],INKC,1.1);ln([[X-4,Y-3],[X-4,Y]]);ln([[X+4,Y-3],[X+4,Y]]);ln([[X-7,Y-6],[X-12,Y-7],[X-13,Y-11]])};
 const gir=(X,Y,a,q)=>{const c=Math.cos(a),s=Math.sin(a),L=52,hx=X+q*L*c,hy=Y-L*s;ln([[X,Y],[X-q*34,Y],[X-q*36,Y+14],[X+q*2,Y+15],[X,Y]]);for(const o of [2,10,25,33])ln([[X-q*o,Y+15],[X-q*o,Y+32]]);
   ln([[X-q*4*s,Y-1],[hx-q*4*s,hy+3]]);ln([[X+q*4*s,Y+8*c],[hx+q*4*s,hy+8*c]]);ln([[hx-9,hy],[hx+9,hy],[hx+q*11,hy+7],[hx-q*7,hy+8],[hx-9,hy]]);dot(hx+q*3,hy+4,1.2);for(const u of [.3,.55,.8])arc(X+q*L*u*c,Y-L*u*s+3*c,2.2);for(const o of [9,20,28])arc(X-q*o,Y+7,3,2.4);ln([[X-q*35,Y+2],[X-q*40,Y+11]])};
 const koala=(X,Y)=>{arc(X-8,Y-7,4.5);arc(X+8,Y-7,4.5);arc(X,Y,8.5,7.5);hatch(X,Y+11,5,6);arc(X,Y+12,5.5,6.5);arc(X,Y+1,1.8,3);dot(X-4,Y-1.5,1.2);dot(X+4,Y-1.5,1.2)};
