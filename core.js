@@ -29,10 +29,13 @@ const ROOMS=[
  {name:'В такт',chud:[455,300],solid:[[0,15,32,3],[27,0,1,12],[13,14,1,1],[6,0,1,14],[0,0,4,15]],ele:[{x:425,y:300}],dillo:[[510,300,-1]],plate:[90,300],gate:[27,12,3],exit:[605,300]},
  {name:'Высокая дверь',chud:[100,260],solid:[[0,13,6,5],[6,14,8,4],[14,8,18,10],[14,0,1,5]],ele:[{x:56,y:260}],koa:[{x:236,y:280,h:120,dir:1}],dillo:[[262,280,-1]],plate:[18,260],gate:[14,5,3],exit:[600,160]},
  {name:'Сквозняк',solid:[[0,14,9,4],[9,13,9,5],[18,14,14,4],[24,0,1,11]],water:[],chud:[115,280],exit:[600,280],ele:[{x:294,y:260}],dillo:[[570,280,1]],plate:[50,280],gate:[24,11,3]},
- {name:'Все вместе',chud:[215,260],solid:[[0,13,13,5],[5,12,1,1],[6,7,6,1],[9,5,3,1],[11,6,1,1],[23,15,9,3],[27,0,1,12]],water:[[13,16,10,2]],gir:[{x:356,y:260,dir:-1,st:2}],koa:[{x:18,y:260,h:140,dir:1}],ele:[{x:180,y:260}],dillo:[[240,260,-1]],plate:[210,140],gate:[27,12,3],exit:[600,300]}
+ {name:'Все вместе',chud:[215,260],solid:[[0,13,13,5],[5,12,1,1],[6,7,6,1],[9,5,3,1],[11,6,1,1],[23,15,9,3],[27,0,1,12]],water:[[13,16,10,2]],gir:[{x:356,y:260,dir:-1,st:2}],koa:[{x:18,y:260,h:140,dir:1}],ele:[{x:180,y:260}],dillo:[[240,260,-1]],plate:[210,140],gate:[27,12,3],exit:[600,300]},
+ {name:'Вразнобой',wake:1,chud:[30,260],solid:[[0,13,5,5],[22,13,10,5]],water:[[5,16,17,2]],gir:[{x:156,y:260,dir:1,st:2},{x:380,y:260,dir:-1,st:0}],dillo:[[70,260,1]],exit:[600,260]},
+ {name:'Только один',wake:1,chud:[125,300],solid:[[0,15,10,3],[7,13,3,2],[11,15,13,3],[24,12,8,6]],water:[[10,17,1,1]],ele:[{x:60,y:300},{x:355,y:300}],koa:[{x:430,y:300,h:64,dir:1}],tree:[{x:290,y:300,h:120,dir:-1}],dillo:[[100,300,-1]],exit:[600,240]},
+ {name:'Посыльный',wake:1,chud:[64,340],solid:[[0,17,5,1],[5,13,3,5],[25,13,7,5]],water:[[8,16,17,2]],koa:[{x:22,y:340,h:90,dir:1}],gir:[{x:216,y:260,dir:1,st:2},{x:440,y:260,dir:-1,st:0}],dillo:[[84,340,-1]],exit:[610,260]}
 ];
 const body=(k,x,y,dir)=>({k,x,y,vx:0,vy:0,w:k=='chud'?14:k=='crate'?18:16,h:k=='chud'?26:k=='crate'?18:14,
-  gnd:false,fly:false,land:0,dir:dir||1,roll:false,on:null,att:null,held:false,push:0,slip:0,climb:0,aim:0,sl:0,sd2:1,air:9,hc:0,r:0,sx:x,sy:y,sd:dir||1});
+  gnd:false,fly:false,land:0,dir:dir||1,roll:false,on:null,att:null,held:false,push:0,slip:0,climb:0,aim:0,wk:'',was:false,sl:0,sd2:1,air:9,hc:0,r:0,sx:x,sy:y,sd:dir||1});
 function make(i){const r=ROOMS[i];return{i,t:0,dead:false,win:false,open:false,hold:0,cd:0,ev:[],
   b:[body('chud',...r.chud),...(r.crate||[]).map(c=>body('crate',...c)),...(r.dillo||[]).map(c=>body('dillo',...c))],
   g:(r.gir||[]).map(g=>({st:g.st,to:-1,p:0,a:ANG[g.st],pa:ANG[g.st]})),
@@ -66,14 +69,20 @@ function hit(s,b,x,y){ // первое препятствие, с которым
 function brink(s,b){const R=ROOMS[s.i],X=b.x+b.dir*12;if(hit(s,b,b.x+b.dir*ROLL*DT*2,b.y+3))return false;const w=(R.water||[]).find(w=>X>w[0]*T&&X<(w[0]+w[2])*T);if(!w)return false;
   for(let y=b.y+6;y<w[1]*T;y+=8)if(hit(s,b,X,y))return false;
   return!(R.gir||[]).some((d,i)=>{const u=d.dir*(X+b.dir*12-d.x);return u>-BACK&&u<L+13&&d.y>=b.y-2&&(u<0||d.y-Math.max(0,u)*Math.tan(Math.min(1.4,s.g[i].a))>=b.y-2)})}
+// разбудить одного зверя: зов будит всех своего вида, а броненосец только того, в кого вкатился
+const wake={e(s,i){const e=s.e[i];if(e.t<=0){e.t=.7;s.ev.push(['ans',0,i])}},k(s,i){const k=s.k[i];if(!k.ph){k.ph=1;k.t=0;s.ev.push(['ans',2,i])}},
+  g(s,i){const R=ROOMS[s.i],g=s.g[i];if(g.to<0){const d2=b=>R.gir[i].dir*(b.x-R.gir[i].x);g.to=(g.st+1)%3;g.p=0;s.ev.push(['ans',1,i]);
+      for(const b of s.b)if(b.on&&b.on.g==i&&b.on.part=='neck'&&g.to==1){b.on={g:i,part:'slope'};b.sl=1;b.r=d2(b);if(b.k=='dillo')b.roll=true}
+        else if(b.on&&b.on.g==i&&b.on.part!='back'&&b.on.part!='slope'){b.sl=b.slip=0;b.att={g:i,part:b.on.part,x:b.x,y:b.y,off:b.x-headOf(R.gir[i],g.a)[0]};b.roll=b.fly=false}}}};
+function touch(s,b){const R=ROOMS[s.i],y=b.y;for(const [i,e] of (R.ele||[]).entries())if(Math.abs(b.x-e.x)<7&&Math.abs(y-e.y)<4)return'e'+i;
+  for(const [i,d] of (R.gir||[]).entries()){const u=d.dir*(b.x-d.x);if(b.on&&b.on.g==i||u>-BACK-6&&u<16&&y>d.y-4&&y<d.y+40)return'g'+i}
+  for(const [i,k] of s.k.entries()){const d=trees(R)[k.at];if(d&&k.ph<3&&Math.abs(b.x-d.x)<7&&Math.abs(y-d.y)<4)return'k'+i}return''}
 function step(s,mv,call){
   const R=ROOMS[s.i];s.t+=DT;s.ev=[];if(s.dead||s.win)return;s.cd=Math.max(0,s.cd-DT);
   if(call>=0&&s.cd<=0){s.cd=.15;s.ev.push(['call',call]);
-    if(call==0)s.e.forEach((e,i)=>{if(e.t<=0){e.t=.7;s.ev.push(['ans',0,i])}});
-    if(call==1)s.g.forEach((g,i)=>{if(g.to<0){const d2=b=>R.gir[i].dir*(b.x-R.gir[i].x);g.to=(g.st+1)%3;g.p=0;s.ev.push(['ans',1,i]);
-      for(const b of s.b)if(b.on&&b.on.g==i&&b.on.part=='neck'&&g.to==1){b.on={g:i,part:'slope'};b.sl=1;b.r=d2(b);if(b.k=='dillo')b.roll=true}
-        else if(b.on&&b.on.g==i&&b.on.part!='back'&&b.on.part!='slope'){b.sl=b.slip=0;b.att={g:i,part:b.on.part,x:b.x,y:b.y,off:b.x-headOf(R.gir[i],g.a)[0]};b.roll=b.fly=false}}});
-    if(call==2)s.k.forEach((k,i)=>{if(!k.ph){k.ph=1;k.t=0;s.ev.push(['ans',2,i])}});
+    if(call==0)s.e.forEach((e,i)=>wake.e(s,i));
+    if(call==1&&!s.g.some(g=>g.to>=0))s.g.forEach((g,i)=>wake.g(s,i));
+    if(call==2)s.k.forEach((k,i)=>wake.k(s,i));
     if(call==3)s.b.forEach((b,i)=>{if(b.k=='dillo'&&!b.held&&!b.att&&!b.fly&&!b.roll){b.roll=true;s.ev.push(['ans',3,i])}});}
   // топот: земля «звенит» ещё 0.15 с, и считается даже тот, кто только что сошёл с края
   for(const b of s.b){b.air=b.gnd?0:b.air+DT;if(b.gnd){const c=b.on?null:s.b.find(c=>c!=b&&c.k=='crate'&&Math.abs(c.y-18-b.y)<2&&Math.abs(c.x-b.x)<9+b.w/2);b.land=b.on?0:c?c.land:landAt(R,b.x,b.y,b.w)}b.hc=Math.max(0,b.hc-DT)}
@@ -165,6 +174,7 @@ function step(s,mv,call){
     b.y=ny;b.gnd=g;b.on=on;if(!on||on.part!='climb')b.slip=0;
     for(const w of [...R.water||[],[-9,20,99,99]])if(!(b.k=='crate'&&b.gnd)&&b.x>w[0]*T&&b.x<(w[0]+w[2])*T&&b.y>w[1]*T+(b.k=='crate'?24:12)&&b.y<(w[1]+w[3])*T+20){s.ev.push(['splash',b.x,w[1]*T]);
       if(b.k=='chud')s.dead=true;else{b.x=b.sx;b.y=b.sy;b.dir=b.sd;b.vx=b.vy=0;b.roll=b.fly=false}}}
+  if(R.wake)for(const b of s.b)if(b.k=='dillo'&&!b.held){const t=touch(s,b);if(!t)b.wk='';else if(b.wk!=t&&(b.roll||b.was)&&!b.att){b.wk=t;s.ev.push(['wake',b.x,b.y]);wake[t[0]](s,+t.slice(1))}b.was=b.roll}
   if(R.gate){const p=s.b.some(b=>b.gnd&&Math.abs(b.x-R.plate[0])<14&&Math.abs(b.y-R.plate[1])<4);
     const gx=R.gate[0]*T,busy=s.b.some(b=>b.x+b.w/2>gx&&b.x-b.w/2<gx+T&&b.y>R.gate[1]*T&&b.y-b.h<(R.gate[1]+R.gate[2])*T);
     s.hold=p?.5:Math.max(0,s.hold-DT);const o=p||s.open&&(busy||s.hold>0); // ворота закрываются не сразу, а за полсекунды

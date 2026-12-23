@@ -38,7 +38,8 @@ const PAGES=[
  ['Броненосец',3,()=>{x.translate(-90,-190);x.scale(3.3,3.3);dil(54,86,1)},[
   ['turn','Катится до стены и разворачивается',()=>{ground(2,198);ln([[172,104],[172,40],[194,40],[194,104]]);arrow([[60,82],[150,82]]);arrow([[150,68],[84,68]]);dil(158,104,-1);star(172,90)}],
   ['hole','Пролезет там, где я не пройду',()=>{ground(2,198);ln([[104,40],[104,82],[196,82]]);ln([[104,40],[196,40]]);for(const y of [54,68])ln([[104,y],[196,y]],'#8a90a0',1);chud(84,104);dil(140,104,1);arrow([[158,96],[188,96]])}],
-  ['water','Воды боится: тормозит на краю',()=>{ground(2,112,84);dil(98,84,1);water(116,198);arrow([[40,74],[76,74]]);ln([[122,60],[122,72]],RED,2.4);dot(122,78,1.8)}]]]];
+  ['water','Воды боится: тормозит на краю',()=>{ground(2,112,84);dil(98,84,1);water(116,198);arrow([[40,74],[76,74]]);ln([[122,60],[122,72]],RED,2.4);dot(122,78,1.8)}],
+  ['wake','Вкатится в зверя и разбудит. Только его одного!',()=>{ground(2,198);ele(136,104);arrow([[36,92],[70,92]]);dil(88,104,1,1);star(108,92);ln([[150,34],[150,48]],RED,2.6);dot(150,54,2)}]]]];
 function draw(cv,f,s){seed=s;const d=Math.min(2,devicePixelRatio||1)*1.5;cv.width=200*d;cv.height=124*d;x=cv.getContext('2d');x.scale(d,d);x.lineCap=x.lineJoin='round';f()}
 function render(){const n=G.notes,b=$('pages');b.textContent='';let got=0,all=0;
   PAGES.forEach(([name,i,face,list],p)=>{const met=G.known[i],S=document.createElement('section'),h=document.createElement('h2');h.textContent=met?name:'Кто-то ещё…';S.append(h);

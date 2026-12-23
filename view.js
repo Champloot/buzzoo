@@ -246,7 +246,7 @@ function draw(){const R=ROOMS[room],w=cv.clientWidth*devicePixelRatio|0,h=w*9/16
   for(const b of s.b.slice(1))b.k=='crate'?crate(b):dillo(b);if(!s.dead)chud(s.b[0]);s.k.forEach(k=>koala(trees(R)[k.at]||{x:k.x,y:k.y,h:1,dir:1},k));
   for(const f of fx){const u=f.t/f.d;x.globalAlpha=1-u;if(f.k=='w'){for(let i=0;i<2;i++){x.strokeStyle=f.c;x.lineWidth=3;x.beginPath();const n=60,r=(f.r||90)*(u*.9+i*.12);for(let j=0;j<=n;j++){const a=j/n*6.2832,q=r+Math.sin(a*f.f*4)*3;x.lineTo(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q)}x.stroke()}}
     else if(f.k=='f'){const c=s.b[0],e=Math.max(0,u*1.6-.6),q=e*e*(3-2*e);x.globalAlpha=1;wave(f.x+(c.x-f.x)*q,f.y+(c.y-14-f.y)*q-Math.sin(q*3.14)*30,46-q*20,f.f,f.c,clock*10,10-q*4,4.5)}
-    else if(f.k=='n')wave(f.x,f.y-u*10,30,f.f,f.c,clock*10,7,3);else el(f.x+f.vx*f.t,f.y+f.vy*f.t+260*f.t*f.t,f.r,f.r,f.c)}x.globalAlpha=1;
+    else if(f.k=='!'){const Y=f.y-Math.min(1,u*5)*12;for(const [w,c] of [[8,INK],[4.5,'#ffd23f']]){ln([[f.x,Y-13],[f.x,Y-3]],w,c);el(f.x,Y+5,w/2,w/2,c)}}else if(f.k=='n')wave(f.x,f.y-u*10,30,f.f,f.c,clock*10,7,3);else el(f.x+f.vx*f.t,f.y+f.vy*f.t+260*f.t*f.t,f.r,f.r,f.c)}x.globalAlpha=1;
   if(end){x.fillStyle='#143a40d9';x.fillRect(0,0,640,360);x.fillStyle='#eafaf4';x.textAlign='center';x.font='800 34px Rubik,sans-serif';x.fillText('Весь зоопарк пройден',320,150);x.font='500 16px Rubik,sans-serif';x.fillText('Выбери любую комнату внизу, чтобы поискать другое решение',320,182);for(let i=0;i<4;i++)wave(200+i*80,225,56,FR[i],COL[i],clock*4,9,4)}
   if(edit&&G.over)G.over(x);
   if(!wheel.on)ruler();drawWheel();preview();teach();drawToast();
@@ -264,6 +264,7 @@ function events(){const R=ROOMS[room],c=s.b[0];for(const e of s.ev){const n=e[1]
   if(e[0]=='land'){sq=1;tone(140,80,.1,'triangle',.25)}if(e[0]=='bonk')tone(180,110,.09,'square',.07);
   if(e[0]=='open'){tone(523,523,.12,'triangle',.2);tone(784,784,.2,'triangle',.2,.1)}if(e[0]=='shut')tone(400,260,.15,'triangle',.15);
   if(e[0]=='splash'){tone(500,120,.3,'sine',.3);puff(n,e[2],'#d9f6ff',16,130);if(s.dead){deadT=.7;drown=ROOMS[room].name=='Через лужу'}}
+  if(e[0]=='wake'){tone(880,1250,.12,'triangle',.2);puff(n,e[2]-10,'#ffd23f',7,70);fx.push({k:'!',x:n,y:e[2]-26,t:0,d:.9})}
   if(e[0]=='win'){[523,659,784,1046].forEach((f,i)=>tone(f,f,.22,'triangle',.18,i*.09));if(room=='ed'){demo=null;setTimeout(()=>G.onWin&&G.onWin(),700);continue}
     done[ROOMS[room].name]=1;save();if(room==ROOMS.length-1)end=true;else setTimeout(()=>{if(s.win)go(room+1)},500);bar()}}}
 // журнал: записываем только то, что случилось на глазах у игрока
@@ -272,7 +273,7 @@ function watch(){const c=s.b[0],R=ROOMS[room],d=s.b.filter(b=>b.k=='dillo');
   if(c.on&&c.on.part=='neck')note('bridge');if(c.att&&c.att.part=='head')note('lift');if(s.b.some(b=>b.on&&b.on.part=='slope'&&b.sl>90))note('slide');
   if(s.b.some(b=>b.k=='crate'&&Math.abs(b.push)==150)&&s.k.some(k=>k.ph==4))note('push');
   if(d.some(b=>b.gnd&&!b.on&&hit(s,{...b,h:26},b.x,b.y)&&!hit(s,b,b.x,b.y)))note('hole');
-  for(const e of s.ev){if(e[0]=='throw')note(c.fly&&c.vy<-150?'throw':'item');if(e[0]=='shake')note('fall');if(e[0]=='brake')note('water');if(e[0]=='bonk'&&d.length)note('turn')}
+  for(const e of s.ev){if(e[0]=='throw')note(c.fly&&c.vy<-150?'throw':'item');if(e[0]=='shake')note('fall');if(e[0]=='brake')note('water');if(e[0]=='wake')note('wake');if(e[0]=='bonk'&&d.length)note('turn')}
   if(s.e.some(e=>e.t>0)){if(!c.gnd&&c.hc>.2)note('jump');if(d.some(b=>b.roll&&!b.gnd&&b.hc>.2))note('hop')}}
 document.fonts?.load('700 21px Caveat','Записал').catch(()=>{});
 function drawToast(){if(toast<=0)return;x.font='700 21px Caveat,cursive';const W=x.measureText('Записал в журнал').width+46,u=Math.min(1,toast*3,(3.2-toast)*4),X=640-(W+10)*u,Y=14;x.save();x.translate(X,Y);x.rotate(-.025);rr(0,0,W,38,3,'#fbf4df');ln([[8,31],[W-8,31]],1,'#b9cfe0');x.fillStyle='#3d4452';x.font='700 21px Caveat,cursive';x.textAlign='left';x.textBaseline='middle';x.fillText('Записал в журнал',34,19);ln([[11,27],[23,11]],4,'#e0a458');ln([[9.500,29.500],[11,27]],2,'#3d4452');x.textBaseline='alphabetic';x.restore()}
