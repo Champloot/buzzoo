@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8"><title>Buzzoo</title>
 <meta name="claude:search" content="Игра-головоломка в браузере, прототип из двадцати шести комнат. Чудик не умеет прыгать, зато подаёт звуки четырёх частот через колесо, и животные зоопарка на них откликаются: жираф, коала, слон и броненосец. Плоская яркая графика, платформер в духе коротких головоломок без текста.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Rubik:wght@500;800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#143a40;--ink:#eafaf4;--dim:#9cc9c0;--line:#2a5a60;--hot:#ff5d8f}
 *{box-sizing:border-box;min-width:0}
@@ -22,7 +22,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 p{margin:10px 0 0;color:var(--dim);font-size:14px}
 .ed main{width:min(1240px,calc(100vw - 24px),calc((100vh - 270px)*16/9))}
 body.ed{align-content:start}#props{min-height:40px}
-.ed #rooms,.ed .keys,.ed .tap,.ed .touch,.ed #re,.ed #all{display:none!important}
+.ed #jr,.ed #rooms,.ed .keys,.ed .tap,.ed .touch,.ed #re,.ed #all{display:none!important}
 [hidden]{display:none!important}
 #panel{margin-top:10px;display:grid;gap:8px}#panel div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #panel button,#panel select,#panel input{height:40px;padding:0 12px;border:0;border-radius:10px;background:var(--line);color:var(--ink);font:500 15px Rubik,system-ui,sans-serif;cursor:pointer}
@@ -32,6 +32,17 @@ body.ed{align-content:start}#props{min-height:40px}
 #panel textarea{flex:1 1 260px;height:64px;border:0;border-radius:10px;padding:8px;background:#0e2a2f;color:var(--ink);font:13px ui-monospace,monospace}
 #msg{color:var(--ink);font-size:15px;min-height:1.4em}
 #ver{margin:14px 0 0;color:var(--dim);font-size:14px}#ver button{margin-left:10px;padding:6px 14px;border:0;border-radius:99px;background:var(--hot);color:#2b0715;font:inherit;font-weight:800;cursor:pointer}
+#jr.new{background:#fbf4df;color:#3d4452;font-weight:800}
+#book{width:min(940px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:0;border:0;border-radius:6px 16px 16px 6px;background:#fbf4df;color:#3d4452;font:700 23px/1.05 Caveat,"Segoe Print","Comic Sans MS",cursive;box-shadow:0 20px 60px #0009;overflow:hidden}
+#book[open]{display:flex;flex-direction:column}#book::backdrop{background:#0b2529cc}
+#book header{display:flex;align-items:center;gap:14px;padding:12px 16px 8px 40px;border-bottom:2px solid #d9c9a3}#book h1{font-size:34px;line-height:1;font-weight:700}#count{flex:1;color:#7d7560}
+#shut{height:44px;min-width:44px;padding:0 14px;border:0;border-radius:8px;background:#eadfbe;color:inherit;font:inherit;cursor:pointer}
+#pages{overflow:auto;padding:12px 16px 20px 40px;background:linear-gradient(90deg,#0000 26px,#d98b7c 26px 28px,#0000 28px),repeating-linear-gradient(#0000 0 29px,#bcd3e055 29px 30px)}
+#pages section{display:grid;grid-template-columns:130px 1fr;gap:4px 14px;align-items:start;padding:8px 0 14px}#pages section+section{border-top:2px dashed #d9c9a3}
+#pages h2{margin:0;font-size:30px;line-height:1;grid-column:1/-1}#pages canvas{display:block;width:100%;aspect-ratio:200/124;border-radius:0;background:none}
+#pages .face{grid-column:1;margin-left:-6px}#pages section>div{grid-column:2;display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+#pages figure{margin:0}#pages figcaption{padding:2px 4px}#pages .no{display:grid;place-content:center;min-height:120px;border:2px dashed #cbbd97;border-radius:8px;color:#b5a67d;font-size:44px}#pages .fresh{outline:3px solid #e7b84c88;outline-offset:3px;border-radius:4px}
+@media(max-width:560px){#pages{padding-left:34px;padding-right:10px}#pages section{grid-template-columns:1fr}#pages .face{max-width:120px;grid-column:1}#pages section>div{grid-column:1;grid-template-columns:1fr 1fr}#book{font-size:20px}}
 .touch{display:none}
 @keyframes pulse{50%{box-shadow:0 0 0 9px #ff5d8f55}}
 @media(prefers-reduced-motion:reduce){#ts.new{animation:none;box-shadow:0 0 0 5px #ff5d8f55}}
@@ -42,11 +53,12 @@ body.ed{align-content:start}#props{min-height:40px}
 <div class="stage"><canvas id="c" tabindex="0" aria-label="Игровое поле"></canvas>
 <button id="start"><h1>Buzzoo</h1><span>Играть</span></button></div>
 <nav class="touch"><button id="tl" aria-label="Влево">←</button><button id="tr" aria-label="Вправо">→</button><button id="ts"><svg viewBox="0 0 40 16" width="40" height="16" aria-hidden="true"><path d="M2 8q4.500-12 9 0t9 0 9 0 9 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Позвать</button></nav>
-<nav><span id="rooms" style="display:contents"></span><span class="gap"></span><button id="ed">Редактор</button><button id="re">Заново</button><button id="all">Всё сначала</button><button id="mu" aria-pressed="false">Звук вкл</button></nav>
+<nav><span id="rooms" style="display:contents"></span><span class="gap"></span><button id="jr">Журнал</button><button id="ed">Редактор</button><button id="re">Заново</button><button id="all">Всё сначала</button><button id="mu" aria-pressed="false">Звук вкл</button></nav>
 <section id="panel" hidden></section>
-<p class="keys">Стрелки или A и D: ходить. Зажми пробел, выбери зверя стрелкой, отпусти: он услышит. Или одной клавишей: зажми 1 (слон), 2 (жираф), 3 (коала), 4 (броненосец), посмотри, что будет, и отпусти. Передумал: Esc. R: заново.</p>
+<p class="keys">Стрелки или A и D: ходить. Зажми пробел, выбери зверя стрелкой, отпусти: он услышит. Или одной клавишей: зажми 1 (слон), 2 (жираф), 3 (коала), 4 (броненосец), посмотри, что будет, и отпусти. Передумал: Esc. R: заново. J: журнал.</p>
 <p class="tap">Прыжка нет, тебе помогают звери. Нажми «Позвать» и выбери звук в колесе. Передумал: нажми мимо колеса.</p>
-<p id="ver">Версия <b>17</b> <button id="upd" hidden>Вышла новая версия. Обновить</button></p>
+<p id="ver">Версия <b>18</b> <button id="upd" hidden>Вышла новая версия. Обновить</button></p>
 </main>
-<script>window.BUZZOO=17</script>
-<script src="core.js?v=17"></script><script src="view.js?v=17"></script><script src="editor.js?v=17"></script><script src="update.js?v=17"></script></body></html>
+<dialog id="book" aria-labelledby="bt"><header><h1 id="bt">Журнал зоопарка</h1><span id="count"></span><button id="shut">Закрыть</button></header><div id="pages"></div></dialog>
+<script>window.BUZZOO=18</script>
+<script src="core.js?v=18"></script><script src="view.js?v=18"></script><script src="journal.js?v=18"></script><script src="editor.js?v=18"></script><script src="update.js?v=18"></script></body></html>

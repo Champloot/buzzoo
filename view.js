@@ -5,16 +5,16 @@ const INK='#24434b',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let edit=false,demo=null,hum=4,G={};
 let s,room=0,done={},known=[0,0,0,0],fx=[],shake=0,wipe=1,wdir=-1,next=null,clock=0,end=false,mouth=0,sq=0;
 // чему игрок уже научился: ходить, звать через колесо (раз), летать от топота, ловить момент при медленном времени
-let learn={walk:0,wheel:0,air:0,slow:0},walked=0,slowNow=false,airOn=false,airX=0,tipT=0,tipK='',tall=null,topY=999,drown=false;
+let learn={walk:0,wheel:0,air:0,slow:0},walked=0,slowNow=false,airOn=false,airX=0,tipT=0,tipK='',tall=null,topY=999,drown=false,notes={},toast=0,safe=null;
 try{const p=JSON.parse(localStorage.zoo2||'{}'),d=localStorage.zoo3?JSON.parse(localStorage.zoo3):{known:p.known,done:{},room:0};
-  if(!localStorage.zoo3){for(const i in p.done||{})done[+i<7?i:+i==7?12:+i+(+i==8?-1:+i==9?1:-2)]=1;if(p.used)learn.walk=1,learn.wheel=2;room=p.room<7?p.room:0}else{done=d.done||{};room=d.room||0;Object.assign(learn,d.learn)}
+  if(!localStorage.zoo3){for(const i in p.done||{})done[+i<7?i:+i==7?12:+i+(+i==8?-1:+i==9?1:-2)]=1;if(p.used)learn.walk=1,learn.wheel=2;room=p.room<7?p.room:0}else{done=d.done||{};room=d.room||0;Object.assign(learn,d.learn);notes=d.notes||{}}
   known=d.known||known;
   const OLD=['Мостик и лифт','Бросок','Нора','Топот','В такт','Горка','Все вместе','Высокая дверь','Другое дерево','Туда и обратно','Сквозняк','Пересадка','Навстречу']; // раньше прогресс хранился по номерам
   for(const k of Object.keys(done))if(OLD[k]){done[OLD[k]]=1;delete done[k]}
   room=localStorage.zoo3||p.room?Math.max(0,ROOMS.findIndex(r=>r.name==(typeof room=='number'?OLD[room]:room))):0 // новый игрок начинает с первой
   }catch(e){}
-const save=()=>{try{localStorage.zoo3=JSON.stringify({done,known,learn,room:ROOMS[room=='ed'?0:room].name})}catch(e){}};
-function load(i){room=i;s=make(i);pend=-1;demo=null;meet=[0,1,2,3].filter(n=>kinds(n).length&&!known[n]);meetT=.7;slowNow=airOn=false;tall=null;topY=999;tipT=0;if(drown){drown=false;tipK='steer';tipT=6}fx=[];end=false;save();bar()}
+const save=()=>{try{localStorage.zoo3=JSON.stringify({done,known,learn,notes,room:ROOMS[room=='ed'?0:room].name})}catch(e){}};
+function load(i){room=i;s=make(i);pend=-1;demo=null;meet=[0,1,2,3].filter(n=>kinds(n).length&&!known[n]);meetT=.7;slowNow=airOn=false;tall=null;safe=null;topY=999;tipT=0;if(drown){drown=false;tipK='steer';tipT=6}fx=[];end=false;save();bar()}
 // знакомство: незнакомый зверь поёт, волна летит к чудику и появляется в колесе
 let meet=[],meetT=0;
 const kinds=n=>{const R=ROOMS[room];return n==3?s.b.map((b,i)=>b.k=='dillo'?i:-1).filter(i=>i>=0):((n==0?R.ele:n==1?R.gir:R.koa)||[]).map((_,i)=>i)};
@@ -44,7 +44,7 @@ $('mu').onclick=()=>{muted=!muted;$('mu').textContent=muted?'Звук выкл':
 let playing=false;
 const begin=()=>{if(playing)return;$('start').hidden=true;playing=true;try{ac=new AudioContext();out=ac.createGain();out.gain.value=.7;out.connect(ac.destination)}catch(e){}cv.focus()};
 $('start').onclick=begin;
-$('all').onclick=()=>{known=[0,0,0,0];done={};learn={walk:0,wheel:0,air:0,slow:0};walked=0;go(0);cv.focus()};
+$('all').onclick=()=>{known=[0,0,0,0];done={};learn={walk:0,wheel:0,air:0,slow:0};walked=0;notes={};G.notes=notes;G.known=known;go(0);cv.focus()};
 
 // ---------- ввод ----------
 // колесо: вверх, вправо, вниз, влево = 4 звука от низкого к высокому
@@ -55,7 +55,7 @@ const open=(src,sel=-1,code='')=>{tipT=0;Object.assign(wheel,{on:true,sel,src,st
   fire=()=>{if(wheel.on){wheel.on=false;if(can(wheel.sel)){call(wheel.sel);learn.wheel++;save()}else if(wheel.src=='key')say('none')}};
 // Пробел: зажал, выбрал стрелкой, отпустил. Быстрое нажатие ничего не делает. Стрелки, нажатые при открытом колесе, чудика не двигают, пока их не отпустишь.
 const skip={};
-addEventListener('keydown',e=>{if(!playing||edit||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const c=e.code;
+addEventListener('keydown',e=>{if(!playing||edit||G.pause||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const c=e.code;
   if(c=='Space'&&e.target.tagName=='BUTTON'&&e.target.id!='start')return;
   if(c=='Space'||c in DIRK)e.preventDefault();if(e.repeat)return;
   if(c in DIRK&&(arm||wheel.on&&wheel.src=='key')){skip[c]=true;if(!wheel.on){arm=0;open('key')}if(can(DIRK[c]))wheel.sel=DIRK[c];return}
@@ -125,14 +125,11 @@ function giraffe(d,g){const a=g.a,q=d.dir,[hx,hy]=headOf(d,a),px=d.x,py=d.y,Y='#
 function tree(d){const q=d.dir,t=d.y-d.h;x.strokeStyle='#7a5a4a';x.lineWidth=11;x.lineCap='round';x.beginPath();x.moveTo(d.x-q*2,d.y+2);x.quadraticCurveTo(d.x-q*6,d.y-d.h*.6,d.x+q*4,t+4);x.stroke();
   for(const [a,b,r] of [[-14,-12,17],[6,-22,20],[24,-12,15]])el(d.x+q*a,t+b-6,r*1.15,r,'#3aa86b');for(const [a,b,r] of [[0,-24,9],[18,-20,7]])el(d.x+q*a,t+b-6,r,r*.8,'#58c487');
   // куда бросит: ветка с листом
-  ln([[d.x+q*8,t+2],[d.x+q*30,t-3]],4,'#7a5a4a');el(d.x+q*36,t-5,8,4,'#58c487',-q*.4);
-  if((ROOMS[room].ele||[]).length&&d.h>LOW)for(const o of [-3,0,3])ln([[d.x-q*3+o-1.5,d.y-LOW-3],[d.x-q*3+o+1.5,d.y-LOW+4]],1.6,'#e3c4a8');}
-function aim(d){const q=d.dir,t=d.y-d.h,u=calm?1:clock*1.6%4;for(let i=0;i<3;i++){const X=d.x+q*(50+i*15),Y=t-14-i*6+i*i*3,p=[[X-q*4,Y-7],[X+q*4,Y],[X-q*4,Y+7]],on=Math.abs(u-i)<.6;ln(p,on?7.5:6.5,INK);ln(p,on?4:3,on?'#ffd23f':'#fff')}}
+  ln([[d.x+q*8,t+2],[d.x+q*30,t-3]],4,'#7a5a4a');ln([[d.x+q*4,t+8],[d.x+q*30,t-1],[d.x+q*54,t-13]],5.5,'#6b4a38');ln([[d.x+q*36,t-4],[d.x+q*48,t+3]],3.5,'#6b4a38');for(const [a,b,r] of [[60,-17,-.5],[50,-20,-1],[62,-8,.1],[53,6,.5]])el(d.x+q*a,t+b,9,4.6,'#58c487',q*r);}
 function koala(d,k){const run=k.ph==4,y=k.y+(k.ph>3?-24:16-40*Math.max(0,(k.y-d.y+d.h)/d.h))+(run?6-Math.abs(Math.sin(clock*16))*5:0);
   const X=k.x+(k.ph>2?0:d.dir*3),c='#a7a3c7',dk='#847fa8';el(X,y+7,9,11,c);el(X,y+9,5,7,'#e6e3f5');for(const o of [-1,1]){el(X+o*9,y-9,6,6,dk);el(X+o*9,y-9,3.4,3.4,'#f3c9dc')}
   el(X,y-4,10,8.5,c);el(X,y-2,2.6,3.6,'#38324f');const bl=!k.ph&&clock%4<2.4;for(const o of [-1,1])bl?ln([[X+o*5-1.6,y-5],[X+o*5+1.6,y-5]],1.5,'#38324f'):eye(X+o*5,y-5,1.7);
-  const r=k.ph?12:7;for(const o of [-1,1])ln([[X+o*7,y+3],[X+o*r,y+(k.ph?12:8)]],4.5,dk);
-  if(k.at>=0&&(ROOMS[room].ele||[]).length&&low(k,d)){rr(X-2,y-35,4,10,2,'#ff5d8f');el(X,y-21.500,2.2,2.2,'#ff5d8f')}} // невысоко: топот её стряхнёт
+  const r=k.ph?12:7;for(const o of [-1,1])ln([[X+o*7,y+3],[X+o*r,y+(k.ph?12:8)]],4.5,dk);}
 function elephant(d,e){const c='#a3b9e0',k='#8aa3d1',X=d.x,Y=d.y-5,up=e.t>.58?Math.min(1,(.7-e.t)*11)*15:0,b=e.t>.48&&e.t<.58?3:0;
   el(X+4,Y+2,48,5,'#86c5b3');x.save();x.translate(0,b);for(const o of [-22,14])rr(X+o,Y-28,12,28-b,4,k);rr(X-14,Y-28,13,28-b,4,c);
   el(X,Y-42,36,25,c);ln([[X-34,Y-46],[X-42,Y-28]],2.5,k);rr(X+20,Y-30-up,13,28,5,c);
@@ -208,10 +205,10 @@ function preview(){const n=wheel.on?wheel.sel:-1;if(n<0||!known[n])return;const 
   // топот стряхнёт коалу: стрелка к новому дереву
   if(n==0)b.k.forEach((k,i)=>{const o=trees(R)[k.at];if(!o||k.at==s.k[i].at)return;const X=s.k[i].x,q=Math.sign(o.x-X);x.globalAlpha=.9;for(let u=14;u<Math.abs(o.x-X)-14;u+=12)el(X+q*u,o.y-9,3,3,'#fff');
     x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(o.x+o.dir*3,o.y-o.h+20,15,0,7);x.stroke();x.globalAlpha=1});
-  const dot=(X,Y)=>{el(X,Y,4.3,4.3,INK);el(X,Y,3,3,'#fff')};
-  if(n==2||n==0)kp.forEach((p,j)=>{if(n==0&&p[N-1].at==s.k[j].at)return;const k=p[at];x.globalAlpha=.6;koala(trees(R)[k.at]||{x:k.x,y:k.y,h:1,dir:1},k);x.globalAlpha=1});
+  const dot=(X,Y)=>{x.globalAlpha=.55;el(X,Y,3.6,3.6,INK);el(X,Y,2.4,2.4,'#fff');x.globalAlpha=1};
+  if(n==2||n==0)kp.forEach((p,j)=>{if(n==0&&p[N-1].at==s.k[j].at)return;const k=p[at];x.globalAlpha=.34;koala(trees(R)[k.at]||{x:k.x,y:k.y,h:1,dir:1},k);x.globalAlpha=1});
   path.forEach((p,j)=>{if(dif[j]<5)return;for(let i=3;i<N;i+=N>78?8:5)if(!p[i].held||j)dot(p[i].x,p[i].y-p[i].h/2);const e=p[N-1],q=p[at];
-    x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();const up=e.k=='chud'?10:0;x.roundRect(e.x-e.w/2-2,e.y-e.h-2-up,e.w+4,e.h+4+up,5);x.stroke();x.globalAlpha=.8;q.k=='crate'?crate(q):q.k=='dillo'?dillo(q):chud(q);x.globalAlpha=1})}
+    x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();const up=e.k=='chud'?10:0;x.roundRect(e.x-e.w/2-2,e.y-e.h-2-up,e.w+4,e.h+4+up,5);x.stroke();x.globalAlpha=.38;q.k=='crate'?crate(q):q.k=='dillo'?dillo(q):chud(q);x.globalAlpha=1})}
 // ---------- обучение: один шаг за раз, картинками клавиш ----------
 function lesson(){if(!playing||edit||demo||end||next!=null||s.dead||s.win)return null;const n=[1,0,2,3].find(can);
   if(!learn.walk)return'walk';if(slowNow)return wheel.on?wheel.sel==0?'slowFire':'slowPick':'slow';if(airOn)return'air';
@@ -245,14 +242,14 @@ function teach(){const l=lesson();if(!l)return;const c=s.b[0],n=[1,0,2,3].find(c
 function draw(){const R=ROOMS[room],w=cv.clientWidth*devicePixelRatio|0,h=w*9/16|0;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
   x.setTransform(w/640,0,0,w/640,0,0);sky();if(shake>0&&!calm)x.translate(Math.sin(clock*90)*shake*5,Math.cos(clock*70)*shake*6);
   trees(R).forEach(tree);(R.ele||[]).forEach((d,i)=>elephant(d,s.e[i]));sign(R);
-  gate(R);water(R);ground(R);plate(R);(R.gir||[]).forEach((d,i)=>giraffe(d,s.g[i]));trees(R).forEach(aim);
+  gate(R);water(R);ground(R);plate(R);(R.gir||[]).forEach((d,i)=>giraffe(d,s.g[i]));
   for(const b of s.b.slice(1))b.k=='crate'?crate(b):dillo(b);if(!s.dead)chud(s.b[0]);s.k.forEach(k=>koala(trees(R)[k.at]||{x:k.x,y:k.y,h:1,dir:1},k));
   for(const f of fx){const u=f.t/f.d;x.globalAlpha=1-u;if(f.k=='w'){for(let i=0;i<2;i++){x.strokeStyle=f.c;x.lineWidth=3;x.beginPath();const n=60,r=(f.r||90)*(u*.9+i*.12);for(let j=0;j<=n;j++){const a=j/n*6.2832,q=r+Math.sin(a*f.f*4)*3;x.lineTo(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q)}x.stroke()}}
     else if(f.k=='f'){const c=s.b[0],e=Math.max(0,u*1.6-.6),q=e*e*(3-2*e);x.globalAlpha=1;wave(f.x+(c.x-f.x)*q,f.y+(c.y-14-f.y)*q-Math.sin(q*3.14)*30,46-q*20,f.f,f.c,clock*10,10-q*4,4.5)}
     else if(f.k=='n')wave(f.x,f.y-u*10,30,f.f,f.c,clock*10,7,3);else el(f.x+f.vx*f.t,f.y+f.vy*f.t+260*f.t*f.t,f.r,f.r,f.c)}x.globalAlpha=1;
   if(end){x.fillStyle='#143a40d9';x.fillRect(0,0,640,360);x.fillStyle='#eafaf4';x.textAlign='center';x.font='800 34px Rubik,sans-serif';x.fillText('Весь зоопарк пройден',320,150);x.font='500 16px Rubik,sans-serif';x.fillText('Выбери любую комнату внизу, чтобы поискать другое решение',320,182);for(let i=0;i<4;i++)wave(200+i*80,225,56,FR[i],COL[i],clock*4,9,4)}
   if(edit&&G.over)G.over(x);
-  if(!wheel.on)ruler();drawWheel();preview();teach();
+  if(!wheel.on)ruler();drawWheel();preview();teach();drawToast();
   if(wipe>0&&!edit){const c=s.b[0];x.fillStyle='#143a40';x.beginPath();x.rect(-20,-20,680,400);x.arc(c.x,c.y-13,Math.max(0,(1-wipe)*720),0,6.2832,true);x.fill('evenodd')}}
 
 // ---------- события ----------
@@ -269,13 +266,25 @@ function events(){const R=ROOMS[room],c=s.b[0];for(const e of s.ev){const n=e[1]
   if(e[0]=='splash'){tone(500,120,.3,'sine',.3);puff(n,e[2],'#d9f6ff',16,130);if(s.dead){deadT=.7;drown=ROOMS[room].name=='Через лужу'}}
   if(e[0]=='win'){[523,659,784,1046].forEach((f,i)=>tone(f,f,.22,'triangle',.18,i*.09));if(room=='ed'){demo=null;setTimeout(()=>G.onWin&&G.onWin(),700);continue}
     done[ROOMS[room].name]=1;save();if(room==ROOMS.length-1)end=true;else setTimeout(()=>{if(s.win)go(room+1)},500);bar()}}}
+// журнал: записываем только то, что случилось на глазах у игрока
+const note=k=>{if(notes[k]||demo||room=='ed')return;notes[k]=1;toast=3.2;save();$('jr').classList.add('new');tone(1200,900,.05,'triangle',.08);tone(1000,1300,.07,'triangle',.08,.09)};
+function watch(){const c=s.b[0],R=ROOMS[room],d=s.b.filter(b=>b.k=='dillo');
+  if(c.on&&c.on.part=='neck')note('bridge');if(c.att&&c.att.part=='head')note('lift');if(s.b.some(b=>b.on&&b.on.part=='slope'&&b.sl>90))note('slide');
+  if(s.b.some(b=>b.k=='crate'&&Math.abs(b.push)==150)&&s.k.some(k=>k.ph==4))note('push');
+  if(d.some(b=>b.gnd&&!b.on&&hit(s,{...b,h:26},b.x,b.y)&&!hit(s,b,b.x,b.y)))note('hole');
+  for(const e of s.ev){if(e[0]=='throw')note(c.fly&&c.vy<-150?'throw':'item');if(e[0]=='shake')note('fall');if(e[0]=='brake')note('water');if(e[0]=='bonk'&&d.length)note('turn')}
+  if(s.e.some(e=>e.t>0)){if(!c.gnd&&c.hc>.2)note('jump');if(d.some(b=>b.roll&&!b.gnd&&b.hc>.2))note('hop')}}
+document.fonts?.load('700 21px Caveat','Записал').catch(()=>{});
+function drawToast(){if(toast<=0)return;x.font='700 21px Caveat,cursive';const W=x.measureText('Записал в журнал').width+46,u=Math.min(1,toast*3,(3.2-toast)*4),X=640-(W+10)*u,Y=14;x.save();x.translate(X,Y);x.rotate(-.025);rr(0,0,W,38,3,'#fbf4df');ln([[8,31],[W-8,31]],1,'#b9cfe0');x.fillStyle='#3d4452';x.font='700 21px Caveat,cursive';x.textAlign='left';x.textBaseline='middle';x.fillText('Записал в журнал',34,19);ln([[11,27],[23,11]],4,'#e0a458');ln([[9.500,29.500],[11,27]],2,'#3d4452');x.textBaseline='alphabetic';x.restore()}
 let last=0,acc=0,bumpT=0;
-function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;clock+=dt;pad();
+function frame(t){requestAnimationFrame(frame);const dt=G.pause?0:Math.min(.05,(t-last)/1000||0);last=t;toast-=dt;clock+=dt;pad();
   mouth=Math.max(0,mouth-dt);shake=Math.max(0,shake-dt*3);sq=Math.max(0,sq-dt*6);
   for(const f of [...fx])if((f.t+=dt)>=f.d&&f.end)f.end();
   if(playing&&!edit&&next==null)social(dt);fx=fx.filter(f=>f.t<f.d);
   if(next!=null&&(wipe+=dt*(next==room?8:3.5))>=1){wipe=1;load(next);next=null;wdir=-1}else if(next==null)wipe=Math.max(0,wipe-dt*4);
-  if(deadT>0&&(deadT-=dt)<=0)go(room);
+  if(deadT>0&&(deadT-=dt)<=0){if(room=='ed'||!safe||hit(s,s.b[0],safe[0],safe[1]))go(room);else{ // вылезает там, где последний раз твёрдо стоял; звери и ящики остаются на местах
+    const c=s.b[0];Object.assign(c,{x:safe[0],y:safe[1],vx:0,vy:0,aim:0,sl:0,fly:false,gnd:true,on:null,att:null});s.dead=false;pend=-1;airOn=false;topY=999;tap=0;for(const k of ['KeyA','KeyD','ArrowLeft','ArrowRight','tL','tR'])K[k]=false;
+    puff(c.x,c.y-8,'#d9f6ff',12,90);tone(260,520,.18,'sine',.16);if(drown){drown=false;tipK='steer';tipT=6}}}
   if(playing&&!edit&&next==null){const c0=s.b[0],mvn=K.KeyD||K.ArrowRight||K.tR||K.KeyA||K.ArrowLeft||K.tL||padX||tap;
     if(arm&&clock-arm>HOLD){arm=0;if(playing&&!wheel.on)open('key')}tipT=Math.max(0,tipT-dt);if(tall&&((tall.t-=dt)<=0||Math.abs(s.b[0].x-tall.x)>14))tall=null;
     // первый раз, когда броненосца пора подбросить, время замирает и ждёт, пока игрок позовёт слона
@@ -289,7 +298,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/10
       const mv=wheel.on&&wheel.src=='key'?0:Math.sign((K.KeyD||K.ArrowRight||K.tR?1:0)-(K.KeyA||K.ArrowLeft||K.tL?1:0)+padX)||(wheel.on?0:tap);tap=0;
       // зов не теряется, если зверь ещё занят: ждёт до полусекунды
       const busy=s.cd>0||pend==0&&s.e.some(e=>e.t>0)||pend==1&&s.g.some(g=>g.to>=0)||pend==2&&s.k.some(k=>k.ph);
-      let c=-1;if(pend>=0&&(!busy||(pendT-=DT)<=0)){c=pend;pend=-1}const bx=s.b[0].x;step(s,mv,c);events();bumpT-=DT;const h=s.b[0];if(!h.gnd)topY=Math.min(topY,h.y);else{const d=h.y-topY;topY=999;if(d>70&&!h.on){sq=1.6;puff(h.x,h.y,'#fff',9,60);tone(210,120,.12,'triangle',.25);tone(330,520,.14,'sine',.14,.12);if(d>90&&!learn.fall){learn.fall=1;save();say('fall')}}} // высокое падение: пружинит, и всё
+      let c=-1;if(pend>=0&&(!busy||(pendT-=DT)<=0)){c=pend;pend=-1}const bx=s.b[0].x;step(s,mv,c);events();watch();bumpT-=DT;const h=s.b[0];if(h.gnd&&!h.on&&!s.dead&&hit(s,h,h.x-12,h.y+3)&&hit(s,h,h.x+12,h.y+3)&&!s.b.some(c=>c.k=='crate'&&Math.abs(c.x-h.x)<22&&Math.abs(c.y-18-h.y)<3))safe=[h.x,h.y];if(!h.gnd)topY=Math.min(topY,h.y);else{const d=h.y-topY;topY=999;if(d>70&&!h.on){sq=1.6;puff(h.x,h.y,'#fff',9,60);tone(210,120,.12,'triangle',.25);tone(330,520,.14,'sine',.14,.12);if(d>90&&!learn.fall){learn.fall=1;save();say('fall')}}} // высокое падение: пружинит, и всё
       
       if(mv&&h.gnd&&!h.on&&bumpT<=0&&Math.abs(h.x-bx)<.1){const S=ROOMS[room].solid,a=Math.floor((h.x+mv*11)/T),b=Math.round(h.y/T)-1,q=(a,b)=>S.some(c=>a>=c[0]&&a<c[0]+c[2]&&b>=c[1]&&b<c[1]+c[3]);
         if(!q(a,b)&&q(a,b-1)){bumpT=.9;sq=1;tone(190,110,.1,'triangle',.2);puff(h.x+mv*9,h.y-25,'#ffd23f',6,45);tall={x:h.x,y:h.y,q:mv,t:2.4};if(!wheel.on)say('tall')}}}}
@@ -297,7 +306,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/10
   draw()}
 load(Math.min(room,ROOMS.length-1));requestAnimationFrame(frame);
 window.__zoo={get s(){return s},load};
-Object.assign(G,{cv,go,load,begin,bar,play(list){load('ed');wipe=0;if(list){demo=list;demo.f=0}cv.focus()},setEdit(v){edit=v;wheel.on=false;if(v){next=null;deadT=0;load('ed')}}});
+Object.assign(G,{notes,known,saveNotes:save,pause:false,ready:()=>playing&&!edit,cv,go,load,begin,bar,play(list){load('ed');wipe=0;if(list){demo=list;demo.f=0}cv.focus()},setEdit(v){edit=v;wheel.on=false;if(v){next=null;deadT=0;load('ed')}}});
 Object.defineProperty(G,'edit',{get:()=>edit});
 window.GAME=G;
 }
