@@ -19,7 +19,7 @@ const ROOMS=[
  {name:'Туда и обратно',chud:[250,300],solid:[[0,10,5,8],[5,15,19,3],[24,10,8,8],[27,0,1,7]],koa:[{x:430,y:300,h:140,dir:1}],tree:[{x:200,y:300,h:140,dir:-1}],ele:[{x:315,y:300}],crate:[[360,300]],plate:[48,200],gate:[27,7,3],exit:[600,200]},
  {name:'Пересадка',chud:[25,260],solid:[[0,13,3,5],[14,11,18,7]],water:[[3,16,11,2]],gir:[{x:111,y:260,dir:1,st:0},{x:232,y:220,dir:-1,st:1}],exit:[600,220]},
  {name:'Навстречу',chud:[25,260],solid:[[0,13,3,5],[6,13,2,5],[11,12,2,6],[20,14,12,4]],water:[[3,16,3,2],[8,16,3,2],[13,16,7,2]],gir:[{x:266,y:240,dir:-1,st:1},{x:111,y:260,dir:1,st:1}],exit:[600,280]},
- {name:'Сквозняк',solid:[[0,14,9,4],[9,13,9,5],[18,14,14,4],[19,0,1,11]],water:[],chud:[115,280],exit:[600,280],ele:[{x:294,y:260}],dillo:[[535,280,1]],plate:[50,280],gate:[19,11,3]}
+ {name:'Сквозняк',solid:[[0,14,9,4],[9,13,9,5],[18,14,14,4],[24,0,1,11]],water:[],chud:[115,280],exit:[600,280],ele:[{x:294,y:260}],dillo:[[570,280,1]],plate:[50,280],gate:[24,11,3]}
 ];
 const body=(k,x,y,dir)=>({k,x,y,vx:0,vy:0,w:k=='chud'?14:k=='crate'?18:16,h:k=='chud'?26:k=='crate'?18:14,
   gnd:false,fly:false,land:0,dir:dir||1,roll:false,on:null,att:null,held:false,push:0,slip:0,climb:0,aim:0,sl:0,sd2:1,air:9,hc:0,r:0,sx:x,sy:y,sd:dir||1});
@@ -68,7 +68,7 @@ function step(s,mv,call){
   // топот: земля «звенит» ещё 0.15 с, и считается даже тот, кто только что сошёл с края
   for(const b of s.b){b.air=b.gnd?0:b.air+DT;if(b.gnd){const c=b.on?null:s.b.find(c=>c!=b&&c.k=='crate'&&Math.abs(c.y-18-b.y)<2&&Math.abs(c.x-b.x)<9+b.w/2);b.land=b.on?0:c?c.land:landAt(R,b.x,b.y,b.w)}b.hc=Math.max(0,b.hc-DT)}
   for(const [ei,e] of s.e.entries())if(e.t>0){const p=e.t;e.t-=DT;if(p>.58&&e.t<=.58)s.ev.push(['stomp']);
-    if(e.t<=.58&&e.t>.43){const l=landAt(R,R.ele[ei].x,R.ele[ei].y);for(const b of s.b)if(b.land==l&&b.k!='crate'&&b.air<.1&&b.vy>=0&&!b.hc&&!b.fly&&!b.held&&!b.att){b.vy=-HOP;b.gnd=false;b.on=null;b.hc=.4}}}
+    if(e.t<=.58&&e.t>.43){const l=landAt(R,R.ele[ei].x,R.ele[ei].y);for(const b of s.b)if(b.land==l&&b.k!='crate'&&b.air<.1&&b.vy>=0&&!b.hc&&!b.fly&&!b.held&&!b.att){b.vy=b.k=='dillo'?-HOP*1.27:-HOP;b.gnd=false;b.on=null;b.hc=.4}}}
   s.g.forEach((g,i)=>{const d=R.gir[i];g.pa=g.a;if(g.to<0)return;g.p=Math.min(1,g.p+DT/(g.to?.35:.45));
     const e=g.p*g.p*(3-2*g.p);g.a=ANG[g.st]+(ANG[g.to]-ANG[g.st])*e;const h=headOf(d,g.a);
     for(const b of s.b)if(b.att&&b.att.g==i){const a=b.att;
