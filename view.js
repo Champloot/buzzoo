@@ -11,7 +11,8 @@ try{const p=JSON.parse(localStorage.zoo2||'{}'),d=localStorage.zoo3?JSON.parse(l
   known=d.known||known;
   const OLD=['Мостик и лифт','Бросок','Нора','Топот','В такт','Горка','Все вместе','Высокая дверь','Другое дерево','Туда и обратно','Сквозняк','Пересадка','Навстречу']; // раньше прогресс хранился по номерам
   for(const k of Object.keys(done))if(OLD[k]){done[OLD[k]]=1;delete done[k]}
-  room=Math.max(0,ROOMS.findIndex(r=>r.name==(typeof room=='number'?OLD[room]:room)))}catch(e){}
+  room=localStorage.zoo3||p.room?Math.max(0,ROOMS.findIndex(r=>r.name==(typeof room=='number'?OLD[room]:room))):0 // новый игрок начинает с первой
+  }catch(e){}
 const save=()=>{try{localStorage.zoo3=JSON.stringify({done,known,learn,room:ROOMS[room=='ed'?0:room].name})}catch(e){}};
 function load(i){room=i;s=make(i);pend=-1;demo=null;meet=[0,1,2,3].filter(n=>kinds(n).length&&!known[n]);meetT=.7;slowNow=airOn=false;tall=null;topY=999;tipT=0;fx=[];end=false;save();bar()}
 // знакомство: незнакомый зверь поёт, волна летит к чудику и появляется в колесе
