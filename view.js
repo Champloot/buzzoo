@@ -5,7 +5,7 @@ const INK='#24434b',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let edit=false,demo=null,hum=4,G={};
 let s,room=0,done={},known=[0,0,0,0],fx=[],shake=0,wipe=1,wdir=-1,next=null,clock=0,end=false,mouth=0,sq=0;
 // чему игрок уже научился: ходить, звать через колесо (раз), летать от топота, ловить момент при медленном времени
-let learn={walk:0,wheel:0,air:0,slow:0},walked=0,slowNow=false,airOn=false,airX=0,tipT=0,tipK='',tall=null,topY=999;
+let learn={walk:0,wheel:0,air:0,slow:0},walked=0,slowNow=false,airOn=false,airX=0,tipT=0,tipK='',tall=null,topY=999,drown=false;
 try{const p=JSON.parse(localStorage.zoo2||'{}'),d=localStorage.zoo3?JSON.parse(localStorage.zoo3):{known:p.known,done:{},room:0};
   if(!localStorage.zoo3){for(const i in p.done||{})done[+i<7?i:+i==7?12:+i+(+i==8?-1:+i==9?1:-2)]=1;if(p.used)learn.walk=1,learn.wheel=2;room=p.room<7?p.room:0}else{done=d.done||{};room=d.room||0;Object.assign(learn,d.learn)}
   known=d.known||known;
@@ -14,7 +14,7 @@ try{const p=JSON.parse(localStorage.zoo2||'{}'),d=localStorage.zoo3?JSON.parse(l
   room=localStorage.zoo3||p.room?Math.max(0,ROOMS.findIndex(r=>r.name==(typeof room=='number'?OLD[room]:room))):0 // новый игрок начинает с первой
   }catch(e){}
 const save=()=>{try{localStorage.zoo3=JSON.stringify({done,known,learn,room:ROOMS[room=='ed'?0:room].name})}catch(e){}};
-function load(i){room=i;s=make(i);pend=-1;demo=null;meet=[0,1,2,3].filter(n=>kinds(n).length&&!known[n]);meetT=.7;slowNow=airOn=false;tall=null;topY=999;tipT=0;fx=[];end=false;save();bar()}
+function load(i){room=i;s=make(i);pend=-1;demo=null;meet=[0,1,2,3].filter(n=>kinds(n).length&&!known[n]);meetT=.7;slowNow=airOn=false;tall=null;topY=999;tipT=0;if(drown){drown=false;tipK='steer';tipT=6}fx=[];end=false;save();bar()}
 // знакомство: незнакомый зверь поёт, волна летит к чудику и появляется в колесе
 let meet=[],meetT=0;
 const kinds=n=>{const R=ROOMS[room];return n==3?s.b.map((b,i)=>b.k=='dillo'?i:-1).filter(i=>i>=0):((n==0?R.ele:n==1?R.gir:R.koa)||[]).map((_,i)=>i)};
@@ -236,6 +236,7 @@ function teach(){const l=lesson();if(!l)return;const c=s.b[0],n=[1,0,2,3].find(c
   if(l=='none')tip(['Держи',['space',true],', выбери зверя стрелкой и только потом отпусти']);
   if(l=='tall')tip(['Чудик слишком высокий, не пролезет. Кто здесь пониже?']);
   if(l=='fall')tip(['Ничуть не больно! Падать можно с любой высоты']);
+  if(l=='steer')tip(['Перелетел! В воздухе можно рулить: сразу нажми',['L',dn]]);
   if(l=='pick')tip(key1?['Держи',['space',true],'и нажми',[A,dn]]:['Выбери зверя']);
   if(l=='fire')tip(key1?['Так и будет. Теперь отпусти',['space',!dn]]:['Так и будет. Отпусти, чтобы позвать']);
   if(l=='slow')tip(['Время замерло. Подбрось броненосца:',[sp,dn]]);
@@ -265,7 +266,7 @@ function events(){const R=ROOMS[room],c=s.b[0];for(const e of s.ev){const n=e[1]
   if(e[0]=='grab')tone(300,420,.1,'triangle',.18);if(e[0]=='shake'){tone(700,240,.22,'triangle',.2);puff(e[1],e[2]+10,'#58c487',8,70)}if(e[0]=='throw')tone(320,900,.22,'sine',.2);
   if(e[0]=='land'){sq=1;tone(140,80,.1,'triangle',.25)}if(e[0]=='bonk')tone(180,110,.09,'square',.07);
   if(e[0]=='open'){tone(523,523,.12,'triangle',.2);tone(784,784,.2,'triangle',.2,.1)}if(e[0]=='shut')tone(400,260,.15,'triangle',.15);
-  if(e[0]=='splash'){tone(500,120,.3,'sine',.3);puff(n,e[2],'#d9f6ff',16,130);if(s.dead)deadT=.7}
+  if(e[0]=='splash'){tone(500,120,.3,'sine',.3);puff(n,e[2],'#d9f6ff',16,130);if(s.dead){deadT=.7;drown=ROOMS[room].name=='Через лужу'}}
   if(e[0]=='win'){[523,659,784,1046].forEach((f,i)=>tone(f,f,.22,'triangle',.18,i*.09));if(room=='ed'){demo=null;setTimeout(()=>G.onWin&&G.onWin(),700);continue}
     done[ROOMS[room].name]=1;save();if(room==ROOMS.length-1)end=true;else setTimeout(()=>{if(s.win)go(room+1)},500);bar()}}}
 let last=0,acc=0,bumpT=0;
