@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><title>Buzzoo</title>
-<meta name="claude:search" content="Игра-головоломка в браузере, прототип из четырнадцати комнат. Чудик не умеет прыгать, зато подаёт звуки четырёх частот через колесо, и животные зоопарка на них откликаются: жираф, коала, слон и броненосец. Плоская яркая графика, платформер в духе коротких головоломок без текста.">
+<meta name="claude:search" content="Игра-головоломка в браузере, прототип из шестнадцати комнат. Чудик не умеет прыгать, зато подаёт звуки четырёх частот через колесо, и животные зоопарка на них откликаются: жираф, коала, слон и броненосец. Плоская яркая графика, платформер в духе коротких головоломок без текста.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&display=swap">
 <style>
@@ -43,7 +43,7 @@ body.ed{align-content:start}#props{min-height:40px}
 <nav class="touch"><button id="tl" aria-label="Влево">←</button><button id="tr" aria-label="Вправо">→</button><button id="ts"><svg viewBox="0 0 40 16" width="40" height="16" aria-hidden="true"><path d="M2 8q4.500-12 9 0t9 0 9 0 9 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Позвать</button></nav>
 <nav><span id="rooms" style="display:contents"></span><span class="gap"></span><button id="ed">Редактор</button><button id="re">Заново</button><button id="all">Всё сначала</button><button id="mu" aria-pressed="false">Звук вкл</button></nav>
 <section id="panel" hidden></section>
-<p class="keys">Стрелки или A и D: ходить. Пробел: открыть колесо звуков, стрелкой выбрать, отпустить пробел. Можно и по очереди: пробел, стрелка, пробел. Передумал: Esc. Мышью: зажми на поле, потяни к звуку, отпусти. R: заново.</p>
+<p class="keys">Стрелки или A и D: ходить. Зажми пробел, выбери зверя стрелкой, отпусти: он услышит. Или одной клавишей: зажми 1 (слон), 2 (жираф), 3 (коала), 4 (броненосец), посмотри, что будет, и отпусти. Передумал: Esc. R: заново.</p>
 <p class="tap">Прыжка нет, тебе помогают звери. Нажми «Позвать» и выбери звук в колесе. Передумал: нажми мимо колеса.</p>
 </main>
 <script src="core.js"></script><script src="view.js"></script><script src="editor.js"></script></body></html>

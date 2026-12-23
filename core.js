@@ -1,6 +1,6 @@
 // Ядро: физика и животные. Без отрисовки, чтобы его мог гонять и солвер.
 (function(root){
-const T=20,DT=1/60,G=900,WALK=95,HOP=300,L=100,BACK=50,ROLL=160;
+const T=20,DT=1/60,G=900,WALK=95,HOP=300,L=100,BACK=50,ROLL=120;
 const ANG=[0,Math.PI/4,Math.PI/2];           // шея: 0 мостик, 1 трамплин, 2 вверх
 // solid: [x,y,w,h] в тайлах; y у существ это верх пола в пикселях
 const ROOMS=[
@@ -8,20 +8,22 @@ const ROOMS=[
  {name:'Бросок',chud:[40,300],solid:[[0,15,9,3],[17,10,15,8]],water:[[9,16,8,2]],gir:[{x:250,y:200,dir:1,st:1}],koa:[{x:150,y:300,h:120,dir:1}],exit:[600,200]},
  {name:'Не по росту',chud:[270,300],solid:[[0,15,32,3],[0,0,10,14],[0,14,4,1],[23,0,1,12]],dillo:[[340,300,-1]],plate:[92,300],gate:[23,12,3],exit:[600,300]},
  {name:'Нора',chud:[150,300],solid:[[0,15,32,3],[24,0,1,12],[6,9,18,1],[20,7,4,1]],koa:[{x:18,y:300,h:140,dir:1}],dillo:[[300,300,1]],plate:[470,180],gate:[24,12,3],exit:[600,300]},
+ {name:'Подскок',chud:[150,300],solid:[[0,15,16,3],[16,13,16,5]],ele:[{x:215,y:300}],exit:[600,260]},
+ {name:'Ступенька',chud:[60,300],solid:[[0,15,20,3],[20,12,12,6]],ele:[{x:200,y:300}],crate:[[372,300]],exit:[600,240]},
  {name:'Топот',chud:[330,300],solid:[[0,13,9,5],[9,15,12,3],[21,12,11,6]],ele:[{x:255,y:300}],crate:[[125,260]],exit:[600,240]},
- {name:'В такт',chud:[185,300],solid:[[0,15,32,3],[4,0,1,12],[14,14,1,1],[21,0,1,14],[24,0,8,15]],ele:[{x:215,y:300}],dillo:[[130,300,1]],plate:[470,300],gate:[4,12,3],exit:[30,300]},
+ {name:'В такт',chud:[455,300],solid:[[0,15,32,3],[27,0,1,12],[13,14,1,1],[6,0,1,14],[0,0,4,15]],ele:[{x:425,y:300}],dillo:[[510,300,-1]],plate:[90,300],gate:[27,12,3],exit:[605,300]},
  {name:'Горка',chud:[30,120],solid:[[0,6,6,12],[16,15,16,3],[16,13,2,1],[16,14,1,1],[26,0,1,12]],water:[[6,16,10,2]],gir:[{x:230,y:250,dir:-1,st:0}],dillo:[[80,120,1]],plate:[350,300],gate:[26,12,3],exit:[600,300]},
  {name:'Все вместе',chud:[215,260],solid:[[0,13,13,5],[5,12,1,1],[6,7,6,1],[9,5,3,1],[11,6,1,1],[25,15,7,3],[27,0,1,12]],water:[[13,16,12,2]],gir:[{x:356,y:260,dir:-1,st:2}],koa:[{x:18,y:260,h:140,dir:1}],ele:[{x:180,y:260}],dillo:[[240,260,-1]],plate:[210,140],gate:[27,12,3],exit:[600,300]},
- {name:'Высокая дверь',solid:[[0,13,9,5],[9,14,5,4],[14,8,18,10],[14,0,1,5]],water:[],chud:[85,260],exit:[600,160],ele:[{x:140,y:260}],koa:[{x:236,y:280,h:120,dir:1}],plate:[18,260],gate:[14,5,3],dillo:[[205,280,-1]]},
+ {name:'Высокая дверь',chud:[100,260],solid:[[0,13,6,5],[6,14,8,4],[14,8,18,10],[14,0,1,5]],ele:[{x:56,y:260}],koa:[{x:236,y:280,h:120,dir:1}],dillo:[[262,280,-1]],plate:[18,260],gate:[14,5,3],exit:[600,160]},
  {name:'Другое дерево',chud:[40,300],solid:[[0,15,24,3],[24,10,8,8]],koa:[{x:120,y:300,h:60,dir:-1}],tree:[{x:250,y:300,h:140,dir:-1},{x:370,y:300,h:140,dir:1}],ele:[{x:172,y:300}],exit:[600,200]},
  {name:'Туда и обратно',chud:[250,300],solid:[[0,10,5,8],[5,15,19,3],[24,10,8,8],[27,0,1,7]],koa:[{x:430,y:300,h:140,dir:1}],tree:[{x:200,y:300,h:140,dir:-1}],ele:[{x:315,y:300}],crate:[[360,300]],plate:[48,200],gate:[27,7,3],exit:[600,200]},
- {name:'Сквозняк',solid:[[0,14,9,4],[9,13,9,5],[18,14,14,4],[19,0,1,11]],water:[],chud:[115,280],exit:[600,280],ele:[{x:294,y:260}],dillo:[[535,280,1]],plate:[50,280],gate:[19,11,3]},
  {name:'Пересадка',chud:[25,260],solid:[[0,13,3,5],[14,11,18,7]],water:[[3,16,11,2]],gir:[{x:111,y:260,dir:1,st:0},{x:232,y:220,dir:-1,st:1}],exit:[600,220]},
- {name:'Навстречу',chud:[25,260],solid:[[0,13,3,5],[6,13,2,5],[11,12,2,6],[20,14,12,4]],water:[[3,16,3,2],[8,16,3,2],[13,16,7,2]],gir:[{x:266,y:240,dir:-1,st:1},{x:111,y:260,dir:1,st:1}],exit:[600,280]}
+ {name:'Навстречу',chud:[25,260],solid:[[0,13,3,5],[6,13,2,5],[11,12,2,6],[20,14,12,4]],water:[[3,16,3,2],[8,16,3,2],[13,16,7,2]],gir:[{x:266,y:240,dir:-1,st:1},{x:111,y:260,dir:1,st:1}],exit:[600,280]},
+ {name:'Сквозняк',solid:[[0,14,9,4],[9,13,9,5],[18,14,14,4],[19,0,1,11]],water:[],chud:[115,280],exit:[600,280],ele:[{x:294,y:260}],dillo:[[535,280,1]],plate:[50,280],gate:[19,11,3]}
 ];
 const body=(k,x,y,dir)=>({k,x,y,vx:0,vy:0,w:k=='chud'?14:k=='crate'?18:16,h:k=='chud'?26:k=='crate'?18:14,
-  gnd:false,fly:false,land:0,dir:dir||1,roll:false,on:null,att:null,held:false,push:0,slip:0,climb:0,sl:0,sd2:1,air:9,hc:0,r:0,sx:x,sy:y,sd:dir||1});
-function make(i){const r=ROOMS[i];return{i,t:0,dead:false,win:false,open:false,cd:0,ev:[],
+  gnd:false,fly:false,land:0,dir:dir||1,roll:false,on:null,att:null,held:false,push:0,slip:0,climb:0,aim:0,sl:0,sd2:1,air:9,hc:0,r:0,sx:x,sy:y,sd:dir||1});
+function make(i){const r=ROOMS[i];return{i,t:0,dead:false,win:false,open:false,hold:0,cd:0,ev:[],
   b:[body('chud',...r.chud),...(r.crate||[]).map(c=>body('crate',...c)),...(r.dillo||[]).map(c=>body('dillo',...c))],
   g:(r.gir||[]).map(g=>({st:g.st,to:-1,p:0,a:ANG[g.st],pa:ANG[g.st]})),
   k:(r.koa||[]).map((d,i)=>({ph:0,t:0,held:-1,at:i,x:d.x,y:d.y-d.h,vx:0,vy:0,g:0,u:0})),e:(r.ele||[]).map(()=>({t:0}))}}
@@ -50,6 +52,10 @@ function hit(s,b,x,y){ // первое препятствие, с которым
   for(let i=0;i<s.g.length;i++){const g=s.g[i],d=R.gir[i];if(g.st==2&&g.to<0){q={l:d.x-6,r:d.x+6,t:d.y-L+1,b:d.y};if(ov(q))return q}}
   for(const c of s.b)if(c!==b&&c.k=='crate'&&!c.held&&!c.att){q={l:c.x-9,r:c.x+9,t:c.y-18,b:c.y,c};if(ov(q))return q}
   return null}
+// край над водой: броненосец тормозит. Если внизу суша или жираф, катится дальше
+function brink(s,b){const R=ROOMS[s.i],X=b.x+b.dir*12;if(hit(s,b,b.x+b.dir*ROLL*DT*2,b.y+3))return false;const w=(R.water||[]).find(w=>X>w[0]*T&&X<(w[0]+w[2])*T);if(!w)return false;
+  for(let y=b.y+6;y<w[1]*T;y+=8)if(hit(s,b,X,y))return false;
+  return!(R.gir||[]).some((d,i)=>{const u=d.dir*(X+b.dir*12-d.x);return u>-BACK&&u<L+13&&d.y>=b.y-2&&(u<0||d.y-Math.max(0,u)*Math.tan(Math.min(1.4,s.g[i].a))>=b.y-2)})}
 function step(s,mv,call){
   const R=ROOMS[s.i];s.t+=DT;s.ev=[];if(s.dead||s.win)return;s.cd=Math.max(0,s.cd-DT);
   if(call>=0&&s.cd<=0){s.cd=.15;s.ev.push(['call',call]);
@@ -97,19 +103,20 @@ function step(s,mv,call){
       if(k.u>0){k.x=o.x+o.dir*k.u*Math.cos(g.a);k.y=o.y-k.u*Math.sin(g.a)}else{k.x=o.x+o.dir*k.u;k.y=o.y}
       if(g.st==0&&g.to<0){const j=other(s,k,k.x,o.y);if(j>=0){k.at=j;k.ph=4;k.y=o.y}}}
     else if(k.ph==8){if(!floor(s,k.x,k.y)){k.ph=5;k.vx=k.vy=0;return}const j=other(s,k,k.x,k.y);if(j>=0){k.at=j;k.ph=4}}});
-  for(const b of s.b){if(b.held||b.att)continue;
-    if(!b.fly)b.vx=b.k=='chud'?mv*WALK:b.roll?b.dir*ROLL:b.k=='crate'&&!b.gnd?b.vx:0;
+  for(const b of s.b){if(b.held||b.att){b.aim=0;continue}
+    if(b.k=='chud'&&(mv||b.gnd))b.aim=mv; // в воздухе хватает одного нажатия: летит туда, куда нажали последний раз
+    if(!b.fly)b.vx=b.k=='chud'?b.aim*WALK:b.roll?b.dir*ROLL:b.k=='crate'&&!b.gnd?b.vx:0;
     if(b.sl){const o=b.on&&b.on.part=='slope'?s.g[b.on.g]:null;if(b.on){b.sd2=-R.gir[b.on.g].dir;b.dir=b.sd2}
       if(o)b.sl=Math.min(400,b.sl+900*Math.sin(2*o.a)*DT);b.vx=b.sd2*b.sl}   // горка: чем выше начал, тем быстрее
     if(b.slip){b.climb-=500*DT;b.vx=b.slip*b.climb} // взбегает на шею и съезжает назад
     if(b.k=='chud'&&mv&&!b.fly&&!b.sl)b.dir=mv;
+    if(b.k=='crate'&&b.gnd&&!b.on&&!(R.plate&&Math.abs(b.x-R.plate[0])<14))for(const v of [-1,1]){ // прижался к стене: отъезжает, чтобы за него можно было зайти
+      const w=hit(s,b,b.x+v*17,b.y),X=b.x-v*50*DT;if(w&&!w.c&&!hit(s,b,X,b.y)&&!hit(s,b,b.x-v*17,b.y)&&hit(s,b,X-v*9,b.y+2)&&!s.b.some(c=>c!=b&&!c.held&&Math.abs(c.x-b.x)<19+c.w/2&&Math.abs(c.y-b.y)<20)){b.x=X;break}}
+    if(b.roll&&b.gnd&&!b.on&&!b.sl&&brink(s,b)){b.roll=false;b.dir=-b.dir;b.vx=0;s.ev.push(['brake',b.x,b.y])}
     const px=b.x,py=b.y;b.vy=Math.min(b.vy+G*DT,600);
     let nx=b.x+b.vx*DT,q=hit(s,b,nx,b.y);
     if(q&&q.c&&b.k=='chud'&&!b.fly){const c=q.c,k=b.gnd?.55:1,cx=c.x+b.vx*DT*k;if(!hit(s,c,cx,c.y)){c.x=cx;c.push=b.vx*k}
       nx=b.x+b.vx*DT*k;q=hit(s,b,nx,b.y)}
-    if(b.k=='chud'&&q&&!q.c&&b.gnd&&mv&&!s.e.some(e=>e.t>.58)){ // стоит на ящике и идёт в стену: ящик едет от неё
-      const c=s.b.find(c=>c.k=='crate'&&c.gnd&&Math.abs(c.y-18-b.y)<1&&Math.abs(c.x-b.x)<16.5),v=-mv*WALK*.55;
-      if(c&&!hit(s,c,c.x+v*DT,c.y)){c.x+=v*DT;c.push=v}}
     if(q){if(b.x<(q.l+q.r)/2)nx=Math.min(b.x,q.l-b.w/2);else nx=Math.max(b.x,q.r+b.w/2);
       if(Math.abs(nx-b.x)>4)nx=b.x;b.vx=0;b.sl=0;if(b.roll){b.roll=false;b.dir=-b.dir;s.ev.push(['bonk'])}}
     b.x=nx;let ny=b.y+b.vy*DT,g=false,on=null;q=hit(s,b,b.x,ny);
@@ -140,14 +147,15 @@ function step(s,mv,call){
           if(b.k=='dillo')b.roll=true;s.ev.push(['slide',b.x,ny])}}});
     if(b.sl&&!on){b.fly=true;b.vx=b.sd2*b.sl;b.sl=0;s.ev.push(['whee',b.x,ny])} // слетел с крупа, скорость сохранилась
     if(g&&b.fly&&b.vy==0){b.fly=false;b.vx=0;s.ev.push(['land'])}
-    if(b.k=='crate'&&b.gnd&&!g)b.vx=b.push; // падает с той скоростью, с какой толкали
+    if(b.k=='crate'&&b.gnd&&!g)b.vx=Math.sign(b.push)*110; // падает по инерции и не прилипает к уступу
     b.y=ny;b.gnd=g;b.on=on;if(!on||on.part!='climb')b.slip=0;
     for(const w of [...R.water||[],[-9,20,99,99]])if(b.x>w[0]*T&&b.x<(w[0]+w[2])*T&&b.y>w[1]*T+12&&b.y<(w[1]+w[3])*T+20){s.ev.push(['splash',b.x,w[1]*T]);
       if(b.k=='chud')s.dead=true;else{b.x=b.sx;b.y=b.sy;b.dir=b.sd;b.vx=b.vy=0;b.roll=b.fly=false}}}
   if(R.gate){const p=s.b.some(b=>b.gnd&&Math.abs(b.x-R.plate[0])<14&&Math.abs(b.y-R.plate[1])<4);
     const gx=R.gate[0]*T,busy=s.b.some(b=>b.x+b.w/2>gx&&b.x-b.w/2<gx+T&&b.y>R.gate[1]*T&&b.y-b.h<(R.gate[1]+R.gate[2])*T);
-    const o=p||(s.open&&busy);if(o!=s.open)s.ev.push([o?'open':'shut']);s.open=o}
+    s.hold=p?.5:Math.max(0,s.hold-DT);const o=p||s.open&&(busy||s.hold>0); // ворота закрываются не сразу, а за полсекунды
+    if(o!=s.open)s.ev.push([o?'open':'shut']);s.open=o}
   const c=s.b[0];if(!c.held&&c.gnd&&Math.abs(c.x-R.exit[0])<14&&Math.abs(c.y-R.exit[1])<30){s.win=true;s.ev.push(['win'])}}
 const clone=s=>({...s,ev:[],b:s.b.map(b=>({...b})),g:s.g.map(b=>({...b})),k:s.k.map(b=>({...b})),e:s.e.map(b=>({...b}))});
-root.ZOO={trees,low,LOW,KD,landAt,clone,T,DT,L,BACK,ROOMS,make,step,headOf};
+root.ZOO={hit,ROLL,trees,low,LOW,KD,landAt,clone,T,DT,L,BACK,ROOMS,make,step,headOf};
 })(typeof window=='undefined'?globalThis:window);
