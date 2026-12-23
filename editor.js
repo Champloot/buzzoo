@@ -93,7 +93,7 @@ const word=(n,a,b,c)=>n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?
 $('chk').onclick=()=>{if(wk){stop();say('Проверка остановлена.');return}
   if(R().ents.some(e=>e.k=='gate')&&!R().ents.some(e=>e.k=='plate')){say('У ворот нет кнопки, они никогда не откроются.');return}
   const no=()=>{stop();say('Проверка здесь не запустилась. Играть в комнату всё равно можно.')};
-  try{wk=new Worker('solver.js')}catch(e){return no()}$('chk').textContent='Остановить';say('Ищу решение…');wk.onerror=no;
+  try{wk=new Worker('solver.js?v='+(window.BUZZOO||0))}catch(e){return no()}$('chk').textContent='Остановить';say('Ищу решение…');wk.onerror=no;
   wk.onmessage=e=>{const q=e.data;if(q.n){say('Ищу решение… просмотрено '+Math.round(q.n/1000)+' тыс. положений');return}stop();const r=q.r;
     if(r.ok){sol=r;ui();const n=r.calls.length;say(`Проходима: ${n} ${word(n,'зов','зова','зовов')}${r.best?', меньше не нашлось':', возможно, есть и короче'}. ${n?'Порядок: '+r.calls.map(c=>SND[c]).join(', ')+'.':'Звери не нужны, можно просто дойти.'}`)}
     else say(r.sure?'Решения нет: перебраны все положения, выхода не достичь.':'Решение не нашлось за отведённый перебор. Комната либо непроходима, либо слишком сложная для проверки.')};

@@ -1,5 +1,5 @@
 // Солвер: ищет прохождение с наименьшим числом зовов. Работает в Worker и в node.
-if(typeof importScripts=='function')importScripts('core.js');else if(typeof require=='function')require('./core.js');
+if(typeof importScripts=='function')importScripts('core.js'+location.search);else if(typeof require=='function')require('./core.js');
 {
 const Z=globalThis.ZOO,N=6,r=Math.round;
 const key=s=>{let t=s.open?(s.hold>.25?'O':'o'):'';
