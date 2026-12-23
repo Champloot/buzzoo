@@ -9,7 +9,7 @@ const ROOMS=[
  {name:'Не по росту',chud:[270,300],solid:[[0,15,32,3],[0,0,10,14],[0,14,4,1],[23,0,1,12]],dillo:[[340,300,-1]],plate:[92,300],gate:[23,12,3],exit:[600,300]},
  {name:'Нора',chud:[150,300],solid:[[0,15,32,3],[24,0,1,12],[6,9,18,1],[20,7,4,1]],koa:[{x:18,y:300,h:140,dir:1}],dillo:[[300,300,1]],plate:[470,180],gate:[24,12,3],exit:[600,300]},
  {name:'Подскок',chud:[150,300],solid:[[0,15,16,3],[16,13,16,5]],ele:[{x:215,y:300}],exit:[600,260]},
- {name:'Ступенька',chud:[60,300],solid:[[0,15,20,3],[20,12,12,6]],ele:[{x:200,y:300}],crate:[[372,300]],exit:[600,240]},
+ {name:'Ступенька',chud:[60,300],solid:[[0,15,20,3],[20,12,12,6]],ele:[{x:200,y:300}],crate:[[391,300]],exit:[600,240]},
  {name:'Топот',chud:[330,300],solid:[[0,13,9,5],[9,15,12,3],[21,12,11,6]],ele:[{x:255,y:300}],crate:[[125,260]],exit:[600,240]},
  {name:'В такт',chud:[455,300],solid:[[0,15,32,3],[27,0,1,12],[13,14,1,1],[6,0,1,14],[0,0,4,15]],ele:[{x:425,y:300}],dillo:[[510,300,-1]],plate:[90,300],gate:[27,12,3],exit:[605,300]},
  {name:'Горка',chud:[30,120],solid:[[0,6,6,12],[16,15,16,3],[16,13,2,1],[16,14,1,1],[26,0,1,12]],water:[[6,16,10,2]],gir:[{x:230,y:250,dir:-1,st:0}],dillo:[[80,120,1]],plate:[350,300],gate:[26,12,3],exit:[600,300]},
@@ -105,13 +105,14 @@ function step(s,mv,call){
     else if(k.ph==8){if(!floor(s,k.x,k.y)){k.ph=5;k.vx=k.vy=0;return}const j=other(s,k,k.x,k.y);if(j>=0){k.at=j;k.ph=4}}});
   for(const b of s.b){if(b.held||b.att){b.aim=0;continue}
     if(b.k=='chud'&&(mv||b.gnd))b.aim=mv; // в воздухе хватает одного нажатия: летит туда, куда нажали последний раз
+    if(b.k=='chud'&&!mv&&!b.gnd&&b.vy>0&&s.b.some(c=>c.k=='crate'&&c.gnd&&Math.abs(c.x-b.x)<7&&c.y-18>=b.y-1&&c.y-18-b.y<60))b.aim=0; // стрелку не держат: опускается на ящик, а не перелетает
     if(!b.fly)b.vx=b.k=='chud'?b.aim*WALK:b.roll?b.dir*ROLL:b.k=='crate'&&!b.gnd?b.vx:0;
     if(b.sl){const o=b.on&&b.on.part=='slope'?s.g[b.on.g]:null;if(b.on){b.sd2=-R.gir[b.on.g].dir;b.dir=b.sd2}
       if(o)b.sl=Math.min(400,b.sl+900*Math.sin(2*o.a)*DT);b.vx=b.sd2*b.sl}   // горка: чем выше начал, тем быстрее
     if(b.slip){b.climb-=500*DT;b.vx=b.slip*b.climb} // взбегает на шею и съезжает назад
     if(b.k=='chud'&&mv&&!b.fly&&!b.sl)b.dir=mv;
-    if(b.k=='crate'&&b.gnd&&!b.on&&!(R.plate&&Math.abs(b.x-R.plate[0])<14))for(const v of [-1,1]){ // прижался к стене: отъезжает, чтобы за него можно было зайти
-      const w=hit(s,b,b.x+v*17,b.y),X=b.x-v*50*DT;if(w&&!w.c&&!hit(s,b,X,b.y)&&!hit(s,b,b.x-v*17,b.y)&&hit(s,b,X-v*9,b.y+2)&&!s.b.some(c=>c!=b&&!c.held&&Math.abs(c.x-b.x)<19+c.w/2&&Math.abs(c.y-b.y)<20)){b.x=X;break}}
+    if(b.k=='crate'&&b.gnd&&!b.on&&!(R.plate&&Math.abs(b.x-R.plate[0])<14))for(const v of [-1,1]){ // прижался к стене: отъезжает, чтобы за него можно было зайти. Под уступом, куда без ящика не допрыгнуть, остаётся ступенькой
+      const w=hit(s,b,b.x+v*17,b.y),X=b.x-v*50*DT;const up=w?b.y-w.t:0;if(w&&!w.c&&!(up>HOP*HOP/2/G&&up<=HOP*HOP/2/G+18)&&!hit(s,b,X,b.y)&&!hit(s,b,b.x-v*17,b.y)&&hit(s,b,X-v*9,b.y+2)&&!s.b.some(c=>c!=b&&!c.held&&Math.abs(c.x-b.x)<19+c.w/2&&Math.abs(c.y-b.y)<20)){b.x=X;break}}
     if(b.roll&&b.gnd&&!b.on&&!b.sl&&brink(s,b)){b.roll=false;b.dir=-b.dir;b.vx=0;s.ev.push(['brake',b.x,b.y])}
     const px=b.x,py=b.y;b.vy=Math.min(b.vy+G*DT,600);
     let nx=b.x+b.vx*DT,q=hit(s,b,nx,b.y);
