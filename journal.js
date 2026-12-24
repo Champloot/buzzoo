@@ -42,6 +42,8 @@ const PAGES=[
   ['water','Воды боится: тормозит на краю',()=>{ground(2,112,84);dil(98,84,1);water(116,198);arrow([[40,74],[76,74]]);ln([[122,60],[122,72]],RED,2.4);dot(122,78,1.8)}],
   ['armor','Он в панцире: колючки ему нипочём',()=>{ground(2,198);thorn(60,190);dil(112,102,1,1);arrow([[130,82],[172,82]]);chud(26,104);ln([[44,60],[44,74]],RED,2.6);dot(44,80,2)}],
   ['ride','На нём можно ехать!',()=>{ground(2,198);thorn(20,190);dil(86,102,1,1);chud(86,85);arrow([[112,66],[164,66]]);ln([[58,62],[68,62]]);ln([[52,72],[66,72]])}]]]];
+// норы и вода для броненосца сейчас ни в одной комнате не встречаются: таких записей не показываем
+for(const p of PAGES)p[3]=p[3].filter(q=>!['hole','water'].includes(q[0]));
 function draw(cv,f,s){seed=s;const d=Math.min(2,devicePixelRatio||1)*1.5;cv.width=200*d;cv.height=124*d;x=cv.getContext('2d');x.scale(d,d);x.lineCap=x.lineJoin='round';f()}
 function render(){const n=G.notes,b=$('pages');b.textContent='';let got=0,all=0;
   PAGES.forEach(([name,i,face,list],p)=>{const met=G.known[i],S=document.createElement('section'),h=document.createElement('h2');h.textContent=TR(met?name:'Кто-то ещё…');S.append(h);

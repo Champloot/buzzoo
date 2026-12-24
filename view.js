@@ -1,6 +1,6 @@
 {
 const {T,DT,L,BACK,ROOMS,make,step,headOf,trees,low,LOW,clone,hit,landAt}=ZOO,$=i=>document.getElementById(i),cv=$('c');let x=cv.getContext('2d');
-const PAPER=!/[?&]old/.test(location.search),NEW=/[?&]new/.test(location.search); // бумажный вид на рисунках Kenney (CC0); ?old: прежний плоский, ?new: черновики комнат
+const PAPER=!/[?&]old/.test(location.search),NEW=/[?&]new/.test(location.search)&&ZOO.DRAFTS.length>0; // бумажный вид на рисунках Kenney (CC0); ?old: прежний плоский, ?new: черновики комнат
 if(NEW)ROOMS.push(...ZOO.DRAFTS);
 const COL=['#5f8ff5','#f7b92e','#b58cf0','#f2764f'],FR=[1,2,3.5,6];           // цвет и частота волны: слон, жираф, коала, броненосец
 const INK='#24434b',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -308,8 +308,8 @@ if(PAPER){const I={},C={};for(const n of ['tile_top','tile','tile_brick','tile_w
     x.fillStyle='#fff';for(const c of R.solid)x.fillRect(c[0]*T-.2,c[1]*T-.2,c[2]*T+.4,c[3]*T+.4);
     for(let b=0;b<18;b++)for(let a=0;a<32;a++)if(inS(a,b)&&br(a,b))D('tile_brick',7+57*(a&1),7+57*(b&1),57,57,a*T,b*T,T,T);
     for(let b=0;b<18;b++)for(let a=0;a<32;a++)if(inS(a,b)){const X=a*T,Y=b*T,u=8+56*(a&1),v=8+56*(b&1),n=[];
-      if(!inS(a,b-1)){D('tile_top',u,0,56,24,X,Y-1.5,T,9);n.push(0)}if(!inS(a,b+1)){D('tile',u,117,56,11,X,Y+T-2.3,T,4);n.push(1)}
-      if(!inS(a-1,b)){D('tile',0,v,8,56,X-1.6,Y,3,T);n.push(2)}if(!inS(a+1,b)){D('tile',120,v,8,56,X+T-1.4,Y,3,T);n.push(3)}
+      if(!inS(a,b-1)){D('tile_top',u,0,56,24,X,Y-1.5,T+.6,9);n.push(0)}if(!inS(a,b+1)){D('tile',u,117,56,11,X,Y+T-2.3,T+.6,4);n.push(1)}
+      if(!inS(a-1,b)){D('tile',0,v,8,56,X-1.6,Y,3,T+.6);n.push(2)}if(!inS(a+1,b)){D('tile',120,v,8,56,X+T-1.4,Y,3,T+.6);n.push(3)}
       for(const i of n)for(const j of n)if(i<2&&j>1)el(X+(j-2)*T,Y+i*T,.8,.8,'#2a2a2a')}};
   const land=ground,LC=document.createElement('canvas');let lk='';ground=R=>{const ok=['tile_top','tile','tile_brick'].every(n=>I[n].complete),k=cv.width+JSON.stringify([R.solid,R.water,ok]);
     if(k!=lk){lk=k;LC.width=cv.width;LC.height=cv.height;const m=x;x=LC.getContext('2d');x.scale(cv.width/640,cv.width/640);land(R);x=m}x.drawImage(LC,0,0,640,360)}; // земля не меняется: рисуем один раз
@@ -373,7 +373,7 @@ function frame(t){requestAnimationFrame(frame);const dt=G.pause?0:Math.min(.05,(
   $('ts').className=learn.wheel<2&&playing&&can(1)?'new':'';
   draw()}
 if(/[?&]edit/.test(location.search))$('ed').hidden=false; // редактор: только по адресу ?edit
-load(NEW?ROOMS.length-2:Math.min(room,ROOMS.length-1));requestAnimationFrame(frame);
+load(NEW?ROOMS.length-ZOO.DRAFTS.length:Math.min(room,ROOMS.length-1));requestAnimationFrame(frame);
 window.__zoo={get s(){return s},load};
 Object.assign(G,{notes,known,saveNotes:save,pause:false,ready:()=>playing&&!edit,cv,go,load,begin,bar,play(list){load('ed');wipe=0;if(list){demo=list;demo.f=0}cv.focus()},setEdit(v){edit=v;wheel.on=false;if(v){next=null;deadT=0;load('ed')}}});
 Object.defineProperty(G,'edit',{get:()=>edit});

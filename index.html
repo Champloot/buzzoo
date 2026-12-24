@@ -1,9 +1,14 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><title>Buzzoo</title>
-<meta name="claude:search" content="Игра-головоломка в браузере, прототип из четырнадцати комнат. Чудик не умеет прыгать, зато подаёт звуки четырёх частот через колесо, и животные зоопарка на них откликаются: жираф, коала, слон и броненосец. Плоская яркая графика, платформер в духе коротких головоломок без текста.">
+<meta name="claude:search" content="Игра-головоломка в браузере, прототип из четырнадцати комнат. Чудик не умеет прыгать, зато подаёт звуки четырёх частот через колесо, и животные зоопарка на них откликаются: жираф, коала, слон и броненосец. Карандашная штриховка на бумаге, платформер в духе коротких головоломок без текста.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Rubik:wght@500;800&display=swap">
 <style>
+@font-face{font-family:Caveat;font-weight:700;font-display:swap;src:url(font/caveat-latin-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+20AC}
+@font-face{font-family:Caveat;font-weight:700;font-display:swap;src:url(font/caveat-cyrillic-700.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Rubik;font-weight:500;font-display:swap;src:url(font/rubik-latin-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+20AC}
+@font-face{font-family:Rubik;font-weight:500;font-display:swap;src:url(font/rubik-cyrillic-500.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Rubik;font-weight:800;font-display:swap;src:url(font/rubik-latin-800.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+20AC}
+@font-face{font-family:Rubik;font-weight:800;font-display:swap;src:url(font/rubik-cyrillic-800.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 :root{color-scheme:light;--bg:#dcd8cc;--ink:#2a2a2a;--dim:#625e54;--line:#fffdf6;--hot:#ffd23f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:500 16px/1.4 Rubik,system-ui,sans-serif;display:grid;place-content:center;justify-items:center;padding:12px;overflow-x:clip}
@@ -57,8 +62,8 @@ body.ed{align-content:start}#props{min-height:40px}
 <section id="panel" hidden></section>
 <p class="keys">Стрелки или A и D: ходить. Зажми пробел, выбери зверя стрелкой, отпусти: он услышит. Или одной клавишей: зажми 1 (слон), 2 (жираф), 3 (коала), 4 (броненосец), посмотри, что будет, и отпусти. Передумал: Esc. R: заново. J: журнал.</p>
 <p class="tap">Прыжка нет, тебе помогают звери. Нажми «Позвать» и выбери звук в колесе. Передумал: нажми мимо колеса.</p>
-<p id="ver">Версия <b>25</b> <button id="upd" hidden>Вышла новая версия. Обновить</button></p>
+<p id="ver">Версия <b>26</b> <button id="upd" hidden>Вышла новая версия. Обновить</button></p>
 </main>
 <dialog id="book" aria-labelledby="bt"><header><h1 id="bt">Журнал зоопарка</h1><span id="count"></span><button id="shut">Закрыть</button></header><div id="pages"></div></dialog>
-<script>window.BUZZOO=25</script>
-<script src="core.js?v=25"></script><script src="lang.js?v=25"></script><script src="view.js?v=25"></script><script src="journal.js?v=25"></script><script src="editor.js?v=25"></script><script src="update.js?v=25"></script></body></html>
+<script>window.BUZZOO=26</script>
+<script src="core.js?v=26"></script><script src="lang.js?v=26"></script><script src="view.js?v=26"></script><script src="journal.js?v=26"></script><script src="editor.js?v=26"></script><script src="update.js?v=26"></script></body></html>
