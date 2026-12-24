@@ -48,7 +48,7 @@ const SND={},SN={stomp:2,land:3,bonk:2,leaf:2,crate:2,door:2,note:1};
 function loadSnd(){for(const n in SN)for(let i=0;i<SN[n];i++)fetch('sound/'+n+i+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b)).then(b=>(SND[n]=SND[n]||[]).push(b)).catch(()=>{})}
 function play(n,v=.5,rate=1){const l=SND[n];if(!l||!ac)return false;if(muted)return true;const o=ac.createBufferSource(),g=ac.createGain();o.buffer=l[Math.random()*l.length|0];o.playbackRate.value=rate*(.94+Math.random()*.12);g.gain.value=v;o.connect(g).connect(out);o.start();return true}
 let playing=false,mute2=false;
-const hush=()=>{if(ac)document.hidden||mute2?ac.suspend():ac.resume()};document.addEventListener('visibilitychange',hush); // свернули игру: тишина
+const hush=()=>{if(ac)document.hidden||mute2?ac.suspend():ac.resume()};document.addEventListener('visibilitychange',hush);addEventListener('pointerup',()=>{if(ac&&ac.state!='running')hush()}); // свернули игру: тишина
 const begin=()=>{if(playing)return;$('start').hidden=true;playing=true;try{ac=new AudioContext();out=ac.createGain();out.gain.value=.7;out.connect(ac.destination);loadSnd()}catch(e){}cv.focus()};
 $('start').onclick=begin;
 $('all').onclick=()=>{known=[0,0,0,0];done={};learn={walk:0,wheel:0,air:0,slow:0};walked=0;notes={};G.notes=notes;G.known=known;go(0);cv.focus()};
