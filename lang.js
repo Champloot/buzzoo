@@ -1,10 +1,10 @@
 // Язык: русский или английский. Ключ перевода: русская строка. У подсказок с клавишами куски склеены через |
 (()=>{const EN={
-'Играть':'Play','Влево':'Left','Вправо':'Right','Позвать':'Call','Журнал':'Journal','Редактор':'Editor','Заново':'Restart','Всё сначала':'Start over','Звук вкл':'Sound on','Звук выкл':'Sound off','Закрыть':'Close','Версия':'Version','Игровое поле':'Game','Комната':'Room',
+'Играть':'Play','Меню':'Menu','Комнаты':'Rooms','Влево':'Left','Вправо':'Right','Позвать':'Call','Журнал':'Journal','Редактор':'Editor','Заново':'Restart','Всё сначала':'Start over','Звук вкл':'Sound on','Звук выкл':'Sound off','Закрыть':'Close','Версия':'Version','Игровое поле':'Game','Комната':'Room',
 'Вышла новая версия. Обновить':'New version is out. Update',
 'Стрелки или A и D: ходить. Зажми пробел, выбери зверя стрелкой, отпусти: он услышит. Или одной клавишей: зажми 1 (слон), 2 (жираф), 3 (коала), 4 (броненосец), посмотри, что будет, и отпусти. Передумал: Esc. R: заново. J: журнал.':'Arrows or A and D: walk. Hold space, pick an animal with an arrow, let go: it hears you. Or one key: hold 1 (elephant), 2 (giraffe), 3 (koala) or 4 (armadillo), see what will happen, let go. Changed your mind: Esc. R: restart. J: journal.',
 'Прыжка нет, тебе помогают звери. Нажми «Позвать» и выбери звук в колесе. Передумал: нажми мимо колеса.':"You can't jump, the animals help you. Tap Call and pick a sound on the wheel. Changed your mind: tap outside the wheel.",
-'ходить':'to walk','Ходить: кнопки внизу':'Walk with the buttons below','Время замерло. Нажми|или|: полетишь туда':'Time stopped. Press|or|to fly that way','Нажми':'Tap','Зажми|и не отпускай':'Press|and keep holding','Слишком быстро. Зажми|и держи':'Too quick. Press|and hold',
+'ходить':'to walk','Ходи кнопками':'Walk with the buttons','Время замерло. Нажми|или|: полетишь туда':'Time stopped. Press|or|to fly that way','Нажми':'Tap','Зажми|и не отпускай':'Press|and keep holding','Слишком быстро. Зажми|и держи':'Too quick. Press|and hold',
 'Зажми кнопку мыши и потяни к зверю':'Hold the mouse button and drag to an animal','Держи|, выбери зверя стрелкой и только потом отпусти':'Hold|, pick an animal with an arrow, then let go','Чудик слишком высокий, не пролезет. Кто здесь пониже?':'Too tall to fit. Who here is shorter?',
 'Ничуть не больно! Падать можно с любой высоты':"Didn't hurt a bit! You can fall from any height",'Перелетел! В воздухе можно рулить: сразу нажми':'Too far! You can steer in the air: right away press','Держи|и нажми':'Hold|and press','Выбери зверя':'Pick an animal',
 'Так и будет. Теперь отпусти':'This is what will happen. Now let go of','Так и будет. Отпусти, чтобы позвать':'This is what will happen. Let go to call','Время замерло. Подбрось броненосца:':'Time stopped. Toss the armadillo:','Держи|и выбери слона':'Hold|and pick the elephant','Выбери слона':'Pick the elephant',
@@ -23,4 +23,5 @@ TR.page=()=>{document.documentElement.lang=en?'en':'ru';if(!nodes.length){const 
   for(const [n,t,o,k] of nodes)t=='data'?n.data=o.replace(k,TR(k)):n.setAttribute('aria-label',TR(k));
   const b=document.getElementById('lang');b.textContent=en?'Русский':'English';b.lang=en?'ru':'en'};
 document.getElementById('lang').onclick=()=>{en=!en;try{localStorage.buzzooLang=en?'en':'ru'}catch(e){}TR.page();TR.changed?.()};
+TR.set=l=>{try{if(localStorage.buzzooLang)return}catch(e){}en=!/^(ru|be|uk|kk|uz)/i.test(l);TR.page();TR.changed?.()}; // язык площадки, если игрок не выбрал сам
 TR.page()})();

@@ -47,7 +47,8 @@ $('mu').onclick=()=>{muted=!muted;muLabel();$('mu').setAttribute('aria-pressed',
 const SND={},SN={stomp:2,land:3,bonk:2,leaf:2,crate:2,door:2,note:1};
 function loadSnd(){for(const n in SN)for(let i=0;i<SN[n];i++)fetch('sound/'+n+i+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b)).then(b=>(SND[n]=SND[n]||[]).push(b)).catch(()=>{})}
 function play(n,v=.5,rate=1){const l=SND[n];if(!l||!ac)return false;if(muted)return true;const o=ac.createBufferSource(),g=ac.createGain();o.buffer=l[Math.random()*l.length|0];o.playbackRate.value=rate*(.94+Math.random()*.12);g.gain.value=v;o.connect(g).connect(out);o.start();return true}
-let playing=false;
+let playing=false,mute2=false;
+const hush=()=>{if(ac)document.hidden||mute2?ac.suspend():ac.resume()};document.addEventListener('visibilitychange',hush); // свернули игру: тишина
 const begin=()=>{if(playing)return;$('start').hidden=true;playing=true;try{ac=new AudioContext();out=ac.createGain();out.gain.value=.7;out.connect(ac.destination);loadSnd()}catch(e){}cv.focus()};
 $('start').onclick=begin;
 $('all').onclick=()=>{known=[0,0,0,0];done={};learn={walk:0,wheel:0,air:0,slow:0};walked=0;notes={};G.notes=notes;G.known=known;go(0);cv.focus()};
@@ -249,7 +250,7 @@ function ruler(){if(!tall)return;const {x:X,y:Y,q,t}=tall;x.globalAlpha=Math.min
   x.setLineDash([5,5]);ln([[X-q*26,Y-20],[X+q*52,Y-20]],2.4,'#ff3d6e');x.setLineDash([]);br(X-q*19,36,'#ff5d8f');br(X+q*30,20,'#ffd23f');x.globalAlpha=1}
 function teach(){const l=lesson();if(!l)return;const c=s.b[0],n=[1,0,2,3].find(can),t=clock%2.2,dn=t>.5,A=['D','R','U','L'][n],key1=wheel.src=='key'&&!coarse;
   const walk=()=>{if(coarse)return;const q=clock%2<1;key('L',Math.max(3,c.x-54),c.y-16,q);key('R',c.x+24,c.y-16,!q)},sp=coarse?'call':'space';
-  if(l=='walk'){walk();tip(coarse?['Ходить: кнопки внизу',['L',dn],['R',!dn]]:[['L',clock%2<1],['R',clock%2>=1],'ходить'])}
+  if(l=='walk'){walk();tip(coarse?['Ходи кнопками',['L',dn],['R',!dn]]:[['L',clock%2<1],['R',clock%2>=1],'ходить'])}
   if(l=='air'){walk();tip(['Время замерло. Нажми',['L',dn],'или',['R',dn],': полетишь туда'])}
   if(l=='hold0')tip(coarse?['Нажми',['call',dn]]:['Зажми',['space',dn||!!arm],'и не отпускай']);
   if(l=='hold')tip(['Слишком быстро. Зажми',['space',dn],'и держи']);
@@ -372,10 +373,10 @@ function frame(t){requestAnimationFrame(frame);const dt=G.pause?0:Math.min(.05,(
         if(!q(a,b)&&q(a,b-1)){bumpT=.9;sq=1;tone(190,110,.1,'triangle',.2);puff(h.x+mv*9,h.y-25,'#ffd23f',6,45);tall={x:h.x,y:h.y,q:mv,t:2.4};if(!wheel.on)say('tall')}}}}
   $('ts').className=learn.wheel<2&&playing&&can(1)?'new':'';
   draw()}
-if(/[?&]edit/.test(location.search))$('ed').hidden=false; // редактор: только по адресу ?edit
+if($('ed')&&/[?&]edit/.test(location.search))$('ed').hidden=false; // редактор: только по адресу ?edit
 load(NEW?ROOMS.length-ZOO.DRAFTS.length:Math.min(room,ROOMS.length-1));requestAnimationFrame(frame);
 window.__zoo={get s(){return s},load};
-Object.assign(G,{notes,known,saveNotes:save,pause:false,ready:()=>playing&&!edit,cv,go,load,begin,bar,play(list){load('ed');wipe=0;if(list){demo=list;demo.f=0}cv.focus()},setEdit(v){edit=v;wheel.on=false;if(v){next=null;deadT=0;load('ed')}}});
+Object.assign(G,{hush(v){mute2=v;hush()},notes,known,saveNotes:save,pause:false,ready:()=>playing&&!edit,cv,go,load,begin,bar,play(list){load('ed');wipe=0;if(list){demo=list;demo.f=0}cv.focus()},setEdit(v){edit=v;wheel.on=false;if(v){next=null;deadT=0;load('ed')}}});
 Object.defineProperty(G,'edit',{get:()=>edit});
 window.GAME=G;
 }
