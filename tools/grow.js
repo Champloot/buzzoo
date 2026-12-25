@@ -12,6 +12,7 @@ function build(d){const r={name:'t',solid:[],water:[]};let x=0;const top=[];for(
   if(o.k=='ele'){const y=flat(o.x,24);if(y==null||!g(0,o.x,26)||inS(o.x,y-40))return;(r.ele=r.ele||[]).push({x:o.x,y})}
   if(o.k=='crate'){const y=flat(o.x,9);if(y==null||!g(0,o.x,11))return;(r.crate=r.crate||[]).push([o.x,y])}}
  if(r.gir?.length==2&&Math.abs(r.gir[0].x-r.gir[1].x)<115)return;for(const g of r.gir||[]){if(g.x<45||g.x>595)return;for(const e of r.ele||[])if(Math.abs(e.x-(g.x-g.dir*20))<62)return}for(const k of [...r.koa||[],...r.tree||[]])if(k.x<32||k.x>608)return;for(const e of r.ele||[])if(e.x<45||e.x>560)return;if(d.seg.some(q=>q[0]<2)||d.sx<20||d.sx>620)return;
+ if(require('./audit.js').bad(r).length)return; // слон в стене, жираф одной ногой мимо воды
  if(!r.water.length)delete r.water;return r}
 const cnt=(d,k)=>d.a.filter(o=>o.k==k).length;
 function mut(d0){const d=cp(d0),n=I(1,3);const name=[];for(let q=0;q<n;q++){const m=R();
