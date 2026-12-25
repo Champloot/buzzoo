@@ -49,12 +49,15 @@ const BOX=[
  {name:'Островок',box:1,chud:[30,240],solid:[[0,12,4,6],[4,14,28,4],[13,9,6,1]],hip:[[590,280,-1]],mouse:[[300,280,1]],ele:[{x:112,y:280}],exit:[320,180]},
  {name:'Мышь',box:1,chud:[40,280],solid:[[0,14,24,4],[24,9,8,9]],mouse:[[170,280,1]],ele:[{x:275,y:280}],hip:[[446,280,-1,1]],exit:[600,180]}, // четвёртое число у бегемота: сидит в вольере и не ходит
  {name:'Переправа',box:1,chud:[90,280],solid:[[0,14,11,4],[14,14,11,4],[25,9,7,9]],water:[[11,15,3,3]],hip:[[36,280,1]],mouse:[[120,280,1]],ele:[{x:340,y:280}],exit:[600,180]},
- {name:'Абсурд',box:1,chud:[30,280],solid:[[0,14,24,4],[24,10,8,8]],mouse:[[110,280,1]],ele:[{x:190,y:280}],koa:[{x:290,y:280,h:120,dir:1}],gir:[{x:385,y:280,dir:1,st:1}],dillo:[[318,280,1]],exit:[-99,-99]}
+ {name:'Абсурд',box:1,chud:[30,280],solid:[[0,14,24,4],[24,10,8,8]],mouse:[[110,280,1]],ele:[{x:190,y:280}],koa:[{x:290,y:280,h:120,dir:1}],gir:[{x:385,y:280,dir:1,st:1}],dillo:[[318,280,1]],exit:[-99,-99]},
+ {name:'Катапульта',box:1,chud:[60,280],solid:[[0,14,22,4],[22,9,10,9]],ele:[{x:370,y:280}],koa:[{x:376,y:280,h:60,dir:-1}],exit:[600,180]},
+ {name:'Дно',box:1,chud:[40,280],solid:[[0,14,8,4],[8,17,6,1],[14,14,18,4]],water:[[8,15,6,2]],ele:[{x:130,y:280}],exit:[222,340]},
+ {name:'Мяч',box:1,chud:[110,280],solid:[[0,14,12,4],[21,14,11,4]],water:[[12,15,9,3]],dillo:[[30,280,1]],ele:[{x:196,y:280}],exit:[600,280]}
 ];
 const HIP=30,EH=66,W0={hippo:18,mouse:12,ele:40},H0={hippo:HIP,mouse:9,ele:56};
 const body=(k,x,y,dir)=>({k,x,y,vx:0,vy:0,go:0,tx:null,w:W0[k]||(k=='chud'?14:k=='crate'?18:16),h:H0[k]||(k=='chud'?26:k=='crate'?18:14),
   gnd:false,fly:false,land:0,dir:dir||1,roll:false,on:null,att:null,held:false,push:0,slip:0,climb:0,aim:0,ride:-1,rf:false,rc:0,ro:0,rl:0,sl:0,sd2:1,air:9,hc:0,r:0,sx:x,sy:y,sd:dir||1});
-function make(i){const r=ROOMS[i];return{i,t:0,dead:false,win:false,open:false,hold:0,cd:0,ev:[],
+function make(i){const r=ROOMS[i];return{i,t:0,w:(r.water||[]).map(w=>w[4]?0:1),wt:(r.water||[]).map(w=>w[4]?0:1),dead:false,win:false,open:false,hold:0,cd:0,ev:[],
   b:[body('chud',...r.chud),...(r.crate||[]).map(c=>body('crate',...c)),...(r.dillo||[]).map(c=>body('dillo',...c)),...(r.hip||[]).map(c=>Object.assign(body('hippo',...c),{cage:c[3]})),...(r.mouse||[]).map(c=>body('mouse',...c)),...(r.box?r.ele||[]:[]).map(c=>body('ele',c.x,c.y,1))],
   g:(r.gir||[]).map(g=>({st:g.st,to:-1,p:0,a:ANG[g.st],pa:ANG[g.st]})),
   k:(r.koa||[]).map((d,i)=>({ph:0,t:0,held:-1,at:i,x:d.x,y:d.y-d.h,vx:0,vy:0,g:0,u:0})),e:(r.ele||[]).map(d=>({t:0,x:d.x,y:d.y,dir:1,go:0,dx:0}))}}
@@ -89,7 +92,13 @@ function brink(s,b){const R=ROOMS[s.i],X=b.x+b.dir*12;if(hit(s,b,b.x+b.dir*ROLL*
   for(let y=b.y+6;y<w[1]*T;y+=8)if(hit(s,b,X,y))return false;
   return!(R.gir||[]).some((d,i)=>{const u=d.dir*(X+b.dir*12-d.x);return u>-BACK&&u<L+13&&d.y>=b.y-2&&(u<0||d.y-Math.max(0,u)*Math.tan(Math.min(1.4,s.g[i].a))>=b.y-2)})}
 // что делает каждый зверь, когда его позвали
-const wake={e(s,i){const e=s.e[i];if(e.t<=0){e.t=.7;s.ev.push(['ans',0,i])}},k(s,i){const k=s.k[i];if(!k.ph){k.ph=1;k.t=0;s.ev.push(['ans',2,i])}},
+const river=(s,e)=>{const R=ROOMS[s.i];return R.box?(R.water||[]).findIndex(w=>{const x=e.x+(e.dir||1)*36;return x>w[0]*T&&x<(w[0]+w[2])*T&&w[1]*T-e.y>=0&&w[1]*T-e.y<=30&&solidAt(s,x,(w[1]+w[3])*T+4)}):-1}; // бездонную реку не выпить
+const wake={e(s,i){const e=s.e[i];if(e.t<=0){const j=e.up?-1:river(s,e);
+    if(j>=0&&(e.full?s.wt[j]==0:s.wt[j]==1)){s.wt[j]=e.full?1:0;e.full=!e.full;e.dr=1;s.ev.push(['ans',0,i],['drink',e.x,e.y,e.full]);return} // у реки: выпил или вылил
+    e.t=.7;s.ev.push(['ans',0,i])}},k(s,i){const k=s.k[i];
+    if(k.ph==10){const c=s.b[k.r];let m=1e9;k.held=-1;s.b.forEach((b,j)=>{const q=Math.abs(b.x-k.x);if(j!=k.r&&!b.held&&!b.att&&!b.cage&&(b.on&&b.on.id=='b'+k.r||!b.on&&Math.abs(b.y-c.y)<10)&&q<48&&q<m){m=q;k.held=j}}); // с чужой спины: хватает того, кто рядом
+      s.ev.push(['ans',2,i]);const b=s.b[k.held];if(b){k.ph=11;k.t=0;k.sx=b.x;k.sy=b.y;b.held=true;b.roll=b.fly=b.gnd=false;b.on=null;b.ride=-1;s.ev.push(['grab'])}return}
+    if(!k.ph){k.ph=1;k.t=0;s.ev.push(['ans',2,i])}},
   g(s,i){const R=ROOMS[s.i],g=s.g[i];if(g.to<0){const d2=b=>R.gir[i].dir*(b.x-R.gir[i].x);g.to=(g.st+1)%3;g.p=0;s.ev.push(['ans',1,i]);
       for(const b of s.b)if(b.on&&b.on.g==i&&b.on.part=='neck'&&g.to==1){b.on={g:i,part:'slope'};b.sl=1;b.r=d2(b);if(b.k=='dillo')b.roll=true}
         else if(b.on&&b.on.g==i&&b.on.part!='back'&&b.on.part!='slope'){b.sl=b.slip=0;b.att={g:i,part:b.on.part,x:b.x,y:b.y,off:b.x-headOf(R.gir[i],g.a)[0]};b.roll=b.fly=false}}}};
@@ -107,7 +116,9 @@ function ride(s,mv,old){const R=ROOMS[s.i],c=s.b[0];c.rc=Math.max(0,c.rc-DT);
   if(mv&&c.rf&&!d.roll&&d.gnd){off();c.aim=mv;c.x+=mv*WALK*DT}}
 // Самостоятельные звери. Точка внутри земли, край без опоры, спины, на которые можно встать
 const PT={k:'pt',w:2,h:2},solidAt=(s,x,y)=>!!hit(s,PT,x,y),PE={k:'ele',w:2,h:2},wallAt=(s,x,y)=>!!hit(s,PE,x,y); // wallAt: без ящиков
-const wetAt=(R,x,y)=>(R.water||[]).find(w=>x>w[0]*T&&x<(w[0]+w[2])*T&&y>w[1]*T-22);
+// вода с учётом уровня: слон может выпить реку и вылить обратно
+const wat=s=>(ROOMS[s.i].water||[]).map((w,j)=>s.w[j]>=1?w:[w[0],w[1]+w[3]*(1-s.w[j]),w[2],w[3]*s.w[j]]).filter(w=>w[3]>.1);
+const wetAt=(s,x,y)=>wat(s).find(w=>x>w[0]*T&&x<(w[0]+w[2])*T&&y>w[1]*T-22);
 const TOP={hippo:[HIP,26],ele:[EH,44],dillo:[15,9]},tops=s=>{const a=[];if(ROOMS[s.i].box)s.b.forEach((b,i)=>{const t=TOP[b.k];if(t)a.push({id:'b'+i,k:b.k,x:b.x+(b.k=='ele'?5*b.dir:0),y:b.y-t[0],f:b.y,w:t[1]})});return a};
 // в песочнице слон это такое же тело, как все: его можно бросить, прокатить и поднять
 const eles=s=>{if(!ROOMS[s.i].box)return;let n=0;for(const b of s.b)if(b.k=='ele'){const e=s.e[n++];e.x=b.x;e.y=b.y;e.dir=b.dir;e.up=!b.gnd||b.held||!!b.att}};
@@ -118,7 +129,7 @@ function wild(s){const R=ROOMS[s.i],c=s.b[0];
       if(Math.abs(q)<58&&Math.abs(c.y-b.y)<26&&!c.held)b.run=q<0?-1:1;else if(Math.abs(q)>92||Math.abs(c.y-b.y)>=26)b.run=0;
       if(b.dash>0){b.dash-=DT;b.run=b.dd}
       else if(b.run&&Math.abs(q)<24&&b.cor>.3){b.cor=0;b.dash=.75;b.dd=b.run=-b.run} // загнали в угол: проскакивает под ногами
-      if(b.run){const v=b.run,X=b.x+v*12;if(!solidAt(s,X,b.y+4)&&!b.on&&wetAt(R,X,400)&&!tops(s).some(t=>Math.abs(t.y-b.y)<4&&Math.abs(t.x-X)<t.w+9)||b.on&&b.on.id&&!solidAt(s,X,b.y+4)&&wetAt(R,X,400)&&!tops(s).some(t=>Math.abs(t.y-b.y)<4&&Math.abs(t.x-X)<t.w+9)){b.run=0;b.dash=0;b.cor=(b.cor||0)+DT}else{b.go=v*135;b.dir=v;b.cor=Math.abs(b.x-(b.ox??-9))<.3?(b.cor||0)+DT:0}b.ox=b.x}else b.cor=0}
+      if(b.run){const v=b.run,X=b.x+v*12;if(!solidAt(s,X,b.y+4)&&!b.on&&wetAt(s,X,400)&&!tops(s).some(t=>Math.abs(t.y-b.y)<4&&Math.abs(t.x-X)<t.w+9)||b.on&&b.on.id&&!solidAt(s,X,b.y+4)&&wetAt(s,X,400)&&!tops(s).some(t=>Math.abs(t.y-b.y)<4&&Math.abs(t.x-X)<t.w+9)){b.run=0;b.dash=0;b.cor=(b.cor||0)+DT}else{b.go=v*135;b.dir=v;b.cor=Math.abs(b.x-(b.ox??-9))<.3?(b.cor||0)+DT:0}b.ox=b.x}else b.cor=0}
     if(b.k=='hippo'){b.go=0;if(b.on&&b.on.part=='climb')b.tx=null; // на шею не взобрался: второй раз не лезет
       if(b.trip){if(!(c.on&&c.on.id=='b'+s.b.indexOf(b)||!c.gnd&&!c.held&&Math.abs(c.x-b.x)<44&&c.y<b.y)){b.tx=b.gnd?cell(b.x+(b.stuck>.1?0:b.trip*8)):null;b.trip=0;b.stuck=0}else{b.stuck=(b.stuck||0)+DT;b.go=b.trip*85;b.dir=b.trip}}
       if(b.tx!=null){const q=b.tx-b.x;if(Math.abs(q)<.3){b.tx=null;b.stuck=0}else{b.stuck=(b.stuck||0)+DT; // таймера нет: упирается, пока не дойдёт или не позовут снова
@@ -142,7 +153,9 @@ function step(s,mv,call){
   // топот: земля «звенит» ещё 0.15 с, и считается даже тот, кто только что сошёл с края
   for(const b of s.b){b.air=b.gnd?0:b.air+DT;if(b.gnd){const c=b.on?null:s.b.find(c=>c!=b&&c.k=='crate'&&Math.abs(c.y-18-b.y)<2&&Math.abs(c.x-b.x)<9+b.w/2);const u=b.on&&b.on.id&&tops(s).find(t=>t.id==b.on.id);b.land=u?landAt(R,u.x,u.f):b.on?0:c?c.land:landAt(R,b.x,b.y,b.w)}b.hc=Math.max(0,b.hc-DT)}
   for(const [ei,e] of s.e.entries())if(e.t>0){const p=e.t;e.t-=DT;if(p>.58&&e.t<=.58)s.ev.push(['stomp']);
-    if(e.t<=.58&&e.t>.43&&!e.up){const l=landAt(R,e.x,e.y);for(const b of s.b)if(l&&b.land==l&&!(b.k=='chud'&&b.on&&b.on.id&&s.b[+b.on.id.slice(1)].trip)&&!(b.ride>=0)&&b.k!='crate'&&b.k!='ele'&&!b.cage&&b.air<.1&&b.vy>=0&&!b.hc&&!b.fly&&!b.held&&!b.att){b.vy=b.k=='dillo'?-381:-HOP;b.gnd=false;b.on=null;b.hc=.4}}}
+    if(e.t<=.58&&e.t>.43&&!e.up){const l=landAt(R,e.x,e.y);
+      if(R.box&&l)for(const b of s.b){const q=(b.x-e.x)*(e.dir||1);if(b.k=='dillo'&&!b.hc&&!b.held&&!b.att&&!b.fly&&Math.abs(b.y-e.y)<12&&q>4&&q<72){b.fly=true;b.roll=false;b.kick=true;b.vx=(e.dir||1)*300;b.vy=-380;b.dir=e.dir||1;b.gnd=false;b.on=null;b.hc=.4;s.ev.push(['whee',b.x,b.y])}} // клубок перед слоном: пинает, как мяч
+      for(const b of s.b)if(l&&b.land==l&&!(b.k=='chud'&&b.on&&b.on.id&&s.b[+b.on.id.slice(1)].trip)&&!(b.ride>=0)&&b.k!='crate'&&b.k!='ele'&&!b.cage&&b.air<.1&&b.vy>=0&&!b.hc&&!b.fly&&!b.held&&!b.att){b.vy=b.k=='dillo'?-381:-HOP;b.gnd=false;b.on=null;b.hc=.4}}}
   s.g.forEach((g,i)=>{const d=R.gir[i];g.pa=g.a;if(g.to<0)return;g.p=Math.min(1,g.p+DT/(g.to?.35:.45));
     const e=g.p*g.p*(3-2*g.p);g.a=ANG[g.st]+(ANG[g.to]-ANG[g.st])*e;const h=headOf(d,g.a);
     for(const b of s.b)if(b.att&&b.att.g==i){const a=b.att;
@@ -154,7 +167,13 @@ function step(s,mv,call){
         const q=(Math.atan2(d.y-b.y,d.dir*(b.x-d.x))>=g.pa-.02?-1:1)*d.dir*(6+b.w/2+.1);b.x=d.x+(hit(s,b,d.x+q,b.y)?-q:q)}}});
   const TR=trees(R),free=(o,vx=0,vy=0)=>{if(o.k){o.held=false;if(vy){o.fly=true;o.vx=vx;o.vy=vy;o.dir=Math.sign(vx)}}else{o.ph=5;o.vx=vx;o.vy=vy}},
     ref=h=>h<0?null:h<100?s.b[h]:s.k[h-100]; // груз: тело или другая коала (100+номер)
-  s.k.forEach((k,i)=>{const d=TR[k.at];if(k.ph==9||!k.ph&&!low(k,d))return;k.t+=DT;
+  s.w.forEach((v,j)=>{const d=s.wt[j]-v;if(d)s.w[j]=Math.abs(d)<DT/1.2?s.wt[j]:v+Math.sign(d)*DT/1.2});for(const e of s.e)if(e.dr>0)e.dr-=DT;
+  s.k.forEach((k,i)=>{const d=TR[k.at];
+    // коала верхом: цепляется за спину слона или бегемота и бросает оттуда, куда тот смотрит
+    if(R.box&&(k.ph==3||k.ph==4||k.ph==5)){const t=tops(s).find(t=>t.k!='dillo'&&Math.abs(k.x-t.x)<t.w-4&&(k.ph==4?Math.abs(k.y-t.f)<8:k.y>=t.y-6&&k.y<=t.y+14));if(t){k.ph=10;k.r=+t.id.slice(1);k.at=-1;k.held=-1;k.vx=k.vy=0;s.ev.push(['mount',k.x,k.y]);return}}
+    if(k.ph==10)return;
+    if(k.ph==11){k.t+=DT;const b=s.b[k.held],e=Math.min(1,k.t/.4);if(!b){k.ph=10;return}b.x=k.sx+(k.x-k.sx)*e;b.y=k.sy+(k.y-8-k.sy)*e;if(e>=1){k.held=-1;k.ph=10;free(b,s.b[k.r].dir*170,-330);s.ev.push(['throw'])}return}
+    if(k.ph==9||!k.ph&&!low(k,d))return;k.t+=DT;
     if(low(k,d)){const l=landAt(R,d.x,d.y);if(s.e.some((e,j)=>e.t<=.58&&e.t>.43&&!e.up&&landAt(R,e.x,e.y)==l)){const b=ref(k.held);if(b)free(b);k.held=-1;const o=other(s,k,d.x,d.y);if(o>=0)k.at=o;k.ph=3;k.t=0;s.ev.push(['shake',k.x,k.y]);return}}
     if(k.ph==1){k.y=d.y-d.h+d.h*Math.min(1,k.t/KD);if(k.t>=KD){k.ph=2;k.t=0;let m=17;s.b.forEach((b,j)=>{let q=Math.abs(b.x-d.x);if(!b.held&&!b.att&&(b.k=='ele'?q<34&&(q/=2,1):b.k=='hippo'?q<26&&(q/=2,1):1)&&q<m&&Math.abs(b.y-d.y)<10){m=q;k.held=j}});
       s.k.forEach((o,j)=>{const q=Math.abs(o.x-d.x);if(o!=k&&(o.ph==4||o.ph==8)&&q<m&&Math.abs(o.y-d.y)<10){m=q;k.held=100+j}});
@@ -171,7 +190,7 @@ function step(s,mv,call){
       for(let j=0;j<s.g.length;j++){const o=R.gir[j],a=s.g[j].a,ux=o.dir*(k.x-o.x),uy=o.y-(Y-5),c=Math.cos(a),n=Math.sin(a),u=ux*c+uy*n; // зацепилась за шею или спину
         if(u>=0&&u<=L+8&&Math.abs(uy*c-ux*n)<11||k.vy>0&&ux<=0&&ux>=-BACK&&Math.abs(Y-o.y)<8){k.ph=6;k.g=j;k.u=ux<=0&&uy<12?ux:Math.min(L,u);return}}
       if(wall(s,k.x,Y)){if(k.vy>0){Y=Math.floor((Y+.01)/T)*T;k.ph=8}else Y=k.y;k.vy=0}k.y=Y;
-      if(Y>380||(R.water||[]).some(w=>k.x>w[0]*T&&k.x<(w[0]+w[2])*T&&Y>w[1]*T+12)){ // вода: вылезает у своего дерева
+      if(Y>380||wat(s).some(w=>k.x>w[0]*T&&k.x<(w[0]+w[2])*T&&Y>w[1]*T+12)){ // вода: вылезает у своего дерева
         s.ev.push(['splash',k.x,Math.min(Y,350)]);const h=[i,...TR.keys()].find(j=>!s.k.some(q=>q!=k&&q.at==j));k.at=h;k.x=TR[h].x;k.y=TR[h].y;k.ph=2;k.t=0}}
     else if(k.ph==6){const o=R.gir[k.g],g=s.g[k.g];k.u=Math.min(L,k.u+130*DT); // лезет до макушки и сидит там, пока шея не ляжет вровень с землёй
       if(k.u>0){k.x=o.x+o.dir*k.u*Math.cos(g.a);k.y=o.y-k.u*Math.sin(g.a)}else{k.x=o.x+o.dir*k.u;k.y=o.y}
@@ -193,7 +212,7 @@ function step(s,mv,call){
     let nx=b.x+b.vx*DT,q=hit(s,b,nx,b.y);
     if(q&&q.c&&b.k=='chud'&&!b.fly){const c=q.c,k=b.gnd?.55:1,cx=c.x+b.vx*DT*k;if(!hit(s,c,cx,c.y)){c.x=cx;c.push=b.vx*k}
       nx=b.x+b.vx*DT*k;q=hit(s,b,nx,b.y)}
-    if(q&&b.k=='hippo'&&!q.c&&!b.fly&&b.y>q.t-1&&b.y-q.t<=(wetAt(R,b.x,b.y)?31:21)&&!hit(s,b,nx,q.t)){b.y=q.t;if(!b.gnd)b.vy=0;q=null} // подброшенный дотягивается до уступа
+    if(q&&b.k=='hippo'&&!q.c&&!b.fly&&b.y>q.t-1&&b.y-q.t<=(wetAt(s,b.x,b.y)?31:21)&&!hit(s,b,nx,q.t)){b.y=q.t;if(!b.gnd)b.vy=0;q=null} // подброшенный дотягивается до уступа
     if(q&&b.k!='crate'&&(b.gnd||b.air<.1)&&b.y-q.t<=3&&b.y>q.t&&!hit(s,b,nx,q.t)){b.y=q.t;q=null} // порожек в пару пикселей, например край ящика в яме
     if(q){if(b.x<(q.l+q.r)/2)nx=Math.min(b.x,q.l-b.w/2);else nx=Math.max(b.x,q.r+b.w/2);
       if(Math.abs(nx-b.x)>4)nx=b.x;b.vx=0;b.sl=0;if(b.roll){b.roll=false;b.dir=-b.dir;s.ev.push(['bonk'])}}
@@ -229,17 +248,18 @@ function step(s,mv,call){
           b.sl=Math.max(40,b.vy*.5);b.vy=0;b.fly=false;g=true;on={g:i,part:'slope'};
           if(b.k=='dillo')b.roll=true;s.ev.push(['slide',b.x,ny])}}});
     // бегемот плавает: спина вровень с берегом, если вода на клетку ниже
-    if(b.k=='hippo'){const w=wetAt(R,b.x,b.y+30);if(w&&ny>=w[1]*T+10&&b.vy>=0){ny=w[1]*T+10;b.vy=0;g=true}if(Math.abs(b.x-px)>.2)b.stuck=0}
+    if(b.k=='hippo'){const w=wetAt(s,b.x,b.y+30);if(w&&ny>=w[1]*T+10&&b.vy>=0){ny=w[1]*T+10;b.vy=0;g=true}if(Math.abs(b.x-px)>.2)b.stuck=0}
     if((b.k!='hippo'||b.fly||b.on)&&b.vy>=0&&!(on&&on.g>=0))for(const t of tops(s))if((!g||Math.abs(ny-t.y)<1.5&&Math.abs(b.x-t.x)<t.w-4)&&t.id!='b'+s.b.indexOf(b)&&!(t.k=='dillo'&&b.k=='chud')&&!s.b[+t.id.slice(1)].held&&!(s.b[+t.id.slice(1)].on?.id=='b'+s.b.indexOf(b))&&Math.abs(b.x-t.x)<t.w+4&&(wt==t.id&&Math.abs(py-t.y)<34||py<=t.y+1.5&&ny>=t.y-.5)&&!hit(s,b,b.x,Math.min(t.y,ny))&&!hit(s,b,b.x,t.y-.01)){ny=t.y;b.vy=0;b.sl=0;g=true;on={g:-1,part:'top',id:t.id}}
     if(b.sl&&!on){b.fly=true;b.vx=b.sd2*b.sl;b.sl=0;s.ev.push(['whee',b.x,ny])} // слетел с крупа, скорость сохранилась
     if(g&&b.fly&&b.vy==0){if(b.k=='ele'){const e=s.e[s.b.filter(q=>q.k=='ele').indexOf(b)];if(e&&e.t<=0)e.t=.6} // упал с высоты: топает поневоле
-      b.fly=false;b.vx=0;s.ev.push(['land'])}
+      b.fly=false;b.vx=0;if(b.kick){b.kick=false;b.roll=true}s.ev.push(['land'])}
     if(b.k=='crate'&&b.gnd&&!g)b.vx=Math.sign(b.push)*110; // падает по инерции и не прилипает к уступу
     b.y=ny;b.gnd=g;b.on=on;if(!on||on.part!='climb')b.slip=0;
-    for(const w of [...R.water||[],[-9,20,99,99]])if(b.k!='hippo'&&!(b.k=='crate'&&b.gnd)&&b.x>w[0]*T&&b.x<(w[0]+w[2])*T&&b.y>w[1]*T+(b.k=='crate'?24:12)&&b.y<(w[1]+w[3])*T+20){s.ev.push(['splash',b.x,w[1]*T]);
+    for(const w of [...wat(s),[-9,20,99,99]])if(b.k!='hippo'&&!(b.k=='crate'&&b.gnd)&&b.x>w[0]*T&&b.x<(w[0]+w[2])*T&&b.y>w[1]*T+(b.k=='crate'?24:12)&&b.y<(w[1]+w[3])*T+20){s.ev.push(['splash',b.x,w[1]*T]);
       if(b.k=='chud')s.dead=true;else{b.x=b.sx;b.y=b.sy;b.dir=b.sd;b.vx=b.vy=0;b.roll=b.fly=false}}}
   // кого везут на спине
-  if(R.box){const t=tops(s);for(const b of s.b)if(b.on&&b.on.id){const u=t.find(q=>q.id==b.on.id),n=+b.on.id.slice(1),d=s.b[n].x-bx[n];if(u){if(d&&!hit(s,b,b.x+d,u.y))b.x+=d;if(!hit(s,b,b.x,u.y))b.y=u.y}}}
+  if(R.box){const t=tops(s);for(const b of s.b)if(b.on&&b.on.id){const u=t.find(q=>q.id==b.on.id),n=+b.on.id.slice(1),d=s.b[n].x-bx[n];if(u){if(d&&!hit(s,b,b.x+d,u.y))b.x+=d;if(!hit(s,b,b.x,u.y))b.y=u.y}}
+    for(const k of s.k)if(k.ph==10||k.ph==11){const u=t.find(q=>q.id=='b'+k.r);k.x=u.x;k.y=u.y}}
   ride(s,mv,old);
   // колючки: чудику больно, броненосец в панцире
   {const c=s.b[0];if(c.ride<0&&!c.held&&!s.dead)for(const t of R.thorn||[])if(c.x+4>t[0]*T&&c.x-4<(t[0]+t[2])*T&&c.y>t[1]*T-9&&c.y<t[1]*T+6){s.dead=true;s.ev.push(['ouch',c.x,t[1]*T])}}
@@ -248,6 +268,6 @@ function step(s,mv,call){
     s.hold=p?.5:Math.max(0,s.hold-DT);const o=p||s.open&&(busy||s.hold>0); // ворота закрываются не сразу, а за полсекунды
     if(o!=s.open)s.ev.push([o?'open':'shut']);s.open=o}
   const c=s.b[0];if(!c.held&&c.gnd&&Math.abs(c.x-R.exit[0])<14&&Math.abs(c.y-R.exit[1])<30){s.win=true;s.ev.push(['win'])}}
-const clone=s=>({...s,ev:[],b:s.b.map(b=>({...b})),g:s.g.map(b=>({...b})),k:s.k.map(b=>({...b})),e:s.e.map(b=>({...b}))});
-root.ZOO={hipTo,BOX,HIP,EH,MAP,DRAFTS,hit,ROLL,trees,low,LOW,KD,landAt,clone,T,DT,L,BACK,ROOMS,make,step,headOf};
+const clone=s=>({...s,ev:[],w:[...s.w],wt:[...s.wt],b:s.b.map(b=>({...b})),g:s.g.map(b=>({...b})),k:s.k.map(b=>({...b})),e:s.e.map(b=>({...b}))});
+root.ZOO={wat,hipTo,BOX,HIP,EH,MAP,DRAFTS,hit,ROLL,trees,low,LOW,KD,landAt,clone,T,DT,L,BACK,ROOMS,make,step,headOf};
 })(typeof window=='undefined'?globalThis:window);
