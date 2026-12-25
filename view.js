@@ -401,7 +401,8 @@ function frame(t){requestAnimationFrame(frame);const dt=G.pause?0:Math.min(.05,(
   for(const f of [...fx])if((f.t+=dt)>=f.d&&f.end)f.end();
   if(playing&&!edit&&next==null)social(dt);fx=fx.filter(f=>f.t<f.d);
   if(next!=null&&(wipe+=dt*(next==room?8:3.5))>=1){wipe=1;load(next);next=null;wdir=-1}else if(next==null)wipe=Math.max(0,wipe-dt*4);
-  if(deadT>0&&(deadT-=dt)<=0){if(room=='ed'||!safe||hit(s,s.b[0],safe[0],safe[1]))go(room);else{ // вылезает там, где последний раз твёрдо стоял; звери и ящики остаются на местах
+  if(deadT>0&&(deadT-=dt)<=0){if(BOX&&ROOMS[room].water)safe=[...ROOMS[room].chud]; // в комнатах с рекой вода возвращает к началу, как и зверей: на другом берегу не застрять
+    if(room=='ed'||!safe||hit(s,s.b[0],safe[0],safe[1]))go(room);else{ // вылезает там, где последний раз твёрдо стоял; звери и ящики остаются на местах
     const c=s.b[0];Object.assign(c,{ride:-1,rc:0,x:safe[0],y:safe[1],vx:0,vy:0,aim:0,sl:0,fly:false,gnd:true,on:null,att:null});s.dead=false;pend=-1;airOn=false;topY=999;tap=0;for(const k of ['KeyA','KeyD','ArrowLeft','ArrowRight','tL','tR'])K[k]=false;
     puff(c.x,c.y-8,'#d9f6ff',12,90);tone(260,520,.18,'sine',.16);if(drown){drown=false;tipK='steer';tipT=6}}}
   if(playing&&!edit&&next==null){const c0=s.b[0],mvn=K.KeyD||K.ArrowRight||K.tR||K.KeyA||K.ArrowLeft||K.tL||padX||tap;
