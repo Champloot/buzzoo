@@ -26,7 +26,7 @@ try{const p=JSON.parse(!MAP&&localStorage.zoo2||'{}'),d=localStorage[STORE]?JSON
   room=localStorage[STORE]||p.room?Math.max(0,ROOMS.findIndex(r=>r.name==(typeof room=='number'?OLD[room]:room))):0 // новый игрок начинает с первой
   }catch(e){}
 const save=()=>{if(NEW||BOX)return;try{localStorage[STORE]=JSON.stringify({done,known,learn,notes,room:ROOMS[room=='ed'?0:room].name})}catch(e){}};
-function load(i){room=i;if(ROOMS[i]?.map)stage(ROOMS[i]);s=make(i);if(at&&ROOMS[i]?.map){Object.assign(s.b[0],{x:at[0],y:at[1]})}at=null;near=null;pend=-1;demo=null;meet=[0,1,2,3].filter(n=>kinds(n).length&&!known[n]);meetT=.7;slowNow=airOn=false;tall=null;safe=null;topY=999;tipT=0;if(drown){drown=false;tipK='steer';tipT=6}fx=[];end=false;save();bar()}
+function load(i){room=i;if(ROOMS[i]?.map)stage(ROOMS[i]);voice3();s=make(i);if(at&&ROOMS[i]?.map){Object.assign(s.b[0],{x:at[0],y:at[1]})}at=null;near=null;pend=-1;demo=null;meet=[0,1,2,3].filter(n=>kinds(n).length&&!known[n]);meetT=.7;slowNow=airOn=false;tall=null;safe=null;topY=999;tipT=0;if(drown){drown=false;tipK='steer';tipT=6}fx=[];end=false;save();bar()}
 // знакомство: незнакомый зверь поёт, волна летит к чудику и появляется в колесе
 let meet=[],meetT=0;
 const kinds=n=>{const R=ROOMS[room];return n==3?s.b.map((b,i)=>b.k=='dillo'||b.k=='hippo'?i:-1).filter(i=>i>=0):((n==0?R.ele:n==1?R.gir:R.koa)||[]).map((_,i)=>i)};
@@ -49,6 +49,8 @@ function tone(f,f2,d,type,v,t0=0,wob=0){if(!ac||muted)return;const t=ac.currentT
   o.connect(g).connect(out);o.start(t);o.stop(t+d+.02)}
 const CALL=[()=>tone(82,62,.5,'triangle',.5),()=>tone(175,150,.42,'sine',.4),()=>tone(330,250,.35,'triangle',.22,0,18),()=>{for(let i=0;i<3;i++)tone(1050,1350,.07,'sine',.14,i*.08)}];
 const ANS=[()=>tone(70,120,.35,'sawtooth',.12,.12),()=>tone(130,165,.4,'sine',.35,.12),()=>tone(210,140,.35,'sawtooth',.09,.12,25),()=>tone(800,1500,.12,'sine',.12,.12)];
+// бегемот в круге на месте броненосца, но цвет, волна и голос у него свои
+const D3=[COL[3],FR[3],CALL[3],ANS[3]],H3=['#e07fb4',1.4,()=>{for(let i=0;i<2;i++)tone(120,86,.16,'triangle',.45,i*.17)},()=>{for(let i=0;i<3;i++)tone(98-i*8,70,.13,'sawtooth',.13,.1+i*.13)}],voice3=()=>{[COL[3],FR[3],CALL[3],ANS[3]]=hipo()?H3:D3};
 const SCALE=[196,233.1,261.6,293.7,349.2,392],TUNE=[0,-1,2,-1,3,-1,2,4,-1,1,-1,3,0,-1,-1,-1,0,-1,2,-1,4,-1,5,3,-1,2,-1,1,2,-1,-1,-1];
 setInterval(()=>{if(!ac||muted||document.hidden)return;const n=ac.currentTime;if(nextT<n)nextT=n+.05;
   while(nextT<n+.25){const k=TUNE[beat%32];if(k>=0)tone(SCALE[k]*2,SCALE[k]*2,.35,'sine',.05,nextT-n);if(beat%8==0)tone(SCALE[(beat/8|0)%4==2?1:0]/2,SCALE[(beat/8|0)%4==2?1:0]/2,.9,'triangle',.07,nextT-n);beat++;nextT+=.22}},90);
@@ -187,8 +189,9 @@ const dip=()=>calm?0:Math.max(0,...s.e.map(e=>e.t<=.58&&e.t>.24&&!e.up?Math.sin(
   low7=(b,f)=>{const d=onG(b)?dip():0;if(!d)return f(b);x.save();x.translate(0,d);f(b);x.restore()};
 // куда встанет бегемот: три клетки пунктиром, пока он идёт и пока выбираешь его в круге
 function spotHip(){const c=s.b[0];s.b.forEach((b,i)=>{if(b.k!='hippo'||b.trip)return;const pick=wheel.on&&wheel.sel==3&&!(c.on&&c.on.id=='b'+i),X=pick?ZOO.hipTo(c):b.tx;if(X==null)return;
-  let Y=c.y;const R=ROOMS[room],q=(R.solid||[]).filter(k=>X>k[0]*T&&X<(k[0]+k[2])*T&&k[1]*T>=c.y-24).map(k=>k[1]*T).concat((R.water||[]).filter(k=>X>k[0]*T&&X<(k[0]+k[2])*T).map(k=>k[1]*T));if(q.length)Y=Math.min(...q);
-  x.save();x.setLineDash([5,5]);x.lineDashOffset=-clock*14;x.lineWidth=2.4;x.strokeStyle='#a5648d';x.beginPath();x.roundRect(X-29,Y-31,58,30,9);x.stroke();x.restore()})}
+  // проигрываем его дорогу заранее: уступ может не пустить
+  const key=[room,X,pick?b.x|0:'',i].join();if(spotHip.k!=key){const a=clone(s);let n=0;for(;n<700&&!a.dead&&!a.win;n++){step(a,0,n||!pick?-1:3);if(n>12&&a.b[i].tx==null&&a.b[i].gnd)break}spotHip.k=key;spotHip.p=[a.b[i].x,a.b[i].y]}const [PX,Y]=spotHip.p;
+  x.save();x.setLineDash([5,5]);x.lineDashOffset=-clock*14;x.lineWidth=2.4;x.strokeStyle='#a5648d';x.beginPath();x.roundRect(PX-29,Y-31,58,30,9);x.stroke();x.restore()})}
 function hippo(b){const c='#c98bb0',k='#a5648d',q=b.dir,w=Math.abs(b.x-(b.lx??b.x))>.1?Math.sin(clock*12)*3:0;b.lx=b.x;x.save();x.translate(b.x,b.y);x.scale(1,1);
   for(const o of [-18,-8,9,19])rr(o-4,-9-(o%2?w:0)*.4,8,9,3,k);rr(-29,-31,50*1.0,25,12,c);
   rr(q>0?6:-32,-36,26,24,10,c);rr(q>0?16:-36,-25,20,16,8,'#dba3c4');el(q*13,-37,3.4,3.8,c);el(q*20,-37,3.4,3.8,c);
