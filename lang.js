@@ -1,6 +1,6 @@
 // Язык: русский или английский. Ключ перевода: русская строка. У подсказок с клавишами куски склеены через |
 (()=>{const EN={
-'Нос к носу':'Nose to Nose','Два топота':'Two Stomps','Из колодца':'Out of the Well','Разбег':'Run-up','Мимо флага':'Past the Flag','Санки':'Sled','Второй этаж':'Second Floor',
+'Догоняй':'Catch Up','Спорщики':'The Arguers','Нос к носу':'Nose to Nose','Два топота':'Two Stomps','Из колодца':'Out of the Well','Разбег':'Run-up','Мимо флага':'Past the Flag','Санки':'Sled','Второй этаж':'Second Floor',
 'К карте':'To the map','Вход':'Entrance','Жирафы':'Giraffes','Слоны':'Elephants','Коалы':'Koalas','Броненосцы':'Armadillos','Ворота':'Gates',
 'Играть':'Play','Меню':'Menu','Комнаты':'Rooms','Влево':'Left','Вправо':'Right','Позвать':'Call','Журнал':'Journal','Редактор':'Editor','Заново':'Restart','Всё сначала':'Start over','Звук вкл':'Sound on','Звук выкл':'Sound off','Закрыть':'Close','Версия':'Version','Игровое поле':'Game','Комната':'Room',
 'Вышла новая версия. Обновить':'New version is out. Update',
