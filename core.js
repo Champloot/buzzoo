@@ -228,7 +228,7 @@ function step(s,mv,call){
           if(b.k=='dillo')b.roll=true;s.ev.push(['slide',b.x,ny])}}});
     // бегемот плавает: спина вровень с берегом, если вода на клетку ниже
     if(b.k=='hippo'){const w=wetAt(R,b.x,b.y+30);if(w&&ny>=w[1]*T+10&&b.vy>=0){ny=w[1]*T+10;b.vy=0;g=true}if(Math.abs(b.x-px)>.2)b.stuck=0}
-    if((b.k!='hippo'||b.fly||b.on)&&b.vy>=0&&!(on&&on.g>=0))for(const t of tops(s))if((!g||Math.abs(ny-t.y)<1.5&&Math.abs(b.x-t.x)<t.w-4)&&t.id!='b'+s.b.indexOf(b)&&!(t.k=='dillo'&&b.k=='chud')&&!s.b[+t.id.slice(1)].held&&!(s.b[+t.id.slice(1)].on?.id=='b'+s.b.indexOf(b))&&Math.abs(b.x-t.x)<t.w+4&&(wt==t.id&&Math.abs(py-t.y)<34||py<=t.y+1.5&&ny>=t.y-.5)){ny=t.y;b.vy=0;b.sl=0;g=true;on={g:-1,part:'top',id:t.id}}
+    if((b.k!='hippo'||b.fly||b.on)&&b.vy>=0&&!(on&&on.g>=0))for(const t of tops(s))if((!g||Math.abs(ny-t.y)<1.5&&Math.abs(b.x-t.x)<t.w-4)&&t.id!='b'+s.b.indexOf(b)&&!(t.k=='dillo'&&b.k=='chud')&&!s.b[+t.id.slice(1)].held&&!(s.b[+t.id.slice(1)].on?.id=='b'+s.b.indexOf(b))&&Math.abs(b.x-t.x)<t.w+4&&(wt==t.id&&Math.abs(py-t.y)<34||py<=t.y+1.5&&ny>=t.y-.5)&&!hit(s,b,b.x,Math.min(t.y,ny))&&!hit(s,b,b.x,t.y-.01)){ny=t.y;b.vy=0;b.sl=0;g=true;on={g:-1,part:'top',id:t.id}}
     if(b.sl&&!on){b.fly=true;b.vx=b.sd2*b.sl;b.sl=0;s.ev.push(['whee',b.x,ny])} // слетел с крупа, скорость сохранилась
     if(g&&b.fly&&b.vy==0){if(b.k=='ele'){const e=s.e[s.b.filter(q=>q.k=='ele').indexOf(b)];if(e&&e.t<=0)e.t=.6} // упал с высоты: топает поневоле
       b.fly=false;b.vx=0;s.ev.push(['land'])}
