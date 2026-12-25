@@ -67,7 +67,7 @@ $('all').onclick=()=>{known=[0,0,0,0];done={};learn={walk:0,wheel:0,air:0,slow:0
 const K={},wheel={on:false,sel:-1,src:'',x:0,y:0,stay:false,t:0,code:''},wc={X:0,Y:0,k:1},coarse=matchMedia('(pointer:coarse)').matches;let pend=-1,pendT=0,arm=0,tap=0;
 const DIRK={ArrowUp:2,KeyW:2,ArrowRight:1,KeyD:1,ArrowDown:0,KeyS:0,ArrowLeft:3,KeyA:3},POS=[2,1,0,3],HOLD=.16; // коала сверху, слон снизу: как в жизни
 const say=k=>{tipK=k;tipT=2.6};
-const open=(src,sel=-1,code='')=>{tipT=0;Object.assign(wheel,{on:true,sel,src,stay:false,t:performance.now(),code})},call=n=>{if(!can(n)||demo)return;pend=n;pendT=.5;if(slowNow&&n==0){learn.slow=1;save()}},
+const open=(src,sel=-1,code='')=>{tipT=0;Object.assign(wheel,{on:true,sel,src,stay:false,swipe:false,t:performance.now(),code})},call=n=>{if(!can(n)||demo)return;pend=n;pendT=.5;if(slowNow&&n==0){learn.slow=1;save()}},
   fire=()=>{if(wheel.on){wheel.on=false;if(can(wheel.sel)){call(wheel.sel);learn.wheel++;save()}else if(wheel.src=='key')say('none')}};
 // Пробел: зажал, выбрал стрелкой, отпустил. Быстрое нажатие ничего не делает. Стрелки, нажатые при открытом колесе, чудика не двигают, пока их не отпустишь.
 const skip={};
@@ -88,12 +88,17 @@ addEventListener('blur',()=>{for(const k in K)K[k]=false;wheel.on=false;arm=0});
 const pt=(dx,dy,m)=>{wheel.sel=Math.hypot(dx,dy)<m?-1:Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy<0?2:0);if(!can(wheel.sel))wheel.sel=-1};
 // Указатель: зажал, потянул, отпустил. На телефоне можно и короткий тап: колесо остаётся открытым, вторым тапом выбираешь сектор.
 const onWheel=e=>{const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)/r.width*640-wc.X,Y=(e.clientY-r.top)/r.height*360-wc.Y;if(Math.hypot(X,Y)<88*wc.k)pt(X,Y,18*wc.k);else wheel.sel=-1};
-const down=(el,e)=>{if(!playing||edit||demo)return;if(near&&el==cv&&!wheel.on){const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)/r.width*640,Y=(e.clientY-r.top)/r.height*360;if(Math.abs(X-near[0])<34&&Y<near[1]+6&&Y>near[1]-90)return enter()}if(wheel.on){if(!wheel.stay)return;if(el!=cv){wheel.on=false;return}wheel.src='tap';el.setPointerCapture(e.pointerId);onWheel(e);return}
+let sw=null,swT=0;const any=()=>[0,1,2,3].some(can),atDoor=(e,w,u,d)=>{if(!near)return false;const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)/r.width*640,Y=(e.clientY-r.top)/r.height*360;return Math.abs(X-near[0])<w&&Y<near[1]+d&&Y>near[1]-u},
+  swipe=()=>{const q=sw;sw=null;clearTimeout(swT);if(!playing||wheel.on||!any())return;open('ptr');wheel.x=q.x;wheel.y=q.y;wheel.swipe=true;pt(q.dx||0,q.dy||0,18)};
+const down=(el,e)=>{if(!playing||edit||demo)return;if(near&&el!=cv&&!wheel.on)return enter();
+  // палец на экране: круг открывается только от зажатия, быстрый свайп зовёт без круга, короткое касание работает только у двери
+  if(el==cv&&!wheel.on){if(e.pointerType!='mouse'){cv.setPointerCapture(e.pointerId);sw={x:e.clientX,y:e.clientY,id:e.pointerId};clearTimeout(swT);swT=setTimeout(()=>{if(sw)swipe()},220);return}if(atDoor(e,34,90,6))return enter()}if(wheel.on){if(!wheel.stay)return;if(el!=cv){wheel.on=false;return}wheel.src='tap';el.setPointerCapture(e.pointerId);onWheel(e);return}
   el.setPointerCapture(e.pointerId);open('ptr');wheel.x=e.clientX;wheel.y=e.clientY;wheel.t=performance.now()};
-const move=e=>{if(!wheel.on||wheel.stay&&wheel.src!='tap')return;if(wheel.src=='tap')onWheel(e);else if(wheel.src=='ptr')pt(e.clientX-wheel.x,e.clientY-wheel.y,18)};
-const up=e=>{if(!wheel.on)return;if(wheel.src=='tap')fire();else if(wheel.src=='ptr'&&!wheel.stay){
-  if(wheel.sel<0&&performance.now()-wheel.t<350&&Math.hypot(e.clientX-wheel.x,e.clientY-wheel.y)<18){if(e.pointerType=='mouse'){wheel.on=false;say('mouse')}else wheel.stay=true}else fire()}};
-for(const el of [cv,$('ts')]){el.onpointerdown=e=>{if(el!=cv)e.preventDefault();down(el,e)};el.onpointermove=move;el.onpointerup=up;el.onpointercancel=()=>{wheel.on=false};el.oncontextmenu=e=>e.preventDefault()}
+const move=e=>{if(sw&&e.pointerId==sw.id){sw.dx=e.clientX-sw.x;sw.dy=e.clientY-sw.y}if(!wheel.on||wheel.stay&&wheel.src!='tap')return;if(wheel.src=='tap')onWheel(e);else if(wheel.src=='ptr')pt(e.clientX-wheel.x,e.clientY-wheel.y,18)};
+const up=e=>{if(sw){const dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw=null;clearTimeout(swT);if(Math.hypot(dx,dy)<24){if(atDoor(e,75,150,60))enter();return}
+    pt(dx,dy,24);if(can(wheel.sel)){call(wheel.sel);learn.wheel++;save()}return}if(!wheel.on)return;if(wheel.src=='tap')fire();else if(wheel.src=='ptr'&&!wheel.stay){
+  if(wheel.swipe)fire();else if(wheel.sel<0&&performance.now()-wheel.t<350&&Math.hypot(e.clientX-wheel.x,e.clientY-wheel.y)<18){if(e.pointerType=='mouse'){wheel.on=false;say('mouse')}else wheel.stay=true}else fire()}};
+for(const el of [cv,$('ts')]){el.onpointerdown=e=>{if(el!=cv)e.preventDefault();down(el,e)};el.onpointermove=move;el.onpointerup=up;el.onpointercancel=()=>{wheel.on=false;sw=null;clearTimeout(swT)};el.oncontextmenu=e=>e.preventDefault()}
 for(const [id,k] of [['tl','tL'],['tr','tR']]){const b=$(id);b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);K[k]=true;tap=k=='tR'?1:-1};b.onpointerup=b.onpointercancel=()=>{K[k]=false};b.oncontextmenu=e=>e.preventDefault()}
 let padX=0,padLock=false;
 function pad(){padX=0;const p=[...(navigator.getGamepads?.()||[])].find(Boolean);if(!p||!playing)return;
@@ -262,7 +267,7 @@ function teach(){const l=lesson();if(!l)return;const c=s.b[0],n=[1,0,2,3].find(c
   const walk=()=>{if(coarse)return;const q=clock%2<1;key('L',Math.max(3,c.x-54),c.y-16,q);key('R',c.x+24,c.y-16,!q)},sp=coarse?'call':'space';
   if(l=='walk'){walk();tip(coarse?['Ходи кнопками',['L',dn],['R',!dn]]:[['L',clock%2<1],['R',clock%2>=1],'ходить'])}
   if(l=='air'){walk();tip(['Время замерло. Нажми',['L',dn],'или',['R',dn],': полетишь туда'])}
-  if(l=='hold0')tip(coarse?['Нажми',['call',dn]]:['Зажми',['space',dn||!!arm],'и не отпускай']);
+  if(l=='hold0')tip(coarse?['Проведи по экрану',[A,dn]]:['Зажми',['space',dn||!!arm],'и не отпускай']);
   if(l=='hold')tip(['Слишком быстро. Зажми',['space',dn],'и держи']);
   if(l=='mouse')tip(['Зажми кнопку мыши и потяни к зверю']);
   if(l=='none')tip(['Держи',['space',true],', выбери зверя стрелкой и только потом отпусти']);
@@ -398,7 +403,7 @@ function frame(t){requestAnimationFrame(frame);const dt=G.pause?0:Math.min(.05,(
       
       if(mv&&h.gnd&&!h.on&&bumpT<=0&&Math.abs(h.x-bx)<.1){const S=ROOMS[room].solid,a=Math.floor((h.x+mv*11)/T),b=Math.round(h.y/T)-1,q=(a,b)=>S.some(c=>a>=c[0]&&a<c[0]+c[2]&&b>=c[1]&&b<c[1]+c[3]);
         if(!q(a,b)&&q(a,b-1)){bumpT=.9;sq=1;tone(190,110,.1,'triangle',.2);puff(h.x+mv*9,h.y-25,'#ffd23f',6,45);tall={x:h.x,y:h.y,q:mv,t:2.4};if(!wheel.on)say('tall')}}}}
-  $('ts').className=learn.wheel<2&&playing&&can(1)?'new':'';
+  $('ts').className=near||learn.wheel<2&&playing&&can(1)?'new':'';$('ts').disabled=!!ROOMS[room]?.map&&!near&&!any();{const t=TR(near?'Войти':'Позвать'),l=$('tsl');if(l.textContent!=t)l.textContent=t}
   draw()}
 if($('ed')&&/[?&]edit/.test(location.search))$('ed').hidden=false; // редактор: только по адресу ?edit
 load(MAP?(localStorage[STORE]?room:LAST+ROOMS.slice(LAST).findIndex(r=>r.map)):NEW?ROOMS.length-ZOO.DRAFTS.length:Math.min(room,ROOMS.length-1));requestAnimationFrame(frame);
