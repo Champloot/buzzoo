@@ -45,6 +45,7 @@ const BOX=[
  {name:'Тот берег',box:1,chud:[226,280],solid:[[0,14,12,4],[17,14,7,4],[24,9,8,9]],water:[[12,15,5,3]],mouse:[[165,280,-1]],ele:[{x:90,y:280}],koa:[{x:212,y:280,h:120,dir:1}],exit:[600,180]},
  {name:'Лестница',box:1,chud:[30,240],solid:[[0,12,4,6],[4,14,14,4],[18,11,6,7],[24,7,8,11]],hip:[[130,280,1]],ele:[{x:240,y:280}],exit:[600,140]},
  {name:'Большой переезд',box:1,chud:[226,280],solid:[[0,14,12,4],[17,14,8,4],[25,11,4,7],[29,7,3,11]],water:[[12,15,5,3]],hip:[[290,310,1]],mouse:[[165,280,-1]],ele:[{x:90,y:280}],koa:[{x:212,y:280,h:120,dir:1}],exit:[606,140]},
+ {name:'Островок',box:1,chud:[30,240],solid:[[0,12,4,6],[4,14,28,4],[13,9,6,1]],hip:[[590,280,-1]],mouse:[[300,280,1]],ele:[{x:112,y:280}],exit:[320,180]},
  {name:'Абсурд',box:1,chud:[30,280],solid:[[0,14,24,4],[24,10,8,8]],mouse:[[110,280,1]],ele:[{x:190,y:280}],koa:[{x:290,y:280,h:120,dir:1}],gir:[{x:385,y:280,dir:1,st:1}],dillo:[[318,280,1]],exit:[600,200]},
  {name:'Бегемот',box:1,chud:[150,280],solid:[[0,14,10,4],[14,14,9,4],[23,11,5,7],[28,9,4,9]],water:[[10,15,4,3]],hip:[[60,280,1]],ele:[{x:370,y:280}],exit:[600,180]},
  {name:'Мышь',box:1,chud:[60,280],solid:[[0,14,24,4],[24,10,8,8]],mouse:[[190,280,1]],ele:[{x:300,y:280}],koa:[{x:110,y:280,h:100,dir:1}],crate:[[440,280]],exit:[600,200]},
@@ -114,18 +115,19 @@ const eles=s=>{if(!ROOMS[s.i].box)return;let n=0;for(const b of s.b)if(b.k=='ele
 // бегемот шириной в три клетки и встаёт ровно по клеткам, сразу перед чудиком
 const cell=x=>Math.floor(x/T)*T+T/2,hipTo=c=>Math.max(30,Math.min(610,cell(c.x+c.dir*38)));
 function wild(s){const R=ROOMS[s.i],c=s.b[0];
-  for(const b of s.b){if(b.k=='mouse'){b.go=0;const q=b.x-c.x;if(b.held||b.fly||!b.gnd)continue; // мышь боится чудика; воду обходит, с уступа спрыгивает
-      if(Math.abs(q)<58&&Math.abs(c.y-b.y)<34&&!c.held)b.run=q<0?-1:1;else if(Math.abs(q)>92||Math.abs(c.y-b.y)>=34)b.run=0;
+  for(const b of s.b){if(b.k=='mouse'){b.go=0;const q=b.x-c.x;if(b.held||b.fly||!b.gnd)continue; // мышь боится чудика, но верхом на бегемоте его не замечает; воду обходит, с уступа спрыгивает
+      if(Math.abs(q)<58&&Math.abs(c.y-b.y)<26&&!c.held)b.run=q<0?-1:1;else if(Math.abs(q)>92||Math.abs(c.y-b.y)>=26)b.run=0;
       if(b.dash>0){b.dash-=DT;b.run=b.dd}
       else if(b.run&&Math.abs(q)<24&&b.cor>.3){b.cor=0;b.dash=.75;b.dd=b.run=-b.run} // загнали в угол: проскакивает под ногами
       if(b.run){const v=b.run,X=b.x+v*12;if(s.b.some(h=>h.k=='hippo'&&Math.abs(h.x-X)<30&&Math.abs(h.y-b.y)<20&&(h.x-b.x)*v>0)||!solidAt(s,X,b.y+4)&&!b.on&&wetAt(R,X,400)&&!tops(s).some(t=>Math.abs(t.y-b.y)<4&&Math.abs(t.x-X)<t.w+9)||b.on&&b.on.id&&!solidAt(s,X,b.y+4)&&wetAt(R,X,400)&&!tops(s).some(t=>Math.abs(t.y-b.y)<4&&Math.abs(t.x-X)<t.w+9)){b.run=0;b.dash=0;b.cor=(b.cor||0)+DT}else{b.go=v*135;b.dir=v;b.cor=Math.abs(b.x-(b.ox??-9))<.3?(b.cor||0)+DT:0}b.ox=b.x}else b.cor=0}
     if(b.k=='hippo'){b.go=0;if(b.on&&b.on.part=='climb')b.tx=null; // на шею не взобрался: второй раз не лезет
       if(b.trip){if(!(c.on&&c.on.id=='b'+s.b.indexOf(b)||!c.gnd&&!c.held&&Math.abs(c.x-b.x)<44&&c.y<b.y)||(b.stuck=(b.stuck||0)+DT)>1.2){b.tx=b.gnd?cell(b.x+b.trip*(b.stuck>1.2?0:8)):null;b.trip=0;b.stuck=0}else{b.go=b.trip*85;b.dir=b.trip}}
       if(b.tx!=null){const q=b.tx-b.x;if(Math.abs(q)<.3||(b.stuck=(b.stuck||0)+DT)>1.2)b.tx=null;else{b.go=Math.sign(q)*Math.min(75,Math.abs(q)/DT);b.dir=Math.sign(q)}}}}
-  if(R.box)s.b.forEach((e,n)=>{if(e.k!='ele')return;e.go=0;if(e.held||e.att||e.fly||!e.gnd)return;let v=0,wild=false; // слон боится мыши, но с уступа и в воду не побежит. Если мышь у него на спине, мечется
-    for(const m of s.b)if(m.k=='mouse'&&!m.held){if(m.on&&m.on.id=='b'+n){v=e.dir;wild=true}else if(Math.abs(m.y-e.y)<30&&Math.abs(m.x-e.x)<(e.was?120:84))v=e.x>m.x?1:-1}
-    e.was=v;if(!v)return;const X=e.x+v*4,ok=v=>!wallAt(s,e.x+v*26,e.y-6)&&(solidAt(s,e.x+v*24,e.y+4)||!!e.on)&&!s.b.some(h=>h.k=='hippo'&&Math.abs(h.y-e.y)<20&&(h.x-e.x)*v>0&&Math.abs(h.x-e.x)<60);
-    if(!ok(v)&&wild)v=-v;e.dir=v;if(ok(v))e.go=v*(wild?150:115)});}
+  if(R.box)s.b.forEach((e,n)=>{if(e.k!='ele')return;e.go=0;e.fear=0;if(e.held||e.att||e.fly){e.was=0;return}if(!e.gnd)return;let v=0,wild=false,nr=1e9; // слон боится мыши, но с уступа и в воду не побежит. Если мышь у него на спине, мечется
+    for(const m of s.b)if(m.k=='mouse'&&!m.held){if(m.on&&m.on.id=='b'+n){v=e.dir;wild=true}else if(Math.abs(m.y-e.y)<30){const q=Math.abs(m.x-e.x);if(q<120&&q<nr){nr=q;e.fear=m.x<e.x?-1:1;if(q<84&&!wild)v=-e.fear}}}
+    if(!v)v=e.was||0; // испугался: бежит, пока не упрётся
+    if(!v)return;const ok=v=>!wallAt(s,e.x+v*26,e.y-6)&&(solidAt(s,e.x+v*24,e.y+4)||!!e.on)&&!s.b.some(h=>h.k=='hippo'&&Math.abs(h.y-e.y)<20&&(h.x-e.x)*v>0&&Math.abs(h.x-e.x)<60);
+    if(!ok(v)&&wild)v=-v;e.dir=v;if(ok(v)){e.go=v*(wild?150:115);e.was=v}else e.was=0});}
 function step(s,mv,call){
   const R=ROOMS[s.i];s.t+=DT;s.ev=[];if(s.dead||s.win)return;eles(s);s.cd=Math.max(0,s.cd-DT);
   if(call>=0&&s.cd<=0){s.cd=.15;s.ev.push(['call',call]);

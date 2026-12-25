@@ -157,11 +157,11 @@ function koala(d,k){const run=k.ph==4,y=k.y+(k.ph>3?-24:16-40*Math.max(0,(k.y-d.
   const X=k.x+(k.ph>2?0:d.dir*3),c='#a7a3c7',dk='#847fa8';el(X,y+7,9,11,c);el(X,y+9,5,7,'#e6e3f5');for(const o of [-1,1]){el(X+o*9,y-9,6,6,dk);el(X+o*9,y-9,3.4,3.4,'#f3c9dc')}
   el(X,y-4,10,8.5,c);el(X,y-2,2.6,3.6,'#38324f');const bl=!k.ph&&clock%4<2.4;for(const o of [-1,1])bl?ln([[X+o*5-1.6,y-5],[X+o*5+1.6,y-5]],1.5,'#38324f'):eye(X+o*5,y-5,1.7);
   const r=k.ph?12:7;for(const o of [-1,1])ln([[X+o*7,y+3],[X+o*r,y+(k.ph?12:8)]],4.5,dk);}
-function elephant(d,e){const c='#a3b9e0',k='#8aa3d1',X=d.x,Y=d.y-1,up=e.t>.58?Math.min(1,(.7-e.t)*11)*15:0,b=e.t>.48&&e.t<.58?3:0;
-  PAPER||el(X+4,Y+2,48,5,'#86c5b3');x.save();x.translate(0,b);for(const o of [-22,14])rr(X+o,Y-28,12,28-b,4,k);rr(X-14,Y-28,13,28-b,4,c);
+function elephant(d,e){const c='#a3b9e0',k='#8aa3d1',X=d.x,Y=d.y-1,fe=d.fear||0,sh=fe&&!d.go&&!calm?Math.sin(clock*46)*1.3:0,up=e.t>.58?Math.min(1,(.7-e.t)*11)*15:0,b=e.t>.48&&e.t<.58?3:0;
+  PAPER||el(X+4,Y+2,48,5,'#86c5b3');x.save();x.translate(sh,b);for(const o of [-22,14])rr(X+o,Y-28,12,28-b,4,k);rr(X-14,Y-28,13,28-b,4,c);
   el(X,Y-42,36,25,c);ln([[X-34,Y-46],[X-42,Y-28]],2.5,k);rr(X+20,Y-30-up,13,28,5,c);
   el(X+34,Y-54-up*.3,18,17,c);el(X+22,Y-52-up*.3,12,16,k,.15);
-  ln([[X+48,Y-50-up*.3],[X+56,Y-36-up*.6],[X+54,Y-20-up*1.3],[X+61,Y-16-up*1.8]],8,c);ln([[X+45,Y-42-up*.3],[X+53,Y-40-up*.3]],3.5,'#fff');eye(X+40,Y-58-up*.3,2.2);x.restore()}
+  ln([[X+48,Y-50-up*.3],[X+56,Y-36-up*.6],[X+54,Y-20-up*1.3],[X+61,Y-16-up*1.8]],8,c);ln([[X+45,Y-42-up*.3],[X+53,Y-40-up*.3]],3.5,'#fff');if(fe){const E=()=>{const l=fe*(d.dir<0?-1:1);el(X+39,Y-59-up*.3,5,5.6,'#fff');el(X+39+l*2.4,Y-56.500-up*.3,2.3,2.6,'#2a2a2a')};Q?keep(E):E()}else eye(X+40,Y-58-up*.3,2.2);x.restore()} // мышь рядом: дрожит и косится на неё
 // Чудик изо всех сил старается быть страшным. o: 0 молчит, 1 рычит; f: 1 хмурится, 0 глаза круглые от испуга
 const PUR='#6d4bb3',PUD='#4d3288',YEL='#ffd23f';
 function mug(X,Y,q,f,o,bl,z=1){if(Q)return keep(mug,X,Y,q,f,o,bl,z);x.save();x.translate(X,Y);x.scale(z,z);
