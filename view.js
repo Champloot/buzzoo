@@ -186,20 +186,22 @@ function dillo(b){const c='#d9825f',k='#a9543a',q=b.dir;x.save();x.translate(b.x
     x.fillStyle=c;x.beginPath();x.ellipse(0,-3,9.5,11,0,Math.PI,0);x.fill();for(const o of [-4,0,4])ln([[o,-12+Math.abs(o)*.4],[o,-4]],1.4,k)}x.restore()}
 // топот: жираф приседает на ногах и гасит его, поэтому на его спине никого не подбрасывает
 const dip=()=>calm?0:Math.max(0,...s.e.map(e=>e.t<=.58&&e.t>.24&&!e.up?Math.sin((.58-e.t)/.34*3.1416)*7:0)),onG=b=>!b||!b.on?false:b.on.g>=0?true:b.on.id?onG(s.b[+b.on.id.slice(1)]):false,
-  low7=(b,f)=>{const d=onG(b)?dip():0;if(!d)return f(b);x.save();x.translate(0,d);f(b);x.restore()};
+  rootG=b=>!b||!b.on?-1:b.on.g>=0?b.on.g:b.on.id?rootG(s.b[+b.on.id.slice(1)]):-1,SAG=[0,0,0],
+  sag=i=>{const t=s.b.some(b=>b.k=='ele'&&rootG(b)==i)?7:0;return i<0?0:SAG[i]+=(t-SAG[i])*.06}, // слон тяжёлый: жираф проседает, но держит
+  low7=(b,f)=>{const d=onG(b)?dip()+(SAG[rootG(b)]||0):0;if(!d)return f(b);x.save();x.translate(0,d);f(b);x.restore()};
 // куда встанет бегемот: три клетки пунктиром, пока он идёт и пока выбираешь его в круге
 function spotHip(){const c=s.b[0];s.b.forEach((b,i)=>{if(b.k!='hippo'||b.trip||b.cage)return;const pick=wheel.on&&wheel.sel==3&&!(c.on&&c.on.id=='b'+i),X=pick?ZOO.hipTo(c):b.tx;if(X==null||!pick&&b.stuck>.12)return;
   // проигрываем его дорогу заранее: уступ может не пустить
   const key=[room,X,pick?b.x|0:'',i].join();if(spotHip.k!=key){const a=clone(s);let n=0;for(;n<700&&!a.dead&&!a.win;n++){step(a,0,n||!pick?-1:3);if(n>12&&a.b[i].gnd&&(a.b[i].tx==null||a.b[i].stuck>.5))break}spotHip.k=key;spotHip.p=[a.b[i].x,a.b[i].y]}const [PX,Y]=spotHip.p;
   x.save();x.setLineDash([5,5]);x.lineDashOffset=-clock*14;x.lineWidth=2.4;x.strokeStyle='#a5648d';x.beginPath();x.roundRect(PX-29,Y-31,58,30,9);x.stroke();x.restore()})}
-function hippo(b){const c='#c98bb0',k='#a5648d',q=b.dir,go=b.trip||b.tx!=null,push=go&&b.stuck>.12&&b.gnd,w=go||Math.abs(b.x-(b.lx??b.x))>.1?Math.sin(clock*(push?20:12))*(push?4.5:3):0;b.lx=b.x;x.save();x.translate(b.x+(push?Math.sin(clock*20)*1.2:0),b.y);if(push)x.rotate(q*.05);
+function hippo(b){const c='#c98bb0',k='#a5648d',q=b.dir,go=b.trip||b.tx!=null,wait=go&&b.stuck>.5&&b.gnd,push=go&&b.stuck>.12&&b.gnd&&!wait,w=go&&!wait||Math.abs(b.x-(b.lx??b.x))>.1?Math.sin(clock*(push?20:12))*(push?4.5:3):0;b.lx=b.x;x.save();x.translate(b.x+(push?Math.sin(clock*20)*1.2:0),b.y);if(push)x.rotate(q*.05);if(wait)x.rotate(-q*.1);
   for(const o of [-18,-8,9,19])rr(o-4,-9-(o%2?w:0)*.4,8,9,3,k);rr(-29,-31,50*1.0,25,12,c);
   rr(q>0?6:-32,-36,26,24,10,c);rr(q>0?16:-36,-25,20,16,8,'#dba3c4');el(q*13,-37,3.4,3.8,c);el(q*20,-37,3.4,3.8,c);
   const E=()=>{el(q*18,-29,2.6,3,'#fff');el(q*18.6,-29,1.4,1.8,'#2a2a2a');el(q*30,-20,1.4,1.4,'#7a3f63');el(q*24,-20,1.4,1.4,'#7a3f63')};Q?keep(E):E();x.restore()}
-// у бегемота есть цель: стрелка над ним, пока он идёт или упирается. Нет стрелки, значит, стоит и никуда не хочет
-const aimHip=b=>{const d=b.trip||(b.tx!=null?Math.sign(b.tx-b.x):0);if(!d)return;const k=b.stuck>.12?Math.abs(Math.sin(clock*7))*5:0,X=b.x+d*(4+k),Y=b.y-50-(s.b[0].on&&s.b[0].on.id=='b'+s.b.indexOf(b)?32:0);
+// у бегемота есть цель: стрелка над ним, пока он идёт или ждёт у стены. Нет стрелки, значит, никуда не хочет
+const aimHip=b=>{const d=b.trip||(b.tx!=null?Math.sign(b.tx-b.x):0);if(!d)return;const k=b.stuck>.12&&b.stuck<.5?Math.abs(Math.sin(clock*7))*5:0,X=b.x+d*(4+k),Y=b.y-50-(s.b[0].on&&s.b[0].on.id=='b'+s.b.indexOf(b)?32:0);
   for(const [w,c] of [[7,'#2a2a2a'],[3.4,'#e07fb4']]){ln([[X-d*9,Y],[X+d*8,Y]],w,c);ln([[X+d*2,Y-6],[X+d*8,Y],[X+d*2,Y+6]],w,c)}
-  if(b.stuck>.12&&b.gnd&&Math.random()<.12)puff(b.x-d*24,b.y,PAPER?'#c9c7c0':'#fff',1,40)};
+  if(b.stuck>.12&&b.stuck<.5&&b.gnd&&Math.random()<.2)puff(b.x-d*24,b.y,PAPER?'#c9c7c0':'#fff',1,40)};
 // вольер: серый, почти фон. Чудик его не замечает, а бегемот выйти не может
 const fence=b=>{const g='#a9a69c',f='#f4f2ea';for(const o of [-9,-19]){ln([[b.x-38,b.y+o],[b.x+38,b.y+o]],4.4,g);ln([[b.x-38,b.y+o],[b.x+38,b.y+o]],2,f)}for(const o of [-36,-18,0,18,36]){rr(b.x+o-3.6,b.y-26,7.2,26,2.5,g);rr(b.x+o-2.2,b.y-24.6,4.4,24.6,1.6,f)}};
 const sink=b=>{const w=(ROOMS[room].water||[]).find(w=>b.x>w[0]*T&&b.x<(w[0]+w[2])*T&&b.y>w[1]*T+4);if(!w)return;x.save();x.beginPath();x.rect(w[0]*T+2,w[1]*T-6,w[2]*T-4,99);x.clip();water(ROOMS[room]);x.restore()}; // в воде видна только спина
@@ -323,7 +325,7 @@ function mapArt(R){const P=(t,X,Y,z,c='#2a2a2a')=>{x.textAlign='center';x.font=`
 function draw(){const R=ROOMS[room],w=cv.clientWidth*devicePixelRatio|0,h=w*9/16|0;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
   x.setTransform(w/640,0,0,w/640,0,0);sky();if(shake>0&&!calm)x.translate(Math.sin(clock*90)*shake*5,Math.cos(clock*70)*shake*6);
   trees(R).forEach(tree);if(!BOX)(R.ele||[]).forEach((d,i)=>elephant(s.e[i],s.e[i]));sign(R);
-  gate(R);water(R);ground(R);thorns(R);if(R.gate)wire(R);plate(R);if(R.map)mapArt(R);const dp=dip();(R.gir||[]).forEach((d,i)=>{giraffe(dp?{...d,y:d.y+dp}:d,s.g[i]);
+  gate(R);water(R);ground(R);thorns(R);if(R.gate)wire(R);plate(R);if(R.map)mapArt(R);const dp0=dip();(R.gir||[]).forEach((d,i)=>{const dp=dp0+sag(i);giraffe(dp>.2?{...d,y:d.y+dp}:d,s.g[i]);
     // стоит в воде: ноги уходят под воду. Островка нет, потому что там правда вода
     const cx=d.x-d.dir*25,w=(R.water||[]).find(w=>cx>w[0]*T&&cx<(w[0]+w[2])*T);if(w){const l=Math.max(w[0]*T+2,cx-40),r=Math.min((w[0]+w[2])*T-2,cx+40),t=Math.max(w[1]*T-8,d.y+30);x.save();x.beginPath();x.rect(l,t,r-l,360-t);x.clip();water(R);x.restore()}});
   for(const b of s.b.slice(1))low7(b,b=>{b.k=='crate'?crate(b):b.k=='hippo'?(hippo(b),sink(b),aimHip(b),b.cage&&fence(b)):b.k=='mouse'?mouse(b):b.k=='ele'?elephant(b,s.e[s.b.filter(q=>q.k=='ele').indexOf(b)]):dillo(b)});if(hipo())spotHip();if(!s.dead)low7(s.b[0],chud);s.k.forEach(k=>koala(trees(R)[k.at]||{x:k.x,y:k.y,h:1,dir:1},k));
