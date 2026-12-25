@@ -130,23 +130,26 @@ function wild(s){const R=ROOMS[s.i],c=s.b[0];
       if(b.dash>0){b.dash-=DT;b.run=b.dd}
       else if(b.run&&Math.abs(q)<24&&b.cor>.3){b.cor=0;b.dash=.75;b.dd=b.run=-b.run} // загнали в угол: проскакивает под ногами
       if(b.run){const v=b.run,X=b.x+v*12;if(!solidAt(s,X,b.y+4)&&!b.on&&wetAt(s,X,400)&&!tops(s).some(t=>Math.abs(t.y-b.y)<4&&Math.abs(t.x-X)<t.w+9)||b.on&&b.on.id&&!solidAt(s,X,b.y+4)&&wetAt(s,X,400)&&!tops(s).some(t=>Math.abs(t.y-b.y)<4&&Math.abs(t.x-X)<t.w+9)){b.run=0;b.dash=0;b.cor=(b.cor||0)+DT}else{b.go=v*135;b.dir=v;b.cor=Math.abs(b.x-(b.ox??-9))<.3?(b.cor||0)+DT:0}b.ox=b.x}else b.cor=0}
-    if(b.k=='hippo'){b.go=0;if(b.on&&b.on.part=='climb')b.tx=null; // на шею не взобрался: второй раз не лезет
+    if(b.k=='hippo'){b.go=0;if(b.on&&b.on.part=='climb'&&b.tx!=null){b.want=b.tx;b.tx=null} // на шею не взобрался: второй раз не лезет
       if(b.trip){if(!(c.on&&c.on.id=='b'+s.b.indexOf(b)||!c.gnd&&!c.held&&Math.abs(c.x-b.x)<44&&c.y<b.y)){b.tx=b.gnd?cell(b.x+(b.stuck>.1?0:b.trip*8)):null;b.trip=0;b.stuck=0}else{b.stuck=(b.stuck||0)+DT;b.go=b.trip*85;b.dir=b.trip}}
       if(b.tx!=null){const q=b.tx-b.x;if(Math.abs(q)<.3){b.tx=null;b.stuck=0}else{b.stuck=(b.stuck||0)+DT; // таймера нет: упирается, пока не дойдёт или не позовут снова
         b.go=Math.sign(q)*Math.min(75,Math.abs(q)/DT);b.dir=Math.sign(q)}}}}
-  if(R.box)s.b.forEach((e,n)=>{if(e.k!='ele')return;e.go=0;e.fear=0;if(e.held||e.att||e.fly){e.was=0;return}if(!e.gnd)return;if(e.on&&e.on.part=='climb'){e.bar=e.dir;e.was=0;return} // на шею не взобрался: второй раз не лезет
+  if(R.box)s.b.forEach((e,n)=>{if(e.k!='ele')return;e.go=0;e.fear=0;if(e.held||e.att||e.fly){e.was=0;return}if(!e.gnd)return;if(e.on&&e.on.part=='climb'){e.bar=e.want=e.dir;e.was=0;return} // на шею не взобрался: второй раз не лезет
     let v=0,wild=false,nr=1e9; // слон боится мыши, но с уступа и в воду не побежит. Если мышь у него на спине, мечется
     for(const m of s.b)if(m.k=='mouse'&&!m.held){if(m.on&&m.on.id=='b'+n){v=e.dir;wild=true}else if(Math.abs(m.y-e.y)<30){const q=Math.abs(m.x-e.x);if(q<120&&q<nr){nr=q;e.fear=m.x<e.x?-1:1;if(q<84&&!wild)v=-e.fear}}}
     if(!v)v=e.was||0; // испугался: бежит, пока не упрётся
     if(!e.fear||v&&v!=e.bar)e.bar=0;if(!v)return;const ok=v=>v!=e.bar&&!wallAt(s,e.x+v*26,e.y-6)&&(solidAt(s,e.x+v*24,e.y+4)||!!e.on)&&!s.b.some(h=>h.k=='hippo'&&(!h.trip&&h.tx==null||h.stuck>.1)&&Math.abs(h.y-e.y)<20&&(h.x-e.x)*v>38&&Math.abs(h.x-e.x)<60); // стоящий бегемот загораживает, идущий нет
-    if(!ok(v)&&wild)v=-v;e.dir=v;if(ok(v)){e.go=v*(wild?150:115);e.was=v}else{if(e.was)s.ev.push(['skid',e.x+v*34,e.y,v]);e.was=0}});}
+    if(!ok(v)&&wild)v=-v;e.dir=v;if(ok(v)){e.go=v*(wild?150:115);e.was=v}else{if(e.was){e.want=v;s.ev.push(['skid',e.x+v*34,e.y,v])}e.was=0}});}
+// жираф сменил позу: дорога могла открыться. Слон, если мышь всё ещё позади, бежит дальше, бегемот снова идёт, куда звали
+function again(s){for(const b of s.b){if(b.k=='hippo'&&b.want!=null&&b.tx==null&&!b.trip){b.tx=b.want;b.want=null;b.stuck=0}
+  if(b.k=='ele'){b.bar=0;if(b.want&&!b.was&&s.b.some(m=>m.k=='mouse'&&Math.abs(m.y-b.y)<30&&(b.x-m.x)*b.want>0&&Math.abs(m.x-b.x)<200))b.was=b.want;b.want=0}}}
 function step(s,mv,call){
   const R=ROOMS[s.i];s.t+=DT;s.ev=[];if(s.dead||s.win)return;eles(s);s.cd=Math.max(0,s.cd-DT);
   if(call>=0&&s.cd<=0){s.cd=.15;s.ev.push(['call',call]);
     if(call==0)s.e.forEach((e,i)=>wake.e(s,i));
     if(call==1&&!s.g.some(g=>g.to>=0))s.g.forEach((g,i)=>wake.g(s,i));
     if(call==2)s.k.forEach((k,i)=>wake.k(s,i));
-    if(call==3)s.b.forEach((b,i)=>{if(b.k=='hippo'&&!b.cage){const c=s.b[0],up=c.on&&c.on.id=='b'+i;b.stuck=0;
+    if(call==3)s.b.forEach((b,i)=>{if(b.k=='hippo'&&!b.cage){const c=s.b[0],up=c.on&&c.on.id=='b'+i;b.stuck=0;b.want=null;
       // верхом: один зов, и едет туда, куда смотрит чудик, пока не упрётся. Второй зов: стоп
       if(up&&b.trip){b.tx=cell(b.x+b.trip*8);b.trip=0}else if(up){b.trip=c.dir;b.tx=null}else{b.trip=0;b.tx=hipTo(c)}
       s.ev.push(['ans',3,i])}});if(call==3)s.b.forEach((b,i)=>{if(b.k=='dillo'&&!b.held&&!b.att&&!b.fly&&!b.roll){b.roll=true;s.ev.push(['ans',3,i])}});}
@@ -162,7 +165,7 @@ function step(s,mv,call){
       let X=a.x+(d.x-d.dir*16-a.x)*e,Y=d.y-Math.sin(e*3.14)*10;if(a.part=='head'){X=h[0]+a.off;Y=h[1]}
       b.vx=b.vy=0;if(hit(s,b,X,Y)){b.att=null;continue}b.x=X;b.y=Y; // упёрся в стену: голова едет дальше без него
       if(g.p>=1){b.att=null;b.gnd=true}}
-    if(g.p>=1){g.st=g.to;g.to=-1;g.a=ANG[g.st];
+    if(g.p>=1){g.st=g.to;g.to=-1;g.a=ANG[g.st];if(R.box)again(s);
       if(g.st==2)for(const b of s.b)if(!b.held&&Math.abs(b.x-d.x)<6+b.w/2&&b.y>d.y-L+1&&b.y-b.h<d.y){
         const q=(Math.atan2(d.y-b.y,d.dir*(b.x-d.x))>=g.pa-.02?-1:1)*d.dir*(6+b.w/2+.1);b.x=d.x+(hit(s,b,d.x+q,b.y)?-q:q)}}});
   const TR=trees(R),free=(o,vx=0,vy=0)=>{if(o.k){o.held=false;if(vy){o.fly=true;o.vx=vx;o.vy=vy;o.dir=Math.sign(vx)}}else{o.ph=5;o.vx=vx;o.vy=vy}},
