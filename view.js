@@ -395,7 +395,7 @@ function frame(t){requestAnimationFrame(frame);const dt=G.pause?0:Math.min(.05,(
     if(!demo&&!learn.air&&learn.wheel>1&&!airOn&&!c0.gnd&&c0.hc>0&&c0.vy<0&&c0.air>.12&&!s.b.some(b=>b.roll)){airOn=true;airX=c0.x}
     if(airOn&&c0.gnd){airOn=false;if(Math.abs(c0.x-airX)>30){learn.air=1;save()}}
     if(!learn.walk&&mvn&&!wheel.on&&(walked+=dt)>.35){learn.walk=1;save()}
-    acc+=dt*(slowNow||airOn&&!c0.aim&&!mvn||wheel.on&&learn.wheel<2?0:wheel.on?.05:airOn?.5:1); // при открытом колесе время почти стоит
+    acc+=dt*(slowNow||airOn&&!c0.aim&&!mvn||wheel.on?.3:airOn?.5:1); // при открытом колесе время замедляется, но идёт
     while(acc>=DT){acc-=DT;if(demo){const a=demo[demo.f/6|0];if(a){step(s,a[0],demo.f%6?-1:a[1]);demo.f++;events()}else{step(s,0,-1);events()}continue}
       const mv=wheel.on&&wheel.src=='key'?0:Math.sign((K.KeyD||K.ArrowRight||K.tR?1:0)-(K.KeyA||K.ArrowLeft||K.tL?1:0)+padX)||(wheel.on?0:tap);tap=0;
       // зов не теряется, если зверь ещё занят: ждёт до полусекунды
