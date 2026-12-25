@@ -376,6 +376,7 @@ const puff=(X,Y,c,n,v=90)=>{for(let i=0;i<n;i++)fx.push({k:'p',x:X,y:Y,vx:(Math.
 let deadT=0;
 function events(){const R=ROOMS[room],c=s.b[0];for(const e of s.ev){const n=e[1];
   if(e[0]=='call'){if(!demo){learn['s'+n]=(learn['s'+n]||0)+1;if(learn['s'+n]<4)save()}CALL[n]();mouth=.35;fx.push({k:'w',x:c.x,y:c.y-14,f:FR[n],c:known[n]?COL[n]:'#fff',t:0,d:.6,r:150})}
+  if(e[0]=='skid'){puff(e[1],e[2],PAPER?'#c9c7c0':'#fff',6,60);play('bonk',.4)} // слон упёрся
   if(e[0]=='ans'){ANS[n]();const d=spot(n,e[2]);fx.push({k:'n',x:d[0],y:Math.max(16,d[1]),f:FR[n],c:COL[n],t:0,d:1})}
   if(e[0]=='stomp'){shake=.8;tone(75,32,.35,'sine',.55);play('stomp',1,.8);for(const d of s.e)puff(d.x+27,d.y,'#fff',10)}
   if(e[0]=='slide')tone(700,260,.3,'sine',.14);if(e[0]=='whee'){tone(300,760,.25,'sine',.2);puff(n,e[2],'#fff',5)}

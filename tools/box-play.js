@@ -18,3 +18,4 @@ for(const X of [175,190,205]){const s=mk('Островок'),e=B(s,'ele'),M=B(s,
  run(s,s.b[0].x>66?-1:1,-1,s=>Math.abs(s.b[0].x-67)<3,60);run(s,1,-1,(s,n)=>n>0);run(s,0,3,(s,n)=>n>10&&H.tx==null,900);say('зову к уступу',s);run(s,1,-1,s=>s.b[0].x>H.x-4,90);wait2(s,20);say('на нём',s);
  run(s,0,3,(s,n)=>n>10&&(!H.trip||H.x>e.x-66),600);if(H.trip)run(s,0,3,(s,n)=>n>25);say('подъехал',s);
  run(s,1,0,(s,n)=>n>25&&s.b[0].gnd,120);wait2(s,40);say('на слона?',s);run(s,s.b[0].x<232?1:-1,-1,s=>Math.abs(s.b[0].x-Math.min(232,e.x+38))<3,80);wait2(s,3);run(s,1,0,(s,n)=>n>25&&s.b[0].gnd,120);say('прыжок',s);run(s,1,-1,()=>false,80);say('конец',s)}
+for(const X of [170,190,210,230]){const s=mk('Островок'),e=B(s,'ele'),M=B(s,'mouse'),H=B(s,'hippo');run(s,1,-1,s=>s.b[0].x>X,900);run(s,0,3,(s,n)=>n>10&&H.tx==null,900);run(s,1,-1,s=>s.b[0].x>M.x+20,900);run(s,-1,-1,s=>e.x>125,900);wait2(s,200);say('бегемот первым, '+X,s)}
