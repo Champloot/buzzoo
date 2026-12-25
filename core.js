@@ -19,7 +19,12 @@ const ROOMS=[
  {name:'Следом',chud:[70,300],solid:[[0,15,8,3],[8,13,1,5],[9,15,17,3],[26,14,6,4]],thorn:[[9,15,17]],koa:[{x:18,y:300,h:120,dir:1}],dillo:[[120,300,-1]],exit:[600,280]},
  {name:'Через камень',chud:[115,260],solid:[[0,13,8,5],[8,15,18,3],[17,14,1,1],[26,14,6,4]],thorn:[[8,15,9],[18,15,8]],ele:[{x:56,y:260}],dillo:[[190,300,1]],exit:[600,280]}
 ];
-const DRAFTS=[]; // черновики комнат: видны только по адресу ?new
+const DRAFTS=[
+ {name:'Две спины',chud:[50,260],solid:[[0,13,6,5],[6,15,20,3],[15,14,1,1],[26,14,6,4]],thorn:[[6,15,9],[16,15,10]],dillo:[[150,300,1],[500,300,1]],exit:[600,280]},
+ {name:'Санки',chud:[30,220],solid:[[0,11,3,7],[3,13,10,5],[23,15,5,3],[28,14,4,4]],water:[[13,17,10,1]],thorn:[[23,15,5]],gir:[{x:356,y:260,dir:-1,st:2}],dillo:[[86,260,1]],exit:[600,280]},
+ {name:'Дуэт',chud:[24,220],solid:[[0,11,2,7],[2,13,5,5],[24,15,4,3],[28,14,4,4]],water:[[7,17,17,1]],thorn:[[24,15,4]],gir:[{x:230,y:260,dir:-1,st:1},{x:390,y:300,dir:1,st:0}],dillo:[[62,260,1]],exit:[600,280]},
+ {name:'Второй этаж',chud:[115,260],solid:[[0,13,8,5],[8,15,12,3],[27,14,5,4]],water:[[20,17,7,1]],thorn:[[8,15,12]],ele:[{x:56,y:260}],gir:[{x:410,y:240,dir:-1,st:1}],dillo:[[190,300,1]],exit:[600,280]}
+]; // черновики комнат: видны только по адресу ?new
 const body=(k,x,y,dir)=>({k,x,y,vx:0,vy:0,w:k=='chud'?14:k=='crate'?18:16,h:k=='chud'?26:k=='crate'?18:14,
   gnd:false,fly:false,land:0,dir:dir||1,roll:false,on:null,att:null,held:false,push:0,slip:0,climb:0,aim:0,ride:-1,rf:false,rc:0,sl:0,sd2:1,air:9,hc:0,r:0,sx:x,sy:y,sd:dir||1});
 function make(i){const r=ROOMS[i];return{i,t:0,dead:false,win:false,open:false,hold:0,cd:0,ev:[],
