@@ -26,7 +26,7 @@ const DRAFTS=[
  {name:'Второй этаж',chud:[115,260],solid:[[0,13,8,5],[8,15,12,3],[27,14,5,4]],water:[[20,17,7,1]],thorn:[[8,15,12]],ele:[{x:56,y:260}],gir:[{x:410,y:240,dir:-1,st:1}],dillo:[[190,300,1]],exit:[600,280]}
 ]; // черновики комнат: видны только по адресу ?new
 const body=(k,x,y,dir)=>({k,x,y,vx:0,vy:0,w:k=='chud'?14:k=='crate'?18:16,h:k=='chud'?26:k=='crate'?18:14,
-  gnd:false,fly:false,land:0,dir:dir||1,roll:false,on:null,att:null,held:false,push:0,slip:0,climb:0,aim:0,ride:-1,rf:false,rc:0,sl:0,sd2:1,air:9,hc:0,r:0,sx:x,sy:y,sd:dir||1});
+  gnd:false,fly:false,land:0,dir:dir||1,roll:false,on:null,att:null,held:false,push:0,slip:0,climb:0,aim:0,ride:-1,rf:false,rc:0,ro:0,rl:0,sl:0,sd2:1,air:9,hc:0,r:0,sx:x,sy:y,sd:dir||1});
 function make(i){const r=ROOMS[i];return{i,t:0,dead:false,win:false,open:false,hold:0,cd:0,ev:[],
   b:[body('chud',...r.chud),...(r.crate||[]).map(c=>body('crate',...c)),...(r.dillo||[]).map(c=>body('dillo',...c))],
   g:(r.gir||[]).map(g=>({st:g.st,to:-1,p:0,a:ANG[g.st],pa:ANG[g.st]})),
@@ -69,10 +69,13 @@ const wake={e(s,i){const e=s.e[i];if(e.t<=0){e.t=.7;s.ev.push(['ans',0,i])}},k(s
 const RIDE=17;
 function ride(s,mv,old){const R=ROOMS[s.i],c=s.b[0];c.rc=Math.max(0,c.rc-DT);
   if(c.ride<0&&!c.held&&!c.att&&!c.on&&!c.gnd&&c.vy>=0&&!c.rc)s.b.forEach((d,i)=>{if(c.ride>=0||d.k!='dillo'||d.held||d.att)return;const [cy,dy]=old[i];
-    if(Math.abs(c.x-d.x)<13&&cy<=dy-RIDE+4&&c.y>=d.y-RIDE){c.ride=i;c.rf=!mv;c.fly=false;c.sl=0;s.ev.push(['mount',d.x,d.y])}});
+    if(Math.abs(c.x-d.x)<22&&cy<=dy-RIDE+4&&c.y>=d.y-RIDE){c.ride=i;c.rf=!mv;c.fly=false;c.sl=0;c.ro=c.x-d.x;c.rl=0;s.ev.push(['mount',d.x,d.y])}});
+  // катится прямо на чудика: подхватывает его на спину, поэтому упавший может забраться обратно
+  if(c.ride<0&&!c.held&&!c.att&&!c.rc&&c.gnd&&!c.sl&&!c.slip)s.b.forEach((d,i)=>{const q=c.x-d.x;if(c.ride<0&&d.k=='dillo'&&d.roll&&d.gnd&&!d.sl&&!d.held&&!d.att&&Math.abs(c.y-d.y)<2&&Math.abs(q)<15&&d.dir*q>0&&!hit(s,c,d.x,d.y-RIDE)){c.ride=i;c.rf=!mv;c.ro=q;c.rl=RIDE;s.ev.push(['mount',d.x,d.y])}});
   if(c.ride<0)return;const d=s.b[c.ride],off=()=>{c.ride=-1;c.rc=.3;c.gnd=false;c.vy=0};if(!mv)c.rf=true;
-  if(d.held||d.att||hit(s,c,d.x,d.y-RIDE))return off(); // утащила коала или задел головой потолок
-  c.x=d.x;c.y=d.y-RIDE;c.vx=c.vy=0;c.gnd=true;c.on=null;c.land=0;c.air=0;if(d.roll)c.dir=d.dir;
+  if(d.held||hit(s,c,d.x,d.y-RIDE))return off(); // утащила коала или задел головой потолок
+  c.ro-=Math.sign(c.ro)*Math.min(Math.abs(c.ro),150*DT);c.rl=Math.max(0,c.rl-130*DT);if(c.ro&&hit(s,c,d.x+c.ro,d.y-RIDE))c.ro=0;
+  c.x=d.x+c.ro;c.y=d.y-RIDE+c.rl;c.vx=c.vy=0;c.gnd=true;c.on=null;c.land=0;c.air=0;if(d.roll)c.dir=d.dir;
   if(mv&&c.rf&&!d.roll&&d.gnd){off();c.aim=mv;c.x+=mv*WALK*DT}}
 function step(s,mv,call){
   const R=ROOMS[s.i];s.t+=DT;s.ev=[];if(s.dead||s.win)return;s.cd=Math.max(0,s.cd-DT);
