@@ -19,7 +19,7 @@ let s,room=0,done={},known=[0,0,0,0],fx=[],shake=0,wipe=1,wdir=-1,next=null,cloc
 let learn={walk:0,wheel:0,air:0,slow:0},walked=0,slowNow=false,airOn=false,airX=0,tipT=0,tipK='',tall=null,topY=999,drown=false,notes={},toast=0,safe=null;
 try{const p=JSON.parse(!MAP&&localStorage.zoo2||'{}'),d=localStorage[STORE]?JSON.parse(localStorage[STORE]):{known:p.known,done:{},room:0};
   if(!localStorage[STORE]){for(const i in p.done||{})done[+i<7?i:+i==7?12:+i+(+i==8?-1:+i==9?1:-2)]=1;if(p.used)learn.walk=1,learn.wheel=2;room=p.room<7?p.room:0}else{done=d.done||{};room=d.room||0;Object.assign(learn,d.learn);notes=d.notes||{}}
-  known=d.known||known;
+  known=d.known||known;if(learn.wheel>8)for(let n=0;n<4;n++)if(known[n]&&learn['s'+n]==null)learn['s'+n]=3; // уже знакомые звери
   const OLD=['Мостик и лифт','Бросок','Нора','Топот','В такт','Горка','Все вместе','Высокая дверь','Другое дерево','Туда и обратно','Сквозняк','Пересадка','Навстречу']; // раньше прогресс хранился по номерам
   for(const k of Object.keys(done))if(OLD[k]){done[OLD[k]]=1;delete done[k]}
   room=localStorage[STORE]||p.room?Math.max(0,ROOMS.findIndex(r=>r.name==(typeof room=='number'?OLD[room]:room))):0 // новый игрок начинает с первой
@@ -235,9 +235,9 @@ function drawWheel(){if(!wheel.on||wheel.src=='num'&&performance.now()-wheel.t<1
     if(!coarse){x.save();x.translate(X+C*28,Y+S*28);x.rotate(a);x.fillStyle=on||PAPER?INK:'#eafaf4';x.beginPath();x.moveTo(6,0);x.lineTo(-3,-6);x.lineTo(-3,6);x.fill();x.restore();
       x.fillStyle=on||PAPER?INK:'#a9d3cb';x.font='700 11px Rubik,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(i+1,X+Math.cos(a+.52)*62,Y+Math.sin(a+.52)*62);x.textBaseline='alphabetic'}}
   hub(X,Y);x.restore()}
-// предпросмотр: что будет, если отпустить колесо прямо сейчас (только для уже знакомых звуков)
+// предпросмотр: что будет, если отпустить колесо прямо сейчас. Только первые три зова каждого зверя: дальше он решал бы загадки за игрока
 const GH=PAPER?'#6b7078':'#fff';
-function preview(){const n=wheel.on?wheel.sel:-1;if(n<0||!known[n])return;const R=ROOMS[room],a=clone(s),b=clone(s),N=n==2?170:n==0&&s.k.some(k=>k.ph)?130:78,path=s.b.map(()=>[]),kp=s.k.map(()=>[]),dif=s.b.map(()=>0),at=Math.min(N-1,((clock*1.1)%(N*DT+.5))/DT|0);
+function preview(){const n=wheel.on?wheel.sel:-1;if(n<0||!known[n]||!slowNow&&(learn['s'+n]||0)>=3)return;const R=ROOMS[room],a=clone(s),b=clone(s),N=n==2?170:n==0&&s.k.some(k=>k.ph)?130:78,path=s.b.map(()=>[]),kp=s.k.map(()=>[]),dif=s.b.map(()=>0),at=Math.min(N-1,((clock*1.1)%(N*DT+.5))/DT|0);
   b.cd=0;for(let i=0;i<N;i++){step(a,0,-1);step(b,0,i?-1:n);b.b.forEach((q,j)=>{path[j].push({...q});dif[j]=Math.max(dif[j],Math.hypot(q.x-a.b[j].x,q.y-a.b[j].y))});b.k.forEach((q,j)=>kp[j].push({...q}))}
   if(n==1)(R.gir||[]).forEach((d,i)=>{const g=s.g[i];if(g.to<0){const h=headOf(d,[0,Math.PI/4,Math.PI/2][(g.st+1)%3]);x.globalAlpha=.55;ln([[d.x,d.y+5],[h[0],h[1]+6]],11,COL[1]);el(h[0],h[1]+6,13,7,COL[1]);x.globalAlpha=1}});
   // топот стряхнёт коалу: стрелка к новому дереву
@@ -355,7 +355,7 @@ if(PAPER){const I={},C={};for(const n of ['tile_top','tile','tile_brick','tile_w
 const puff=(X,Y,c,n,v=90)=>{for(let i=0;i<n;i++)fx.push({k:'p',x:X,y:Y,vx:(Math.random()-.5)*v*2,vy:-Math.random()*v,r:2+Math.random()*3,c,t:0,d:.6})};
 let deadT=0;
 function events(){const R=ROOMS[room],c=s.b[0];for(const e of s.ev){const n=e[1];
-  if(e[0]=='call'){CALL[n]();mouth=.35;fx.push({k:'w',x:c.x,y:c.y-14,f:FR[n],c:known[n]?COL[n]:'#fff',t:0,d:.6,r:150})}
+  if(e[0]=='call'){if(!demo){learn['s'+n]=(learn['s'+n]||0)+1;if(learn['s'+n]<4)save()}CALL[n]();mouth=.35;fx.push({k:'w',x:c.x,y:c.y-14,f:FR[n],c:known[n]?COL[n]:'#fff',t:0,d:.6,r:150})}
   if(e[0]=='ans'){ANS[n]();const d=spot(n,e[2]);fx.push({k:'n',x:d[0],y:Math.max(16,d[1]),f:FR[n],c:COL[n],t:0,d:1})}
   if(e[0]=='stomp'){shake=.8;tone(75,32,.35,'sine',.55);play('stomp',1,.8);for(const d of R.ele)puff(d.x+27,d.y,'#fff',10)}
   if(e[0]=='slide')tone(700,260,.3,'sine',.14);if(e[0]=='whee'){tone(300,760,.25,'sine',.2);puff(n,e[2],'#fff',5)}
