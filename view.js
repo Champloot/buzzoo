@@ -1,6 +1,7 @@
 {
 const {T,DT,L,BACK,ROOMS,make,step,headOf,trees,low,LOW,clone,hit,landAt}=ZOO,$=i=>document.getElementById(i),cv=$('c');let x=cv.getContext('2d');
 const PAPER=!/[?&]old/.test(location.search),NEW=/[?&]new/.test(location.search)&&ZOO.DRAFTS.length>0; // бумажный вид на рисунках Kenney (CC0); ?old: прежний плоский, ?new: черновики комнат
+const BOX=/[?&]box/.test(location.search);if(BOX)ROOMS.splice(0,99,...ZOO.BOX);const hipo=()=>!!ROOMS[room]?.hip; // песочница: бегемот и мышь, без цели
 if(NEW)ROOMS.push(...ZOO.DRAFTS);
 // карта вместо таблицы комнат: черновик по адресу ?map, прогресс у неё свой
 const MAP=/[?&]map/.test(location.search),STORE=MAP?'zoo4':'zoo3',LAST=ROOMS.length;let at=null,near=null;
@@ -24,14 +25,14 @@ try{const p=JSON.parse(!MAP&&localStorage.zoo2||'{}'),d=localStorage[STORE]?JSON
   for(const k of Object.keys(done))if(OLD[k]){done[OLD[k]]=1;delete done[k]}
   room=localStorage[STORE]||p.room?Math.max(0,ROOMS.findIndex(r=>r.name==(typeof room=='number'?OLD[room]:room))):0 // новый игрок начинает с первой
   }catch(e){}
-const save=()=>{if(NEW)return;try{localStorage[STORE]=JSON.stringify({done,known,learn,notes,room:ROOMS[room=='ed'?0:room].name})}catch(e){}};
+const save=()=>{if(NEW||BOX)return;try{localStorage[STORE]=JSON.stringify({done,known,learn,notes,room:ROOMS[room=='ed'?0:room].name})}catch(e){}};
 function load(i){room=i;if(ROOMS[i]?.map)stage(ROOMS[i]);s=make(i);if(at&&ROOMS[i]?.map){Object.assign(s.b[0],{x:at[0],y:at[1]})}at=null;near=null;pend=-1;demo=null;meet=[0,1,2,3].filter(n=>kinds(n).length&&!known[n]);meetT=.7;slowNow=airOn=false;tall=null;safe=null;topY=999;tipT=0;if(drown){drown=false;tipK='steer';tipT=6}fx=[];end=false;save();bar()}
 // знакомство: незнакомый зверь поёт, волна летит к чудику и появляется в колесе
 let meet=[],meetT=0;
-const kinds=n=>{const R=ROOMS[room];return n==3?s.b.map((b,i)=>b.k=='dillo'?i:-1).filter(i=>i>=0):((n==0?R.ele:n==1?R.gir:R.koa)||[]).map((_,i)=>i)};
+const kinds=n=>{const R=ROOMS[room];return n==3?s.b.map((b,i)=>b.k=='dillo'||b.k=='hippo'?i:-1).filter(i=>i>=0):((n==0?R.ele:n==1?R.gir:R.koa)||[]).map((_,i)=>i)};
 const can=n=>n>=0&&n<4&&!!known[n]&&kinds(n).length>0; // звук есть в колесе, только если такой зверь есть в комнате
-const spot=(n,i)=>{const R=ROOMS[room],d=n==0?R.ele[i]:n==1?R.gir[i]:n==2?s.k[i]:s.b[i];if(n==1){const h=headOf(d,s.g[i].a);return[h[0],Math.max(16,h[1]-16)]}
-  return n==0?[d.x+34,d.y-84]:n==2?[d.x,Math.max(16,d.y-14)]:[d.x,d.y-24]};
+const spot=(n,i)=>{const R=ROOMS[room],d=n==0?s.e[i]:n==1?R.gir[i]:n==2?s.k[i]:s.b[i];if(n==1){const h=headOf(d,s.g[i].a);return[h[0],Math.max(16,h[1]-16)]}
+  return n==0?[d.x+34,d.y-84]:n==2?[d.x,Math.max(16,d.y-14)]:[d.x,d.y-(d.k=='hippo'?46:24)]};
 function social(dt){if(meet.length&&(meetT-=dt)<=0){const n=meet.shift();meetT=1.2;ANS[n]();kinds(n).forEach((i,j)=>{const [X,Y]=spot(n,i);fx.push({k:'f',x:X,y:Y,f:FR[n],c:COL[n],t:0,d:1.3,end:j?0:()=>{known[n]=1;save();CALL[n]();fx.push({k:'w',x:s.b[0].x,y:s.b[0].y-14,f:FR[n],c:COL[n],t:0,d:.5,r:40})}})})}
   if((hum-=dt)<0){hum=3+Math.random()*3;const a=[0,1,2,3].filter(n=>known[n]&&kinds(n).length);if(a.length){const n=a[Math.random()*a.length|0],k=kinds(n),[X,Y]=spot(n,k[Math.random()*k.length|0]);fx.push({k:'n',x:X,y:Y,f:FR[n],c:COL[n],t:0,d:1.6})}}}
 function go(i){if(next==null){next=i;wdir=1}}
@@ -156,7 +157,7 @@ function koala(d,k){const run=k.ph==4,y=k.y+(k.ph>3?-24:16-40*Math.max(0,(k.y-d.
   const X=k.x+(k.ph>2?0:d.dir*3),c='#a7a3c7',dk='#847fa8';el(X,y+7,9,11,c);el(X,y+9,5,7,'#e6e3f5');for(const o of [-1,1]){el(X+o*9,y-9,6,6,dk);el(X+o*9,y-9,3.4,3.4,'#f3c9dc')}
   el(X,y-4,10,8.5,c);el(X,y-2,2.6,3.6,'#38324f');const bl=!k.ph&&clock%4<2.4;for(const o of [-1,1])bl?ln([[X+o*5-1.6,y-5],[X+o*5+1.6,y-5]],1.5,'#38324f'):eye(X+o*5,y-5,1.7);
   const r=k.ph?12:7;for(const o of [-1,1])ln([[X+o*7,y+3],[X+o*r,y+(k.ph?12:8)]],4.5,dk);}
-function elephant(d,e){const c='#a3b9e0',k='#8aa3d1',X=d.x,Y=d.y-5,up=e.t>.58?Math.min(1,(.7-e.t)*11)*15:0,b=e.t>.48&&e.t<.58?3:0;
+function elephant(d,e){const c='#a3b9e0',k='#8aa3d1',X=d.x,Y=d.y-1,up=e.t>.58?Math.min(1,(.7-e.t)*11)*15:0,b=e.t>.48&&e.t<.58?3:0;
   PAPER||el(X+4,Y+2,48,5,'#86c5b3');x.save();x.translate(0,b);for(const o of [-22,14])rr(X+o,Y-28,12,28-b,4,k);rr(X-14,Y-28,13,28-b,4,c);
   el(X,Y-42,36,25,c);ln([[X-34,Y-46],[X-42,Y-28]],2.5,k);rr(X+20,Y-30-up,13,28,5,c);
   el(X+34,Y-54-up*.3,18,17,c);el(X+22,Y-52-up*.3,12,16,k,.15);
@@ -181,6 +182,13 @@ function dillo(b){const c='#d9825f',k='#a9543a',q=b.dir;x.save();x.translate(b.x
   if(b.roll||b.fly||b.held||s.b[0].ride>=0&&s.b[s.b[0].ride].x==b.x){x.translate(0,-8);x.rotate(b.x*.13);el(0,0,8.5,8.5,c);for(const r of [6,3.3]){x.strokeStyle=k;x.lineWidth=1.6;x.beginPath();x.arc(0,0,r,0,4.6);x.stroke()}}
   else{for(const o of [-4,3])rr(o-1.5,-4,3.4,4,1,'#f0b79a');ln([[-q*8,-4],[-q*14,-2]],2.6,'#f0b79a');el(q*8,-5.5,5.5,3.8,'#f0b79a',q*.25);el(q*6,-10,2,3,'#f0b79a');eye(q*8,-6.5,1.3);
     x.fillStyle=c;x.beginPath();x.ellipse(0,-3,9.5,11,0,Math.PI,0);x.fill();for(const o of [-4,0,4])ln([[o,-12+Math.abs(o)*.4],[o,-4]],1.4,k)}x.restore()}
+function hippo(b){const c='#c98bb0',k='#a5648d',q=b.dir,w=Math.abs(b.x-(b.lx??b.x))>.1?Math.sin(clock*12)*3:0;b.lx=b.x;x.save();x.translate(b.x,b.y);x.scale(1,1);
+  for(const o of [-18,-8,9,19])rr(o-4,-9-(o%2?w:0)*.4,8,9,3,k);rr(-29,-31,50*1.0,25,12,c);
+  rr(q>0?6:-32,-36,26,24,10,c);rr(q>0?16:-36,-25,20,16,8,'#dba3c4');el(q*13,-37,3.4,3.8,c);el(q*20,-37,3.4,3.8,c);
+  const E=()=>{el(q*18,-29,2.6,3,'#fff');el(q*18.6,-29,1.4,1.8,'#2a2a2a');el(q*30,-20,1.4,1.4,'#7a3f63');el(q*24,-20,1.4,1.4,'#7a3f63')};Q?keep(E):E();x.restore()}
+const sink=b=>{const w=(ROOMS[room].water||[]).find(w=>b.x>w[0]*T&&b.x<(w[0]+w[2])*T&&b.y>w[1]*T+4);if(!w)return;x.save();x.beginPath();x.rect(w[0]*T+2,w[1]*T-6,w[2]*T-4,99);x.clip();water(ROOMS[room]);x.restore()}; // в воде видна только спина
+function mouse(b){const q=b.dir,r=b.run?Math.sin(clock*30)*1.5:0;x.save();x.translate(b.x,b.y);ln([[-q*7,-3],[-q*13,-5+r],[-q*17,-2-r]],1.8,'#d98aa0');el(0,-5,8.500,5.500,'#a7a3b5');el(q*7,-6,4.500,3.8,'#a7a3b5');el(q*3,-11,3.6,3.8,'#e8b3c2');
+  const E=()=>{el(q*8,-7,1.2,1.4,'#2a2a2a');el(q*11.5,-5.5,1.3,1.1,'#d9536f')};Q?keep(E):E();x.restore()}
 function crate(b){const X=b.x,Y=b.y;rr(X-10.5,Y-20.5,21,21,2.5,'#5a3418');rr(X-9,Y-19,18,18,1,'#e0a458');for(const o of [-13,-7])ln([[X-6,Y+o],[X+6,Y+o]],1.2,'#a86a2c');
   ln([[X-6.500,Y-4],[X+6.500,Y-16]],3.4,'#c98842');for(const q of [[X-9,Y-19,18,3.6],[X-9,Y-4.600,18,3.6],[X-9,Y-19,3.6,18],[X+5.4,Y-19,3.6,18]])rr(...q,.6,'#f3c37e');
   for(const a of [-7.2,7.2])for(const c of [-17.2,-2.800])el(X+a,Y+c,.9,.9,'#5a3418')}
@@ -222,6 +230,7 @@ function face(n){ // мордочки: слон, жираф, коала, бро�
   if(n==0){el(-10,-1,7,9,'#6484bf');el(10,-1,7,9,'#6484bf');el(0,-1,9.5,10,'#7f9fd6');ln([[0,3],[0,10],[3,13]],5,'#7f9fd6');eye(-4,-3,1.8);eye(4,-3,1.8)}
   if(n==1){ln([[-5,-7],[-6,-14]],2.2,'#b86a24');ln([[5,-7],[6,-14]],2.2,'#b86a24');el(-11,-5,5,2.6,'#f7b92e',.3);el(11,-5,5,2.6,'#f7b92e',-.3);rr(-7,-9,14,20,7,'#f7b92e');rr(-6.500,3,13,9,4.5,'#ffe0a0');eye(-4,-3,1.8);eye(4,-3,1.8);el(-2.500,8,.9,1.2,'#b86a24');el(2.5,8,.9,1.2,'#b86a24')}
   if(n==2){for(const q of [-1,1]){el(q*10,-6,6.5,6.5,'#8d83ab');el(q*10,-6,3.5,3.5,'#e9c9dc')}el(0,0,10.5,9.5,'#a79dc6');el(0,1,3,4.5,'#3b3550');eye(-5,-2,1.7);eye(5,-2,1.7)}
+  if(n==3&&hipo()){el(-6,-11,3.2,3.6,'#c98bb0');el(6,-11,3.2,3.6,'#c98bb0');rr(-9,-11,18,18,8,'#c98bb0');rr(-12,0,24,13,6,'#dba3c4');el(-5,4,1.5,1.5,'#7a3f63');el(5,4,1.5,1.5,'#7a3f63');eye(-4,-5,1.8);eye(4,-5,1.8);return}
   if(n==3){x.save();x.translate(-1,8);x.scale(1.25,1.25);dilloRaw({x:0,y:0,dir:1});x.restore()}}
 const dilloRaw=dillo;let hub=(X,Y)=>{for(const o of [-1,1]){x.fillStyle=YEL;x.beginPath();x.moveTo(X+o*13,Y-6);x.quadraticCurveTo(X+o*16.5,Y-13,X+o*14,Y-20);x.quadraticCurveTo(X+o*8,Y-17,X+o*5,Y-12);x.fill()}
   el(X,Y,15.5,15,PUR);mug(X,Y-3,0,1,wheel.sel>=0,0,1.15)}; // рот закрыт: отпустишь, и будет тишина
@@ -237,7 +246,7 @@ function drawWheel(){if(!wheel.on||wheel.src=='num'&&performance.now()-wheel.t<1
   hub(X,Y);x.restore()}
 // предпросмотр: что будет, если отпустить колесо прямо сейчас. Только первые три зова каждого зверя: дальше он решал бы загадки за игрока
 const GH=PAPER?'#6b7078':'#fff';
-function preview(){const n=wheel.on?wheel.sel:-1;if(n<0||!known[n]||!slowNow&&(learn['s'+n]||0)>=3)return;const R=ROOMS[room],a=clone(s),b=clone(s),N=n==2?170:n==0&&s.k.some(k=>k.ph)?130:78,path=s.b.map(()=>[]),kp=s.k.map(()=>[]),dif=s.b.map(()=>0),at=Math.min(N-1,((clock*1.1)%(N*DT+.5))/DT|0);
+function preview(){const n=wheel.on?wheel.sel:-1;if(BOX||n<0||!known[n]||!slowNow&&(learn['s'+n]||0)>=3)return;const R=ROOMS[room],a=clone(s),b=clone(s),N=n==2?170:n==0&&s.k.some(k=>k.ph)?130:78,path=s.b.map(()=>[]),kp=s.k.map(()=>[]),dif=s.b.map(()=>0),at=Math.min(N-1,((clock*1.1)%(N*DT+.5))/DT|0);
   b.cd=0;for(let i=0;i<N;i++){step(a,0,-1);step(b,0,i?-1:n);b.b.forEach((q,j)=>{path[j].push({...q});dif[j]=Math.max(dif[j],Math.hypot(q.x-a.b[j].x,q.y-a.b[j].y))});b.k.forEach((q,j)=>kp[j].push({...q}))}
   if(n==1)(R.gir||[]).forEach((d,i)=>{const g=s.g[i];if(g.to<0){const h=headOf(d,[0,Math.PI/4,Math.PI/2][(g.st+1)%3]);x.globalAlpha=.55;ln([[d.x,d.y+5],[h[0],h[1]+6]],11,COL[1]);el(h[0],h[1]+6,13,7,COL[1]);x.globalAlpha=1}});
   // топот стряхнёт коалу: стрелка к новому дереву
@@ -297,11 +306,11 @@ function mapArt(R){const P=(t,X,Y,z,c='#2a2a2a')=>{x.textAlign='center';x.font=`
     if(!o)for(let i=-4;i<=4;i++)ln([[X+i*12,Y-140],[X+i*12,Y]],4,'#2a2a2a')}}
 function draw(){const R=ROOMS[room],w=cv.clientWidth*devicePixelRatio|0,h=w*9/16|0;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
   x.setTransform(w/640,0,0,w/640,0,0);sky();if(shake>0&&!calm)x.translate(Math.sin(clock*90)*shake*5,Math.cos(clock*70)*shake*6);
-  trees(R).forEach(tree);(R.ele||[]).forEach((d,i)=>elephant(d,s.e[i]));sign(R);
+  trees(R).forEach(tree);(R.ele||[]).forEach((d,i)=>elephant(s.e[i],s.e[i]));sign(R);
   gate(R);water(R);ground(R);thorns(R);if(R.gate)wire(R);plate(R);if(R.map)mapArt(R);(R.gir||[]).forEach((d,i)=>{giraffe(d,s.g[i]);
     // стоит в воде: ноги уходят под воду. Островка нет, потому что там правда вода
     const cx=d.x-d.dir*25,w=(R.water||[]).find(w=>cx>w[0]*T&&cx<(w[0]+w[2])*T);if(w){const l=Math.max(w[0]*T+2,cx-40),r=Math.min((w[0]+w[2])*T-2,cx+40),t=Math.max(w[1]*T-8,d.y+30);x.save();x.beginPath();x.rect(l,t,r-l,360-t);x.clip();water(R);x.restore()}});
-  for(const b of s.b.slice(1))b.k=='crate'?crate(b):dillo(b);if(!s.dead)chud(s.b[0]);s.k.forEach(k=>koala(trees(R)[k.at]||{x:k.x,y:k.y,h:1,dir:1},k));
+  for(const b of s.b.slice(1))b.k=='crate'?crate(b):b.k=='hippo'?(hippo(b),sink(b)):b.k=='mouse'?mouse(b):dillo(b);if(!s.dead)chud(s.b[0]);s.k.forEach(k=>koala(trees(R)[k.at]||{x:k.x,y:k.y,h:1,dir:1},k));
   for(const f of fx){const u=f.t/f.d;x.globalAlpha=1-u;if(f.k=='w'){for(let i=0;i<2;i++){x.strokeStyle=f.c;x.lineWidth=3;x.beginPath();const n=60,r=(f.r||90)*(u*.9+i*.12);for(let j=0;j<=n;j++){const a=j/n*6.2832,q=r+Math.sin(a*f.f*4)*3;x.lineTo(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q)}x.stroke()}}
     else if(f.k=='f'){const c=s.b[0],e=Math.max(0,u*1.6-.6),q=e*e*(3-2*e);x.globalAlpha=1;wave(f.x+(c.x-f.x)*q,f.y+(c.y-14-f.y)*q-Math.sin(q*3.14)*30,46-q*20,f.f,f.c,clock*10,10-q*4,4.5)}
     else if(f.k=='!'){const Y=f.y-Math.min(1,u*5)*12;for(const [w,c] of [[8,INK],[4.5,'#ffd23f']]){ln([[f.x,Y-13],[f.x,Y-3]],w,c);el(f.x,Y+5,w/2,w/2,c)}}else if(f.k=='n')wave(f.x,f.y-u*10,30,f.f,f.c,clock*10,7,3);else el(f.x+f.vx*f.t,f.y+f.vy*f.t+260*f.t*f.t,f.r,f.r,f.c)}x.globalAlpha=1;
@@ -327,7 +336,8 @@ if(PAPER){const I={},C={};for(const n of ['tile_top','tile','tile_brick','tile_w
     a2.setTransform(1,0,0,1,0,0);b2.globalCompositeOperation='copy';b2.drawImage(A,0,0,W,H,0,0,W,H);a2.globalCompositeOperation='multiply';a2.globalAlpha=.55;a2.drawImage(B,0,0,W,H,0,0,W,H);a2.globalAlpha=1; // цвет гуще: между штрихами бумага
     a2.globalCompositeOperation='destination-in';a2.fillStyle=HP[hk];a2.fillRect(0,0,W+9,H+9);a2.globalCompositeOperation='source-over';x=a2;
     det.forEach(f=>f());x=m;m.drawImage(A,0,0,W,H,X,Y,W,H);m.restore()};const HP={};
-  giraffe=sticker(giraffe,(d,g)=>[d.x-(d.dir>0?72:130),d.y-L-20,d.x+(d.dir>0?130:72),360]);elephant=sticker(elephant,d=>[d.x-50,d.y-102,d.x+70,d.y+4],1);koala=sticker(koala,(d,k)=>[k.x-24,k.y-55,k.x+24,k.y+42]);
+  {const raw=elephant;elephant=(d,e)=>{if(!(d.dir<0))return raw(d,e);x.save();x.translate(2*d.x,0);x.scale(-1,1);raw(d,e);x.restore()}}hippo=sticker(hippo,b=>[b.x-42,b.y-46,b.x+42,b.y+4]);mouse=sticker(mouse,b=>[b.x-20,b.y-18,b.x+20,b.y+4]);
+  giraffe=sticker(giraffe,(d,g)=>[d.x-(d.dir>0?72:130),d.y-L-20,d.x+(d.dir>0?130:72),360]);elephant=sticker(elephant,d=>d.dir<0?[d.x-70,d.y-102,d.x+50,d.y+4]:[d.x-50,d.y-102,d.x+70,d.y+4],1);koala=sticker(koala,(d,k)=>[k.x-24,k.y-55,k.x+24,k.y+42]);
   dillo=sticker(dillo,b=>[b.x-20,b.y-26,b.x+20,b.y+4]);chud=sticker(chud,b=>[b.x-26,b.y-50,b.x+26,b.y+16]);face=sticker(face,()=>[-19,-20,19,18]);hub=sticker(hub,(X,Y)=>[X-20,Y-22,X+20,Y+17]);plate=sticker(plate,R=>R.gate?[R.plate[0]-18,R.plate[1]-58,R.plate[0]+18,R.plate[1]+4]:[0,0,-20,-20]);gate=Object.assign(sticker(gate,R=>R.gate?[R.gate[0]*T-3,R.gate[1]*T-5,R.gate[0]*T+T+3,(R.gate[1]+R.gate[2])*T+1]:[0,0,-20,-20]),{k:0});
   sky=()=>{x.fillStyle='#ebeae5';x.fillRect(0,0,640,360);
     for(const [X,Y,k,n] of [[120,34,1,'A'],[330,70,.75,'B'],[590,96,.85,'A']]){const u=(X+clock*3*k)%780-90;D('background_cloud'+n,u,Y-20,84*k,42*k)}
@@ -357,7 +367,7 @@ let deadT=0;
 function events(){const R=ROOMS[room],c=s.b[0];for(const e of s.ev){const n=e[1];
   if(e[0]=='call'){if(!demo){learn['s'+n]=(learn['s'+n]||0)+1;if(learn['s'+n]<4)save()}CALL[n]();mouth=.35;fx.push({k:'w',x:c.x,y:c.y-14,f:FR[n],c:known[n]?COL[n]:'#fff',t:0,d:.6,r:150})}
   if(e[0]=='ans'){ANS[n]();const d=spot(n,e[2]);fx.push({k:'n',x:d[0],y:Math.max(16,d[1]),f:FR[n],c:COL[n],t:0,d:1})}
-  if(e[0]=='stomp'){shake=.8;tone(75,32,.35,'sine',.55);play('stomp',1,.8);for(const d of R.ele)puff(d.x+27,d.y,'#fff',10)}
+  if(e[0]=='stomp'){shake=.8;tone(75,32,.35,'sine',.55);play('stomp',1,.8);for(const d of s.e)puff(d.x+27,d.y,'#fff',10)}
   if(e[0]=='slide')tone(700,260,.3,'sine',.14);if(e[0]=='whee'){tone(300,760,.25,'sine',.2);puff(n,e[2],'#fff',5)}
   if(e[0]=='grab')tone(300,420,.1,'triangle',.18);if(e[0]=='shake'){play('leaf',.7)||tone(700,240,.22,'triangle',.2);puff(e[1],e[2]+10,'#58c487',8,70)}if(e[0]=='throw')tone(320,900,.22,'sine',.2);
   if(e[0]=='land'){sq=1;play('land',.6)||tone(140,80,.1,'triangle',.25)}if(e[0]=='bonk')play('bonk',.45)||tone(180,110,.09,'square',.07);
@@ -390,7 +400,7 @@ function frame(t){requestAnimationFrame(frame);const dt=G.pause?0:Math.min(.05,(
   if(playing&&!edit&&next==null){const c0=s.b[0],mvn=K.KeyD||K.ArrowRight||K.tR||K.KeyA||K.ArrowLeft||K.tL||padX||tap;
     if(arm&&clock-arm>HOLD){arm=0;if(playing&&!wheel.on)open('key')}tipT=Math.max(0,tipT-dt);if(tall&&((tall.t-=dt)<=0||Math.abs(s.b[0].x-tall.x)>14))tall=null;
     // первый раз, когда броненосца пора подбросить, время замирает и ждёт, пока игрок позовёт слона
-    slowNow=!demo&&!learn.slow&&learn.wheel>1&&can(0)&&pend<0&&!s.e.some(e=>e.t>0)&&s.b.some(b=>{if(b.k!='dillo'||!b.roll||!b.gnd||b.on)return false;const w=hit(s,b,b.x+b.dir*36,b.y);return w&&!w.c&&w.t>b.y-24&&!hit(s,b,b.x+b.dir*22,b.y)&&ROOMS[room].ele.some(e=>landAt(ROOMS[room],e.x,e.y)==b.land)});
+    slowNow=!demo&&!learn.slow&&learn.wheel>1&&can(0)&&pend<0&&!s.e.some(e=>e.t>0)&&s.b.some(b=>{if(b.k!='dillo'||!b.roll||!b.gnd||b.on)return false;const w=hit(s,b,b.x+b.dir*36,b.y);return w&&!w.c&&w.t>b.y-24&&!hit(s,b,b.x+b.dir*22,b.y)&&s.e.some(e=>landAt(ROOMS[room],e.x,e.y)==b.land)});
     // первый взлёт: в воздухе время стоит, пока игрок не нажмёт стрелку
     if(!demo&&!learn.air&&learn.wheel>1&&!airOn&&!c0.gnd&&c0.hc>0&&c0.vy<0&&c0.air>.12&&!s.b.some(b=>b.roll)){airOn=true;airX=c0.x}
     if(airOn&&c0.gnd){airOn=false;if(Math.abs(c0.x-airX)>30){learn.air=1;save()}}
@@ -407,7 +417,8 @@ function frame(t){requestAnimationFrame(frame);const dt=G.pause?0:Math.min(.05,(
   $('ts').hidden=!ROOMS[room]?.map;$('ts').style.visibility=near?'visible':'hidden'; // зовут свайпом или зажатием, кнопка нужна только у двери
   draw()}
 if($('ed')&&/[?&]edit/.test(location.search))$('ed').hidden=false; // редактор: только по адресу ?edit
-load(MAP?(localStorage[STORE]?room:LAST+ROOMS.slice(LAST).findIndex(r=>r.map)):NEW?ROOMS.length-ZOO.DRAFTS.length:Math.min(room,ROOMS.length-1));requestAnimationFrame(frame);
+if(BOX){known=[1,1,1,1];G.known=known;Object.assign(learn,{walk:1,wheel:9,air:1,slow:1,fall:1})}
+load(BOX?0:MAP?(localStorage[STORE]?room:LAST+ROOMS.slice(LAST).findIndex(r=>r.map)):NEW?ROOMS.length-ZOO.DRAFTS.length:Math.min(room,ROOMS.length-1));requestAnimationFrame(frame);
 window.__zoo={get s(){return s},load};
 Object.assign(G,{hush(v){mute2=v;hush()},notes,known,saveNotes:save,pause:false,ready:()=>playing&&!edit,cv,go,load,begin,bar,play(list){load('ed');wipe=0;if(list){demo=list;demo.f=0}cv.focus()},setEdit(v){edit=v;wheel.on=false;if(v){next=null;deadT=0;load('ed')}}});
 Object.defineProperty(G,'edit',{get:()=>edit});
