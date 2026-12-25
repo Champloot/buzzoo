@@ -182,6 +182,13 @@ function dillo(b){const c='#d9825f',k='#a9543a',q=b.dir;x.save();x.translate(b.x
   if(b.roll||b.fly||b.held||s.b[0].ride>=0&&s.b[s.b[0].ride].x==b.x){x.translate(0,-8);x.rotate(b.x*.13);el(0,0,8.5,8.5,c);for(const r of [6,3.3]){x.strokeStyle=k;x.lineWidth=1.6;x.beginPath();x.arc(0,0,r,0,4.6);x.stroke()}}
   else{for(const o of [-4,3])rr(o-1.5,-4,3.4,4,1,'#f0b79a');ln([[-q*8,-4],[-q*14,-2]],2.6,'#f0b79a');el(q*8,-5.5,5.5,3.8,'#f0b79a',q*.25);el(q*6,-10,2,3,'#f0b79a');eye(q*8,-6.5,1.3);
     x.fillStyle=c;x.beginPath();x.ellipse(0,-3,9.5,11,0,Math.PI,0);x.fill();for(const o of [-4,0,4])ln([[o,-12+Math.abs(o)*.4],[o,-4]],1.4,k)}x.restore()}
+// топот: жираф приседает на ногах и гасит его, поэтому на его спине никого не подбрасывает
+const dip=()=>calm?0:Math.max(0,...s.e.map(e=>e.t<=.58&&e.t>.24&&!e.up?Math.sin((.58-e.t)/.34*3.1416)*7:0)),onG=b=>!b||!b.on?false:b.on.g>=0?true:b.on.id?onG(s.b[+b.on.id.slice(1)]):false,
+  low7=(b,f)=>{const d=onG(b)?dip():0;if(!d)return f(b);x.save();x.translate(0,d);f(b);x.restore()};
+// куда встанет бегемот: три клетки пунктиром, пока он идёт и пока выбираешь его в круге
+function spotHip(){const c=s.b[0];s.b.forEach((b,i)=>{if(b.k!='hippo'||b.trip)return;const pick=wheel.on&&wheel.sel==3&&!(c.on&&c.on.id=='b'+i),X=pick?ZOO.hipTo(c):b.tx;if(X==null)return;
+  let Y=c.y;const R=ROOMS[room],q=(R.solid||[]).filter(k=>X>k[0]*T&&X<(k[0]+k[2])*T&&k[1]*T>=c.y-24).map(k=>k[1]*T).concat((R.water||[]).filter(k=>X>k[0]*T&&X<(k[0]+k[2])*T).map(k=>k[1]*T));if(q.length)Y=Math.min(...q);
+  x.save();x.setLineDash([5,5]);x.lineDashOffset=-clock*14;x.lineWidth=2.4;x.strokeStyle='#a5648d';x.beginPath();x.roundRect(X-29,Y-31,58,30,9);x.stroke();x.restore()})}
 function hippo(b){const c='#c98bb0',k='#a5648d',q=b.dir,w=Math.abs(b.x-(b.lx??b.x))>.1?Math.sin(clock*12)*3:0;b.lx=b.x;x.save();x.translate(b.x,b.y);x.scale(1,1);
   for(const o of [-18,-8,9,19])rr(o-4,-9-(o%2?w:0)*.4,8,9,3,k);rr(-29,-31,50*1.0,25,12,c);
   rr(q>0?6:-32,-36,26,24,10,c);rr(q>0?16:-36,-25,20,16,8,'#dba3c4');el(q*13,-37,3.4,3.8,c);el(q*20,-37,3.4,3.8,c);
@@ -307,10 +314,10 @@ function mapArt(R){const P=(t,X,Y,z,c='#2a2a2a')=>{x.textAlign='center';x.font=`
 function draw(){const R=ROOMS[room],w=cv.clientWidth*devicePixelRatio|0,h=w*9/16|0;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
   x.setTransform(w/640,0,0,w/640,0,0);sky();if(shake>0&&!calm)x.translate(Math.sin(clock*90)*shake*5,Math.cos(clock*70)*shake*6);
   trees(R).forEach(tree);if(!BOX)(R.ele||[]).forEach((d,i)=>elephant(s.e[i],s.e[i]));sign(R);
-  gate(R);water(R);ground(R);thorns(R);if(R.gate)wire(R);plate(R);if(R.map)mapArt(R);(R.gir||[]).forEach((d,i)=>{giraffe(d,s.g[i]);
+  gate(R);water(R);ground(R);thorns(R);if(R.gate)wire(R);plate(R);if(R.map)mapArt(R);const dp=dip();(R.gir||[]).forEach((d,i)=>{giraffe(dp?{...d,y:d.y+dp}:d,s.g[i]);
     // стоит в воде: ноги уходят под воду. Островка нет, потому что там правда вода
     const cx=d.x-d.dir*25,w=(R.water||[]).find(w=>cx>w[0]*T&&cx<(w[0]+w[2])*T);if(w){const l=Math.max(w[0]*T+2,cx-40),r=Math.min((w[0]+w[2])*T-2,cx+40),t=Math.max(w[1]*T-8,d.y+30);x.save();x.beginPath();x.rect(l,t,r-l,360-t);x.clip();water(R);x.restore()}});
-  for(const b of s.b.slice(1))b.k=='crate'?crate(b):b.k=='hippo'?(hippo(b),sink(b)):b.k=='mouse'?mouse(b):b.k=='ele'?elephant(b,s.e[s.b.filter(q=>q.k=='ele').indexOf(b)]):dillo(b);if(!s.dead)chud(s.b[0]);s.k.forEach(k=>koala(trees(R)[k.at]||{x:k.x,y:k.y,h:1,dir:1},k));
+  for(const b of s.b.slice(1))low7(b,b=>{b.k=='crate'?crate(b):b.k=='hippo'?(hippo(b),sink(b)):b.k=='mouse'?mouse(b):b.k=='ele'?elephant(b,s.e[s.b.filter(q=>q.k=='ele').indexOf(b)]):dillo(b)});if(hipo())spotHip();if(!s.dead)low7(s.b[0],chud);s.k.forEach(k=>koala(trees(R)[k.at]||{x:k.x,y:k.y,h:1,dir:1},k));
   for(const f of fx){const u=f.t/f.d;x.globalAlpha=1-u;if(f.k=='w'){for(let i=0;i<2;i++){x.strokeStyle=f.c;x.lineWidth=3;x.beginPath();const n=60,r=(f.r||90)*(u*.9+i*.12);for(let j=0;j<=n;j++){const a=j/n*6.2832,q=r+Math.sin(a*f.f*4)*3;x.lineTo(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q)}x.stroke()}}
     else if(f.k=='f'){const c=s.b[0],e=Math.max(0,u*1.6-.6),q=e*e*(3-2*e);x.globalAlpha=1;wave(f.x+(c.x-f.x)*q,f.y+(c.y-14-f.y)*q-Math.sin(q*3.14)*30,46-q*20,f.f,f.c,clock*10,10-q*4,4.5)}
     else if(f.k=='!'){const Y=f.y-Math.min(1,u*5)*12;for(const [w,c] of [[8,INK],[4.5,'#ffd23f']]){ln([[f.x,Y-13],[f.x,Y-3]],w,c);el(f.x,Y+5,w/2,w/2,c)}}else if(f.k=='n')wave(f.x,f.y-u*10,30,f.f,f.c,clock*10,7,3);else el(f.x+f.vx*f.t,f.y+f.vy*f.t+260*f.t*f.t,f.r,f.r,f.c)}x.globalAlpha=1;

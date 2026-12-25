@@ -7,5 +7,5 @@ const run=(s,m,c,f,max=400)=>{let n=0;for(;n<max&&!s.dead&&!s.win&&!f(s,n);n++)Z
 for(const back of [1]){const s=mk(4);say('Переправа',s);run(s,1,-1,s=>s.b[0].x>207);say('у края',s);run(s,0,3,(s,n)=>n>10&&B(s,'hippo').tx==null);say('бегемот',s);if(B(s,'mouse').x<s.b[0].x){run(s,-1,-1,s=>B(s,'mouse').x>s.b[0].x+30,900);say('обошёл мышь',s)}
  run(s,1,-1,s=>B(s,'ele').x>455||s.b[0].x>420);say('гоню',s);run(s,0,-1,(s,n)=>n>30);say('постоял',s);
  run(s,-1,-1,s=>s.b[0].x<=245);run(s,1,-1,(s,n)=>n>1);run(s,0,-1,(s,n)=>n>20);say('снова на бегемоте',s);
- for(let i=0;i<9&&B(s,'hippo').x<400;i++)run(s,0,3,(s,n)=>n>10&&B(s,'hippo').tx==null);say('приехал',s);
+ run(s,0,3,(s,n)=>n>10&&(B(s,'hippo').x>400||!B(s,'hippo').trip));run(s,0,3,(s,n)=>n>40);say('приехал',s);
  run(s,1,0,(s,n)=>n>20&&s.b[0].gnd,120);say('прыжок 1',s);run(s,0,-1,(s,n)=>n>60);say('',s);run(s,1,0,(s,n)=>n>20&&s.b[0].gnd,120);say('прыжок 2',s);run(s,1,-1,()=>false,200);say('дальше',s)}
