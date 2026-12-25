@@ -140,9 +140,8 @@ function burrows(R,inS){const wet=(a,b)=>(R.water||[]).some(c=>a>=c[0]&&a<c[0]+c
     for(const q of [-1,1])if(!is(a+q,b)&&!inS(a+q,b)){const E=q<0?X-.3:X+T+.3;x.fillStyle=R.solid.some(c=>!c[1]&&a>=c[0]&&a<c[0]+c[2]&&b-1<c[3])?'#8c5449':'#2f5661';x.beginPath();x.moveTo(E,Y-1);x.lineTo(E-q*11,Y-1);x.quadraticCurveTo(E-q*1,Y,E,Y+11);x.fill(); // скруглённый вход
       ln([[E-q*11,Y+.5],[E-q*4,Y+3],[E-q*.5,Y+11]],2,'#5f8b95')}}}
 function giraffe(d,g){const a=g.a,q=d.dir,[hx,hy]=headOf(d,a),px=d.x,py=d.y,Y='#f7b92e',B='#b86a24',bob=Math.sin(clock*2)*.6;
-  const cx=px-q*25,wt=(ROOMS[room].water||[]).find(w=>cx>w[0]*T&&cx<(w[0]+w[2])*T);let ft=358;
+  const cx=px-q*25;let ft=358;
   for(const c of ROOMS[room].solid)if(cx>c[0]*T&&cx<(c[0]+c[2])*T&&c[1]*T>py+20)ft=Math.min(ft,c[1]*T);
-  if(wt&&ft==358){ft=Math.max(py+38,wt[1]*T-3);x.save();x.beginPath();x.rect(wt[0]*T,0,wt[2]*T,360);x.clip();x.fillStyle=PAPER?'#fff':'#2f5661';x.beginPath();x.moveTo(cx-31,ft+3);x.lineTo(cx+31,ft+3);x.lineTo(cx+36,360);x.lineTo(cx-36,360);x.fill();rr(cx-33,ft-2,66,8,4,PAPER?'#fff':'#4fbf7d');x.restore()}
   for(const o of [6,16,36,46])ln([[px-q*o,py+20],[px-q*o,ft-3]],6,o==6||o==36?'#dd9c1f':Y);
   ln([[px-q*48,py+8],[px-q*56,py+24+bob]],2.5,B);rr(Math.min(px-q*BACK,px+q*4),py,BACK+4,26,11,Y);
   const nx=6*Math.sin(a)*0,ny=6*Math.cos(a),s0=[px-q*2+nx,py+ny+1],s1=[hx-q*Math.cos(a)*2,hy+6];ln([s0,s1],12,Y);
@@ -299,7 +298,9 @@ function mapArt(R){const P=(t,X,Y,z,c='#2a2a2a')=>{x.textAlign='center';x.font=`
 function draw(){const R=ROOMS[room],w=cv.clientWidth*devicePixelRatio|0,h=w*9/16|0;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
   x.setTransform(w/640,0,0,w/640,0,0);sky();if(shake>0&&!calm)x.translate(Math.sin(clock*90)*shake*5,Math.cos(clock*70)*shake*6);
   trees(R).forEach(tree);(R.ele||[]).forEach((d,i)=>elephant(d,s.e[i]));sign(R);
-  gate(R);water(R);ground(R);thorns(R);if(R.gate)wire(R);plate(R);if(R.map)mapArt(R);(R.gir||[]).forEach((d,i)=>giraffe(d,s.g[i]));
+  gate(R);water(R);ground(R);thorns(R);if(R.gate)wire(R);plate(R);if(R.map)mapArt(R);(R.gir||[]).forEach((d,i)=>{giraffe(d,s.g[i]);
+    // стоит в воде: ноги уходят под воду. Островка нет, потому что там правда вода
+    const cx=d.x-d.dir*25,w=(R.water||[]).find(w=>cx>w[0]*T&&cx<(w[0]+w[2])*T);if(w){const l=Math.max(w[0]*T+2,cx-40),r=Math.min((w[0]+w[2])*T-2,cx+40),t=Math.max(w[1]*T-8,d.y+30);x.save();x.beginPath();x.rect(l,t,r-l,360-t);x.clip();water(R);x.restore()}});
   for(const b of s.b.slice(1))b.k=='crate'?crate(b):dillo(b);if(!s.dead)chud(s.b[0]);s.k.forEach(k=>koala(trees(R)[k.at]||{x:k.x,y:k.y,h:1,dir:1},k));
   for(const f of fx){const u=f.t/f.d;x.globalAlpha=1-u;if(f.k=='w'){for(let i=0;i<2;i++){x.strokeStyle=f.c;x.lineWidth=3;x.beginPath();const n=60,r=(f.r||90)*(u*.9+i*.12);for(let j=0;j<=n;j++){const a=j/n*6.2832,q=r+Math.sin(a*f.f*4)*3;x.lineTo(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q)}x.stroke()}}
     else if(f.k=='f'){const c=s.b[0],e=Math.max(0,u*1.6-.6),q=e*e*(3-2*e);x.globalAlpha=1;wave(f.x+(c.x-f.x)*q,f.y+(c.y-14-f.y)*q-Math.sin(q*3.14)*30,46-q*20,f.f,f.c,clock*10,10-q*4,4.5)}
