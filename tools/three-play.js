@@ -1,6 +1,5 @@
-require('../core.js');const Z=ZOO,B=(s,k)=>s.b.find(b=>b.k==k);const st=s=>s.b.map(b=>b.k[0]+(b.x|0)+','+(b.y|0)+(b.on?'^'+(b.on.id||b.on.part):'')+(b.fly?'~':'')+(b.held?'h':'')+(b.ride>=0?'R':'')).join(' ')+' '+s.k.map(k=>'K'+k.ph+':'+(k.x|0)+','+(k.y|0)).join()+' вода '+s.w.map(v=>v.toFixed(1))+(s.dead?' МЁРТВ':'')+(s.win?' ФЛАГ':'');
+require('../core.js');const Z=ZOO,B=(s,k)=>s.b.find(b=>b.k==k);const st=s=>s.b.map(b=>b.k[0]+(b.x|0)+','+(b.y|0)+(b.on?'^'+(b.on.id||b.on.part):'')+(b.fly?'~':'')+(b.held?'h':'')).join(' ')+' '+s.k.map(k=>'К'+k.ph+'@'+k.at+':'+(k.x|0)+','+(k.y|0)).join()+(s.w.length?' вода '+s.w.map(v=>v.toFixed(1)):'')+(s.dead?' МЁРТВ':'')+(s.win?' ФЛАГ':'');
 const mk=n=>{Z.ROOMS.t=Z.BOX.find(r=>r.name==n);console.log(n);return Z.make('t')},run=(s,m,c,f,max=500)=>{for(let n=0;n<max&&!s.dead&&!s.win&&!f(s,n);n++)Z.step(s,m,n?-1:c)},say=(t,s)=>console.log(' ',t.padEnd(18),st(s));
-{const s=mk('Катапульта');run(s,1,-1,s=>s.b[0].x>355);{const q=Z.clone(s);run(q,0,2,(s,n)=>n>200);say('без топота',q)}run(s,0,0,(s,n)=>n>90);say('топот',s);run(s,0,2,(s,n)=>n>110);say('бросок',s);run(s,1,-1,()=>false,200);say('конец',s)}
-{const s=mk('Дно');run(s,0,-1,(s,n)=>n>9);run(s,0,0,(s,n)=>n>100);say('выпил',s);run(s,1,-1,()=>false,200);say('конец',s)}
-{const s=mk('Дно');run(s,0,-1,(s,n)=>n>9);run(s,0,0,(s,n)=>n>100);run(s,0,0,(s,n)=>n>100);say('вылил обратно',s)}
-{const s=mk('Мяч');run(s,0,3,(s,n)=>n>160);say('подкатился',s);run(s,0,0,(s,n)=>n>30);say('пинок',s);run(s,0,-1,(s,n)=>n>60);say('',s);run(s,0,-1,(s,n)=>n>200);say('',s)}
+{const s=mk('Катапульта');run(s,0,-1,(s,n)=>n>9);run(s,0,0,(s,n)=>n>60);say('топот',s);run(s,0,-1,(s,n)=>n>110);say('залезла',s);{const q=Z.clone(s);run(q,0,0,(s,n)=>n>200);say('топот ещё раз',q)}run(s,1,-1,s=>s.b[0].x>B(s,'ele').x-2);run(s,0,2,(s,n)=>n>140);say('бросок',s);run(s,1,-1,()=>false,200);say('конец',s)}
+{const s=mk('Лужа');run(s,1,-1,s=>B(s,'ele').x>240,400);say('слон у лужи',s);run(s,0,-1,(s,n)=>n>200);say('жду',s);run(s,1,-1,()=>false,500);say('конец',s)}
+{const s=mk('Лужа');run(s,0,-1,(s,n)=>n>9);B(s,'ele').x=250;run(s,0,0,(s,n)=>n>60);say('просто зов у лужи',s)}
