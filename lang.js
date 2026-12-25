@@ -1,5 +1,7 @@
 // Язык: русский или английский. Ключ перевода: русская строка. У подсказок с клавишами куски склеены через |
 (()=>{const EN={
+'Нос к носу':'Nose to Nose','Два топота':'Two Stomps','Из колодца':'Out of the Well','Разбег':'Run-up','Мимо флага':'Past the Flag','Санки':'Sled','Второй этаж':'Second Floor',
+'К карте':'To the map','Вход':'Entrance','Жирафы':'Giraffes','Слоны':'Elephants','Коалы':'Koalas','Броненосцы':'Armadillos','Ворота':'Gates',
 'Играть':'Play','Меню':'Menu','Комнаты':'Rooms','Влево':'Left','Вправо':'Right','Позвать':'Call','Журнал':'Journal','Редактор':'Editor','Заново':'Restart','Всё сначала':'Start over','Звук вкл':'Sound on','Звук выкл':'Sound off','Закрыть':'Close','Версия':'Version','Игровое поле':'Game','Комната':'Room',
 'Вышла новая версия. Обновить':'New version is out. Update',
 'Стрелки или A и D: ходить. Зажми пробел, выбери зверя стрелкой, отпусти: он услышит. Или одной клавишей: зажми 1 (слон), 2 (жираф), 3 (коала), 4 (броненосец), посмотри, что будет, и отпусти. Передумал: Esc. R: заново. J: журнал.':'Arrows or A and D: walk. Hold space, pick an animal with an arrow, let go: it hears you. Or one key: hold 1 (elephant), 2 (giraffe), 3 (koala) or 4 (armadillo), see what will happen, let go. Changed your mind: Esc. R: restart. J: journal.',
