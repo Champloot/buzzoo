@@ -52,7 +52,8 @@ const BOX=[
  {name:'Абсурд',box:1,chud:[30,280],solid:[[0,14,24,4],[24,10,8,8]],mouse:[[110,280,1]],ele:[{x:190,y:280}],koa:[{x:290,y:280,h:120,dir:1}],gir:[{x:385,y:280,dir:1,st:1}],dillo:[[318,280,1]],exit:[-99,-99]},
  {name:'Катапульта',box:1,chud:[60,280],solid:[[0,14,22,4],[22,9,10,9]],ele:[{x:376,y:280}],koa:[{x:310,y:280,h:60,dir:-1}],exit:[600,180]},
  {name:'Дно',box:1,chud:[40,280],solid:[[0,14,8,4],[8,17,6,1],[14,14,18,4]],water:[[8,15,6,2]],ele:[{x:130,y:280}],exit:[222,340]},
- {name:'Лифт',box:1,chud:[40,280],solid:[[0,14,10,4],[10,17,6,1],[16,14,16,4]],water:[[10,15,6,2,1]],hip:[[230,340,1]],ele:[{x:170,y:280,full:1}],exit:[600,280]}
+ {name:'Лифт',box:1,chud:[40,280],solid:[[0,14,10,4],[10,17,6,1],[16,14,16,4]],water:[[10,15,6,2,1]],hip:[[230,340,1]],ele:[{x:170,y:280,full:1}],exit:[600,280]},
+ {name:'Два озера',box:1,chud:[420,280],solid:[[0,14,4,4],[4,17,5,1],[9,14,14,4],[23,17,5,1],[28,14,4,4]],water:[[4,15,5,2],[23,15,5,2]],mouse:[[360,280,-1]],ele:[{x:208,y:280}],exit:[-99,-99]}
 ];
 const HIP=30,EH=66,W0={hippo:18,mouse:12,ele:40},H0={hippo:HIP,mouse:9,ele:56};
 const body=(k,x,y,dir)=>({k,x,y,vx:0,vy:0,go:0,tx:null,w:W0[k]||(k=='chud'?14:k=='crate'?18:16),h:H0[k]||(k=='chud'?26:k=='crate'?18:14),
@@ -137,11 +138,24 @@ function wild(s){const R=ROOMS[s.i],c=s.b[0];
       if(b.trip){if(!(c.on&&c.on.id=='b'+s.b.indexOf(b)||!c.gnd&&!c.held&&Math.abs(c.x-b.x)<44&&c.y<b.y)){b.tx=b.gnd?cell(b.x+(b.stuck>.1?0:b.trip*8)):null;b.trip=0;b.stuck=0}else{b.stuck=(b.stuck||0)+DT;b.go=b.trip*85;b.dir=b.trip}}
       if(b.tx!=null){const q=b.tx-b.x;if(Math.abs(q)<.3){b.tx=null;b.stuck=0}else{b.stuck=(b.stuck||0)+DT; // таймера нет: упирается, пока не дойдёт или не позовут снова
         b.go=Math.sign(q)*Math.min(75,Math.abs(q)/DT);b.dir=Math.sign(q)}}}}
-  if(R.box)s.b.forEach((e,n)=>{if(e.k!='ele')return;e.go=0;e.fear=0;if(e.held||e.att||e.fly){e.was=0;return}if(!e.gnd)return;if(e.on&&e.on.part=='climb'){e.bar=e.want=e.dir;e.was=0;return} // на шею не взобрался: второй раз не лезет
+  if(R.box)s.b.forEach((e,n)=>{if(e.k!='ele')return;e.go=0;e.fear=0;if(e.held||e.att||e.fly){e.was=0;e.up1=0;return}
+    if(e.up1){ // вылезает из ямы. Наверху успокаивается и остаётся у края
+      if(e.y>e.up1+.5&&e.y>=(e.uy??1e9)-.01&&(e.ut=(e.ut||0)+DT)>.3||bump(s,e,e.dir)){e.up1=0;e.was=0;return} // что-то мешает
+      e.uy=e.y;if(e.y>e.up1-2){e.vy=-170;e.go=e.dir*30;return}
+      e.vy=0;e.y=e.up1-1;e.go=e.dir*115;if(hit(s,PT,e.x-e.dir*26,e.up1+4)){e.up1=0;e.was=0;e.go=0;e.calm=.8}return}
+    e.calm=Math.max(0,(e.calm||0)-DT);
+    if(!e.gnd)return;if(e.on&&e.on.part=='climb'){e.bar=e.want=e.dir;e.was=0;return} // на шею не взобрался: второй раз не лезет
     let v=0,wild=false,nr=1e9; // слон боится мыши, но с уступа и в воду не побежит. Если мышь у него на спине, мечется
     for(const m of s.b)if(m.k=='mouse'&&!m.held){if(m.on&&m.on.id=='b'+n){v=e.dir;wild=true}else if(Math.abs(m.y-e.y)<30){const q=Math.abs(m.x-e.x);if(q<120&&q<nr){nr=q;e.fear=m.x<e.x?-1:1;if(q<84&&!wild)v=-e.fear}}}
+    if(e.calm>0&&!wild){e.was=0;return}
     if(!v)v=e.was||0; // испугался: бежит, пока не упрётся
-    if(!e.fear||v&&v!=e.bar)e.bar=0;if(!v)return;const ok=v=>v!=e.bar&&!wallAt(s,e.x+v*26,e.y-6)&&(solidAt(s,e.x+v*24,e.y+4)||!!e.on)&&!bump(s,e,v);
+    if(!e.fear||v&&v!=e.bar)e.bar=0;
+    if(!v){const q=e.dir||1;if(pond(s,e,q)<0&&pond(s,e,-q)>=0)e.dir=-q;return} // стоит спокойно: поворачивается к воде или к яме, куда может вылить
+    if(!wild){const pit=x=>(R.water||[]).findIndex((w,j)=>x>w[0]*T&&x<(w[0]+w[2])*T&&s.w[j]<.05&&solidAt(s,x,(w[1]+w[3])*T+4)); // сухая яма слону по плечо: спускается и вылезает на том краю
+      const inj=(R.water||[]).findIndex((w,j)=>s.w[j]<.05&&e.x>w[0]*T&&e.x<(w[0]+w[2])*T&&Math.abs(e.y-(w[1]+w[3])*T)<2);
+      if(inj>=0){const top=(R.water[inj][1]-1)*T;if(wallAt(s,e.x+v*26,e.y-6)&&e.y-top<=64&&!wallAt(s,e.x+v*26,top-6)&&!wallAt(s,e.x,top-50)){e.dir=v;e.was=v;e.up1=top;e.uy=1e9;e.ut=0;return}}
+      else if(!wallAt(s,e.x+v*26,e.y-6)&&!solidAt(s,e.x+v*24,e.y+4)&&!bump(s,e,v)){const j=pit(e.x+v*24);if(j>=0&&(R.water[j][1]-1)*T==e.y&&R.water[j][3]<=2){e.dir=v;e.was=v;e.go=v*115;return}}}
+    const ok=v=>v!=e.bar&&!wallAt(s,e.x+v*26,e.y-6)&&(solidAt(s,e.x+v*24,e.y+4)||!!e.on)&&!bump(s,e,v);
     if(!ok(v)&&wild)v=-v;e.dir=v;if(ok(v)){e.go=v*(wild?150:115);e.was=v}else{if(e.was){e.want=v;s.ev.push(['skid',e.x+v*34,e.y,v])}e.was=0}});}
 // жираф сменил позу: дорога могла открыться. Слон, если мышь всё ещё позади, бежит дальше, бегемот снова идёт, куда звали
 function again(s){for(const b of s.b){if(b.k=='hippo'&&b.want!=null&&b.tx==null&&!b.trip){b.tx=b.want;b.want=null;b.stuck=0}
