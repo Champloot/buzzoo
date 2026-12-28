@@ -196,7 +196,8 @@ function spotHip(){const c=s.b[0];s.b.forEach((b,i)=>{if(b.k!='hippo'||b.trip||b
   x.save();x.setLineDash([5,5]);x.lineDashOffset=-clock*14;x.lineWidth=2.4;x.strokeStyle='#a5648d';x.beginPath();x.roundRect(PX-29,Y-31,58,30,9);x.stroke();x.restore()})}
 // пьёт: вода поднимается в хобот
 const koalaAt=k=>{const d=k.at>=0&&ZOO.treeOf(s,k.at);koala(d||{x:k.x,y:k.y,h:1,dir:1},k.at>=200&&!k.ph?{...k,ph:6}:k)}; // на спине сидит сверху, как на макушке жирафа
-function eleBox(b,e){elephant({...b,dip:b.dr>0||ZOO.pond(s,e)>=0},e);const q=b.dir<0?-1:1;if(b.dr>0){const X=b.x+q*57,Y=b.y-26,up=b.full;for(let i=0;i<4;i++){const u=(clock*2.6+i/4)%1,k=up?1-u:u;el(X+q*Math.sin(i*2+clock*9)*2,Y+k*46,3.2,4.4,'#4aa8dc')}}
+const tiltOf=b=>{const R=ROOMS[room],f=X=>ZOO.surf(R,X)??(R.water[ZOO.pitAt(R,b.x)][1]-1)*T;return b.gnd&&!b.on&&ZOO.pitAt(R,b.x)>=0?Math.atan2(f(b.x+24)-f(b.x-24),48)*.8:0}; // на склоне наклоняется
+function eleBox(b,e){elephant({...b,dip:b.dr>0||ZOO.pond(s,b)>=0,tilt:tiltOf(b)},e);const q=b.dir<0?-1:1;if(b.dr>0){const X=b.x+q*57,Y=b.y-26,up=b.full;for(let i=0;i<4;i++){const u=(clock*2.6+i/4)%1,k=up?1-u:u;el(X+q*Math.sin(i*2+clock*9)*2,Y+k*46,3.2,4.4,'#4aa8dc')}}
   if(b.full&&!(b.dr>0)){const Y=b.y-84+(calm?0:Math.sin(clock*3)*1.5),X=b.x-q*4;for(const [z,c] of [[1.35,'#2a2a2a'],[1,'#4aa8dc']]){x.fillStyle=c;x.beginPath();x.moveTo(X,Y-9*z);x.quadraticCurveTo(X+8*z,Y+2,X+5.5*z,Y+5*z);x.quadraticCurveTo(X,Y+10*z,X-5.5*z,Y+5*z);x.quadraticCurveTo(X-8*z,Y+2,X,Y-9*z);x.fill()}}} // полный: над ним капля
 function hippo(b){const c='#c98bb0',k='#a5648d',q=b.dir,go=b.trip||b.tx!=null,wait=go&&b.stuck>.5&&b.gnd,push=go&&b.stuck>.12&&b.gnd&&!wait,w=go&&!wait||Math.abs(b.x-(b.lx??b.x))>.1?Math.sin(clock*(push?20:12))*(push?4.5:3):0;b.lx=b.x;x.save();x.translate(b.x+(push?Math.sin(clock*20)*1.2:0),b.y);if(push)x.rotate(q*.05);if(wait)x.rotate(-q*.1);
   for(const o of [-18,-8,9,19])rr(o-4,-9-(o%2?w:0)*.4,8,9,3,k);rr(-29,-31,50*1.0,25,12,c);
@@ -359,8 +360,8 @@ if(PAPER){const I={},C={};for(const n of ['tile_top','tile','tile_brick','tile_w
     a2.setTransform(1,0,0,1,0,0);b2.globalCompositeOperation='copy';b2.drawImage(A,0,0,W,H,0,0,W,H);a2.globalCompositeOperation='multiply';a2.globalAlpha=.55;a2.drawImage(B,0,0,W,H,0,0,W,H);a2.globalAlpha=1; // цвет гуще: между штрихами бумага
     a2.globalCompositeOperation='destination-in';a2.fillStyle=HP[hk];a2.fillRect(0,0,W+9,H+9);a2.globalCompositeOperation='source-over';x=a2;
     det.forEach(f=>f());x=m;m.drawImage(A,0,0,W,H,X,Y,W,H);m.restore()};const HP={};
-  {const raw=elephant;elephant=(d,e)=>{if(!(d.dir<0))return raw(d,e);x.save();x.translate(2*d.x,0);x.scale(-1,1);raw(d,e);x.restore()}}hippo=sticker(hippo,b=>[b.x-42,b.y-46,b.x+42,b.y+4]);mouse=sticker(mouse,b=>[b.x-20,b.y-18,b.x+20,b.y+4]);
-  giraffe=sticker(giraffe,(d,g)=>[d.x-(d.dir>0?72:130),d.y-L-20,d.x+(d.dir>0?130:72),360]);elephant=sticker(elephant,d=>d.dir<0?[d.x-70,d.y-102,d.x+50,d.y+(d.dip?36:4)]:[d.x-50,d.y-102,d.x+70,d.y+(d.dip?36:4)],1);koala=sticker(koala,(d,k)=>[k.x-24,k.y-55,k.x+24,k.y+42]);
+  {const raw=elephant;elephant=(d,e)=>{if(!(d.dir<0)&&!d.tilt)return raw(d,e);x.save();if(d.tilt){x.translate(d.x,d.y);x.rotate(d.tilt);x.translate(-d.x,-d.y)}if(d.dir<0){x.translate(2*d.x,0);x.scale(-1,1)}raw(d,e);x.restore()}}hippo=sticker(hippo,b=>[b.x-42,b.y-46,b.x+42,b.y+4]);mouse=sticker(mouse,b=>[b.x-20,b.y-18,b.x+20,b.y+4]);
+  giraffe=sticker(giraffe,(d,g)=>[d.x-(d.dir>0?72:130),d.y-L-20,d.x+(d.dir>0?130:72),360]);elephant=sticker(elephant,d=>d.tilt?[d.x-95,d.y-115,d.x+95,d.y+45]:d.dir<0?[d.x-70,d.y-102,d.x+50,d.y+(d.dip?36:4)]:[d.x-50,d.y-102,d.x+70,d.y+(d.dip?36:4)],1);koala=sticker(koala,(d,k)=>[k.x-24,k.y-55,k.x+24,k.y+42]);
   dillo=sticker(dillo,b=>[b.x-20,b.y-26,b.x+20,b.y+4]);chud=sticker(chud,b=>[b.x-26,b.y-50,b.x+26,b.y+16]);face=sticker(face,()=>[-19,-20,19,18]);hub=sticker(hub,(X,Y)=>[X-20,Y-22,X+20,Y+17]);plate=sticker(plate,R=>R.gate?[R.plate[0]-18,R.plate[1]-58,R.plate[0]+18,R.plate[1]+4]:[0,0,-20,-20]);gate=Object.assign(sticker(gate,R=>R.gate?[R.gate[0]*T-3,R.gate[1]*T-5,R.gate[0]*T+T+3,(R.gate[1]+R.gate[2])*T+1]:[0,0,-20,-20]),{k:0});
   sky=()=>{x.fillStyle='#ebeae5';x.fillRect(0,0,640,360);
     for(const [X,Y,k,n] of [[120,34,1,'A'],[330,70,.75,'B'],[590,96,.85,'A']]){const u=(X+clock*3*k)%780-90;D('background_cloud'+n,u,Y-20,84*k,42*k)}
@@ -378,8 +379,13 @@ if(PAPER){const I={},C={};for(const n of ['tile_top','tile','tile_brick','tile_w
       if(!inS(a,b-1)){D('tile_top',u,0,56,24,X,Y-1.5,T+.6,9);n.push(0)}if(!inS(a,b+1)){D('tile',u,117,56,11,X,Y+T-2.3,T+.6,4);n.push(1)}
       if(!inS(a-1,b)){D('tile',0,v,8,56,X-1.6,Y,3,T+.6);n.push(2)}if(!inS(a+1,b)){D('tile',120,v,8,56,X+T-1.4,Y,3,T+.6);n.push(3)}
       for(const i of n)for(const j of n)if(i<2&&j>1)el(X+(j-2)*T,Y+i*T,.8,.8,'#2a2a2a')}};
+  // ямы со склонами: вырезаем трапецию и обводим
+  const dig=R=>{for(const w of R.water||[]){if(!w[5])continue;const a=w[0]*T,b=a+w[2]*T,t=(w[1]-1)*T,d=t+(w[3]+1)*T,s=w[5],P=[[a,t],[a+s,d],[b-s,d],[b,t]];
+    x.save();x.globalCompositeOperation='destination-out';x.beginPath();x.moveTo(a,t-4);for(const q of P)x.lineTo(...q);x.lineTo(b,t-4);x.fill();x.restore();
+    const L=(o,c,z)=>{x.strokeStyle=c;x.lineWidth=z;x.lineJoin=x.lineCap='round';x.beginPath();for(let i=0;i<3;i++){const [p,q]=[P[i],P[i+1]],n=Math.hypot(q[0]-p[0],q[1]-p[1]);for(let u=0;u<=n;u+=6){const k=Math.min(1,u/n),X=p[0]+(q[0]-p[0])*k,Y=p[1]+(q[1]-p[1])*k+o+Math.sin(X*.9)*.5;i||u?x.lineTo(X,Y):x.moveTo(X,Y)}}x.stroke()};
+    L(5,PAPER?'#cfcdc6':'#8a6b4a',1.3);L(0,'#2a2a2a',1.9)}};
   const land=ground,LC=document.createElement('canvas');let lk='';ground=R=>{const ok=['tile_top','tile','tile_brick'].every(n=>I[n].complete),k=cv.width+JSON.stringify([R.solid,R.water,ok]);
-    if(k!=lk){lk=k;LC.width=cv.width;LC.height=cv.height;const m=x;x=LC.getContext('2d');x.scale(cv.width/640,cv.width/640);land(R);x=m}x.drawImage(LC,0,0,640,360)}; // земля не меняется: рисуем один раз
+    if(k!=lk){lk=k;LC.width=cv.width;LC.height=cv.height;const m=x;x=LC.getContext('2d');x.scale(cv.width/640,cv.width/640);land(R);dig(R);x=m}x.drawImage(LC,0,0,640,360)}; // земля не меняется: рисуем один раз
   thorns=R=>{const k=tint('tile_spikes','#ffc2cf');for(const [a,b,n] of R.thorn||[])for(let i=0;i<n;i++)D(k,2+63*(i&1),60,63,67,(a+i)*T-.5,b*T-19,T+1,20)};
   crate=b=>D(tint('tile_crateSmall','#ffd9a0'),20,40,88,88,b.x-11,b.y-21.4,22,22);
   sign=R=>{const [X,Y]=R.exit,k=tint('tile_arrowRight','#ffd23f');x.save();if(X<320){x.translate(2*X,0);x.scale(-1,1)}D(k,X-8,Y-42.5+(calm?0:Math.sin(clock*4)*.8),43,43);x.restore()}}
