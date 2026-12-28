@@ -196,7 +196,8 @@ function spotHip(){const c=s.b[0];s.b.forEach((b,i)=>{if(b.k!='hippo'||b.trip||b
   x.save();x.setLineDash([5,5]);x.lineDashOffset=-clock*14;x.lineWidth=2.4;x.strokeStyle='#a5648d';x.beginPath();x.roundRect(PX-29,Y-31,58,30,9);x.stroke();x.restore()})}
 // пьёт: вода поднимается в хобот
 const koalaAt=k=>{const d=k.at>=0&&ZOO.treeOf(s,k.at);koala(d||{x:k.x,y:k.y,h:1,dir:1},k.at>=200&&!k.ph?{...k,ph:6}:k)}; // на спине сидит сверху, как на макушке жирафа
-function eleBox(b,e){elephant({...b,dip:b.dr>0||ZOO.pond(s,e)>=0},e);const q=b.dir<0?-1:1;if(b.dr>0){const X=b.x+q*57,Y=b.y-26,up=true;for(let i=0;i<4;i++){const u=(clock*2.6+i/4)%1,k=up?1-u:u;el(X+q*Math.sin(i*2+clock*9)*2,Y+k*46,3.2,4.4,'#4aa8dc')}}}
+function eleBox(b,e){elephant({...b,dip:b.dr>0||ZOO.pond(s,e)>=0},e);const q=b.dir<0?-1:1;if(b.dr>0){const X=b.x+q*57,Y=b.y-26,up=b.full;for(let i=0;i<4;i++){const u=(clock*2.6+i/4)%1,k=up?1-u:u;el(X+q*Math.sin(i*2+clock*9)*2,Y+k*46,3.2,4.4,'#4aa8dc')}}
+  if(b.full&&!(b.dr>0)){const Y=b.y-84+(calm?0:Math.sin(clock*3)*1.5),X=b.x-q*4;for(const [z,c] of [[1.35,'#2a2a2a'],[1,'#4aa8dc']]){x.fillStyle=c;x.beginPath();x.moveTo(X,Y-9*z);x.quadraticCurveTo(X+8*z,Y+2,X+5.5*z,Y+5*z);x.quadraticCurveTo(X,Y+10*z,X-5.5*z,Y+5*z);x.quadraticCurveTo(X-8*z,Y+2,X,Y-9*z);x.fill()}}} // полный: над ним капля
 function hippo(b){const c='#c98bb0',k='#a5648d',q=b.dir,go=b.trip||b.tx!=null,wait=go&&b.stuck>.5&&b.gnd,push=go&&b.stuck>.12&&b.gnd&&!wait,w=go&&!wait||Math.abs(b.x-(b.lx??b.x))>.1?Math.sin(clock*(push?20:12))*(push?4.5:3):0;b.lx=b.x;x.save();x.translate(b.x+(push?Math.sin(clock*20)*1.2:0),b.y);if(push)x.rotate(q*.05);if(wait)x.rotate(-q*.1);
   for(const o of [-18,-8,9,19])rr(o-4,-9-(o%2?w:0)*.4,8,9,3,k);rr(-29,-31,50*1.0,25,12,c);
   rr(q>0?6:-32,-36,26,24,10,c);rr(q>0?16:-36,-25,20,16,8,'#dba3c4');el(q*13,-37,3.4,3.8,c);el(q*20,-37,3.4,3.8,c);
@@ -389,7 +390,7 @@ let deadT=0;
 function events(){const R=ROOMS[room],c=s.b[0];for(const e of s.ev){const n=e[1];
   if(e[0]=='call'){if(!demo){learn['s'+n]=(learn['s'+n]||0)+1;if(learn['s'+n]<4)save()}CALL[n]();mouth=.35;fx.push({k:'w',x:c.x,y:c.y-14,f:FR[n],c:known[n]?COL[n]:'#fff',t:0,d:.6,r:150})}
   if(e[0]=='skid'){puff(e[1],e[2],PAPER?'#c9c7c0':'#fff',6,60);play('bonk',.4)} // слон упёрся
-  if(e[0]=='drink')for(let i=0;i<6;i++)tone(260+i*50,320+i*50,.1,'sine',.2,i*.13);
+  if(e[0]=='drink')for(let i=0;i<6;i++)tone(e[3]?260+i*50:560-i*50,e[3]?320+i*50:500-i*50,.1,'sine',.2,i*.13);
   if(e[0]=='ans'){ANS[n]();const d=spot(n,e[2]);fx.push({k:'n',x:d[0],y:Math.max(16,d[1]),f:FR[n],c:COL[n],t:0,d:1})}
   if(e[0]=='stomp'){shake=.8;tone(75,32,.35,'sine',.55);play('stomp',1,.8);for(const d of s.e)puff(d.x+27,d.y,'#fff',10)}
   if(e[0]=='slide')tone(700,260,.3,'sine',.14);if(e[0]=='whee'){tone(300,760,.25,'sine',.2);puff(n,e[2],'#fff',5)}

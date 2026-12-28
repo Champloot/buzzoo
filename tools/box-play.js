@@ -8,7 +8,7 @@ for(const back of [1]){const s=mk('Переправа');say('Переправа'
  run(s,0,3,(s,n)=>n>10&&(B(s,'hippo').x>400||(!B(s,'hippo').trip||B(s,'hippo').stuck>.3)));run(s,0,3,(s,n)=>n>40);say('приехал',s);
  run(s,1,0,(s,n)=>n>20&&s.b[0].gnd,120);say('прыжок 1',s);run(s,0,-1,(s,n)=>n>60);say('',s);run(s,1,0,(s,n)=>n>20&&s.b[0].gnd,120);say('прыжок 2',s);run(s,1,-1,()=>false,200);say('дальше',s)}
 
-for(const X of [175,190,205]){const s=mk('Островок'),e=B(s,'ele'),M=B(s,'mouse'),H=B(s,'hippo');console.log('Островок, мышь довожу до',X);
+if(0)for(const X of [175,190,205]){const s=mk('Островок'),e=B(s,'ele'),M=B(s,'mouse'),H=B(s,'hippo');console.log('Островок, мышь довожу до',X);
  run(s,1,-1,s=>s.b[0].x>M.x+20,900);run(s,-1,-1,s=>M.x<X,900);wait2(s,40);say('мышь у слона',s);
  run(s,1,-1,(s,n)=>n>1);run(s,0,3,(s,n)=>n>10&&(H.tx==null||H.stuck>.3),900);say('бегемот сзади',s);
  run(s,-1,-1,s=>e.x>125,400);wait2(s,120);say('слон у бегемота',s);
