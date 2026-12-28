@@ -55,6 +55,27 @@ const BOX=[
  {name:'Цепочка',box:1,chud:[40,280],solid:[[0,14,32,4]],water:[[17,15,9,2,0,70]],dillo:[[110,280,1]],mouse:[[200,280,1]],ele:[{x:300,y:280}],koa:[{x:110,y:280,h:60,dir:1}],exit:[-99,-99]},
  {name:'Два озера',box:1,chud:[600,280],solid:[[0,14,32,4]],water:[[3,15,8,2,0,60],[21,15,8,2,1,60]],mouse:[[380,280,-1]],ele:[{x:278,y:280}],exit:[-99,-99]}
 ];
+// Игра: одна мысль на комнату. Проверено tools/solve.js
+const HARD=[
+ {name:'Мимо мыши',box:1,chud:[30,240],solid:[[0,14,32,4],[0,12,4,2],[21,8,5,1]],hip:[[118,280,1]],mouse:[[265,280,1]],ele:[{x:392,y:280}],exit:[470,160]},
+ {name:'Разворот',box:1,chud:[120,280],solid:[[0,14,17,4],[21,14,11,4]],water:[[17,15,4,3]],ele:[{x:60,y:280}],gir:[{x:275,y:280,dir:-1,st:1}],tree:[{x:175,y:280,h:60,dir:1}],koa:[{x:322,y:280,h:60,dir:-1}],exit:[600,280]},
+ {name:'Тот берег',box:1,chud:[226,280],solid:[[0,14,12,4],[17,14,7,4],[24,9,8,9]],water:[[12,15,5,3]],mouse:[[165,280,-1]],ele:[{x:90,y:280}],koa:[{x:212,y:280,h:120,dir:1}],exit:[600,180]},
+ {name:'Всех к стене',box:1,chud:[60,250],solid:[[0,14,32,4],[26,8,6,6]],dillo:[[60,280,1]],mouse:[[160,280,1]],ele:[{x:290,y:280}],exit:[600,160]},
+ {name:'Трамплин',box:1,chud:[30,240],solid:[[0,14,19,4],[0,12,4,2],[25,14,7,4]],water:[[19,15,6,3]],dillo:[[100,280,1]],ele:[{x:150,y:280}],gir:[{x:275,y:280,dir:-1,st:2}],tree:[{x:215,y:280,h:60,dir:1}],koa:[{x:345,y:280,h:60,dir:-1}],exit:[600,280]},
+ {name:'Двойной мост',box:1,chud:[20,280],solid:[[0,14,12,4],[16,14,4,4],[24,14,8,4]],water:[[12,15,4,3],[20,15,4,3]],ele:[{x:170,y:280}],mouse:[[75,280,1]],gir:[{x:325,y:280,dir:-1,st:1}],tree:[{x:328,y:280,h:60,dir:1}],koa:[{x:392,y:280,h:60,dir:-1}],exit:[600,280]},
+ {name:'Большой переезд',box:1,chud:[60,280],solid:[[0,14,12,4],[17,14,8,4],[25,11,4,7],[29,7,3,11]],water:[[12,15,5,3]],hip:[[290,310,1]],ele:[{x:206,y:280}],koa:[{x:212,y:280,h:120,dir:1}],exit:[606,140]},
+ {name:'Лодочник',box:1,chud:[30,240],solid:[[0,14,10,4],[0,12,4,2],[16,14,16,4],[23,8,5,1]],water:[[10,15,6,3]],hip:[[110,280,1]],mouse:[[380,280,1]],ele:[{x:500,y:280}],exit:[500,160]},
+ {name:'Спиной',box:1,chud:[240,280],solid:[[0,14,32,4],[7,9,9,1]],ele:[{x:60,y:280}],gir:[{x:295,y:280,dir:-1,st:1}],tree:[{x:200,y:280,h:60,dir:1}],koa:[{x:440,y:280,h:60,dir:-1}],exit:[180,180]},
+ {name:'Слон по мосту',box:1,chud:[20,280],solid:[[0,14,17,4],[21,14,11,4],[27,12,5,6]],water:[[17,15,4,3]],ele:[{x:200,y:280}],mouse:[[85,280,1]],gir:[{x:275,y:280,dir:-1,st:1}],tree:[{x:165,y:280,h:60,dir:1}],koa:[{x:322,y:280,h:60,dir:-1}],exit:[610,240]},
+ {name:'Упал и топнул',box:1,chud:[24,280],solid:[[0,14,6,4],[10,14,22,4],[19,9,3,1]],water:[[6,15,4,3]],ele:[{x:80,y:280}],gir:[{x:415,y:280,dir:-1,st:1}],tree:[{x:330,y:280,h:60,dir:1}],koa:[{x:80,y:280,h:120,dir:1},{x:560,y:280,h:60,dir:-1}],exit:[402,180]},
+ {name:'Тормоза',box:1,chud:[24,280],solid:[[0,14,32,4],[21,8,6,1]],water:[[8,15,9,2,0,70]],ele:[{x:135,y:280}],mouse:[[84,280,1]],hip:[[450,280,-1,1]],exit:[500,160]},
+ {name:'Всех через яму',box:1,chud:[30,240],solid:[[0,14,32,4],[0,12,4,2],[27,8,5,6]],water:[[14,15,9,2,0,70]],dillo:[[100,280,1]],mouse:[[160,280,1]],ele:[{x:255,y:280}],exit:[600,160]},
+ {name:'Островок',box:1,chud:[30,240],solid:[[0,12,4,6],[4,14,28,4],[28,12,4,6],[14,9,5,1]],hip:[[530,280,-1]],mouse:[[300,280,1]],ele:[{x:112,y:280}],exit:[330,180]},
+ {name:'Два озера',box:1,chud:[560,280],solid:[[0,14,32,4],[30,12,2,2],[20,8,4,1]],water:[[5,15,8,2,0,60],[18,15,8,2,1,60]],mouse:[[425,280,-1]],ele:[{x:312,y:280}],exit:[430,160]},
+ {name:'Заслонка',box:1,chud:[30,240],solid:[[0,14,32,4],[0,12,4,2],[21,8,5,1]],hip:[[110,280,1]],mouse:[[175,280,1]],ele:[{x:300,y:280}],gir:[{x:425,y:280,dir:-1,st:1}],exit:[480,160]},
+ {name:'Все по мосту',box:1,chud:[30,240],solid:[[0,14,19,4],[0,12,4,2],[23,14,9,4],[28,8,4,6]],water:[[19,15,4,3]],dillo:[[100,280,1]],mouse:[[158,280,1]],ele:[{x:266,y:280}],gir:[{x:315,y:280,dir:-1,st:1}],tree:[{x:225,y:280,h:60,dir:1}],koa:[{x:371,y:280,h:60,dir:-1}],exit:[610,160]},
+ {name:'Размен',box:1,chud:[40,280],solid:[[0,14,16,4],[20,14,12,4],[27,12,5,6]],water:[[16,15,4,3]],ele:[{x:470,y:280}],mouse:[[110,280,1]],koa:[{x:215,y:280,h:120,dir:1},{x:470,y:280,h:120,dir:-1}],exit:[610,240]}
+];
 const HIP=30,EH=66,W0={hippo:18,mouse:12,ele:40},H0={hippo:HIP,mouse:9,ele:56};
 const body=(k,x,y,dir)=>({k,x,y,vx:0,vy:0,go:0,tx:null,w:W0[k]||(k=='chud'?14:k=='crate'?18:16),h:H0[k]||(k=='chud'?26:k=='crate'?18:14),
   gnd:false,fly:false,land:0,dir:dir||1,roll:false,on:null,att:null,held:false,push:0,slip:0,climb:0,aim:0,ride:-1,rf:false,rc:0,ro:0,rl:0,sl:0,sd2:1,air:9,hc:0,r:0,sx:x,sy:y,sd:dir||1});
@@ -251,7 +272,8 @@ function step(s,mv,call){
     if(q){if(b.x<(q.l+q.r)/2)nx=Math.min(b.x,q.l-b.w/2);else nx=Math.max(b.x,q.r+b.w/2);
       if(Math.abs(nx-b.x)>4)nx=b.x;b.vx=0;b.sl=0;if(b.roll){b.roll=false;b.dir=-b.dir;s.ev.push(['bonk'])}}
     b.x=nx;let ny=b.y+b.vy*DT,g=false,on=null;q=hit(s,b,b.x,ny);
-    if(q){if(b.vy>=0){ny=Math.min(ny,Math.max(q.t,b.y-1));g=true}else ny=b.y;b.vy=0}
+    if(q&&b.vy>=0&&!q.c&&q.b<b.y-1&&q.t<b.y-6&&!hit(s,b,b.x,q.b+b.h+.1))ny=Math.max(ny,q.b+b.h+.1); // голова в потолке: выталкивает вниз, а не сквозь него
+    else if(q){if(b.vy>=0){ny=Math.min(ny,Math.max(q.t,b.y-1));g=true}else ny=b.y;b.vy=0}
     // спина, шея-мостик и голова: платформы, на которые встают сверху
     s.g.forEach((o,i)=>{const d=R.gir[i],h=headOf(d,o.a),m=4;
       const was=b.on&&b.on.g==i&&b.on.part,pu=d.dir*(px-d.x);let u0=d.dir*(b.x-d.x);
@@ -303,5 +325,5 @@ function step(s,mv,call){
     if(o!=s.open)s.ev.push([o?'open':'shut']);s.open=o}
   look(s);const c=s.b[0];if(!c.held&&c.gnd&&Math.abs(c.x-R.exit[0])<14&&Math.abs(c.y-R.exit[1])<30){s.win=true;s.ev.push(['win'])}}
 const clone=s=>({...s,ev:[],w:[...s.w],wt:[...s.wt],b:s.b.map(b=>({...b})),g:s.g.map(b=>({...b})),k:s.k.map(b=>({...b})),e:s.e.map(b=>({...b}))});
-root.ZOO={RM,surf,pitAt,treeOf,wat,hipTo,BOX,HIP,EH,MAP,DRAFTS,hit,ROLL,trees,low,LOW,KV,pond,landAt,clone,T,DT,L,BACK,ROOMS,make,step,headOf};
+root.ZOO={HARD,RM,surf,pitAt,treeOf,wat,hipTo,BOX,HIP,EH,MAP,DRAFTS,hit,ROLL,trees,low,LOW,KV,pond,landAt,clone,T,DT,L,BACK,ROOMS,make,step,headOf};
 })(typeof window=='undefined'?globalThis:window);

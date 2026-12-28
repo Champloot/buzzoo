@@ -1,0 +1,2 @@
+// Проигрывает записанные решения всех комнат игры
+const S=require('./solve.js'),o=require('./hard-plays.json');let bad=0;ZOO.HARD.forEach((R,i)=>{ZOO.ROOMS.t=R;let s=ZOO.make('t');for(let k=0;k<30;k++)ZOO.step(s,0,-1);S.settle(s);const A=(o[R.name]||'').split(' ').filter(Boolean).map(a=>a.split(',').map(Number));for(const [m,a] of A){s=S.act(s,m,a,a<0?10:m?22:1);if(s.win)break}if(!s.win)bad++;console.log(i+1,R.name,s.win?'пройдена, зовов '+A.filter(a=>a[1]>=0).length:'НЕ ПРОЙДЕНА')});process.exit(bad?1:0)
