@@ -50,7 +50,6 @@ const BOX=[
  {name:'Мышь',box:1,chud:[40,280],solid:[[0,14,24,4],[24,9,8,9]],mouse:[[170,280,1]],ele:[{x:275,y:280}],hip:[[446,280,-1,1]],exit:[600,180]}, // четвёртое число у бегемота: сидит в вольере и не ходит
  {name:'Переправа',box:1,chud:[90,280],solid:[[0,14,11,4],[14,14,11,4],[25,9,7,9]],water:[[11,15,3,3]],hip:[[36,280,1]],mouse:[[120,280,1]],ele:[{x:340,y:280}],exit:[600,180]},
  {name:'Абсурд',box:1,chud:[30,280],solid:[[0,14,24,4],[24,10,8,8]],mouse:[[110,280,1]],ele:[{x:190,y:280}],koa:[{x:290,y:280,h:120,dir:1}],gir:[{x:385,y:280,dir:1,st:1}],dillo:[[318,280,1]],exit:[-99,-99]},
- {name:'Катапульта',box:1,chud:[60,280],solid:[[0,14,22,4],[22,9,10,9]],ele:[{x:376,y:280}],koa:[{x:310,y:280,h:60,dir:-1}],exit:[600,180]},
  {name:'Разворот',box:1,chud:[120,280],solid:[[0,14,17,4],[19,14,13,4]],water:[[17,15,2,3]],ele:[{x:60,y:280}],gir:[{x:235,y:280,dir:-1,st:1}],tree:[{x:165,y:280,h:60,dir:1}],koa:[{x:320,y:280,h:60,dir:-1}],exit:[600,280]},
  {name:'Яма',box:1,chud:[30,280],solid:[[0,14,32,4],[27,12,5,2]],water:[[13,15,9,2,0,70]],mouse:[[95,280,1]],ele:[{x:206,y:280}],exit:[610,240]},
  {name:'Цепочка',box:1,chud:[40,280],solid:[[0,14,32,4]],water:[[17,15,9,2,0,70]],dillo:[[110,280,1]],mouse:[[200,280,1]],ele:[{x:300,y:280}],koa:[{x:110,y:280,h:60,dir:1}],exit:[-99,-99]},
@@ -66,17 +65,15 @@ function make(i){const r=ROOMS[i];return{i,t:0,w:(r.water||[]).map(w=>w[4]?0:1),
 // Коала: 0 сидит наверху, 1 спускается, 2 лезет вверх, 3 падает, 4 бежит к другому дереву. Дерево = {x,y,h,dir}, номер в k.at
 const KV=240,KRUN=150,trees=R=>[...R.koa||[],...R.tree||[]];
 const LOW=70,low=(k,d)=>k.ph<3&&d.y-k.y<=LOW; // невысоко над землёй: тут топот её стряхивает, даже если она просто сидит на низком дереве
-// слон и бегемот в песочнице для коалы тоже деревья, только ходячие: 200 + номер тела. Залезает, спускается, хватает и бросает точно так же
 // комната с учётом того, куда жирафы повернулись
 const TURNED=new WeakMap();
 const RM=s=>{const r=ROOMS[s.i];if(!r.gir||!r.box||s.g.every((g,i)=>g.x==r.gir[i].x&&g.dir==r.gir[i].dir))return r;const k=s.g.map(g=>g.x+'|'+g.dir).join();let m=TURNED.get(r);if(!m)TURNED.set(r,m={});return m[k]||(m[k]={...r,gir:r.gir.map((d,i)=>({...d,x:s.g[i].x,dir:s.g[i].dir}))})};
-const treeOf=(s,at)=>{if(at<200)return trees(RM(s))[at];const b=s.b[at-200];return{x:b.x,y:b.y,h:b.k=='ele'?EH:HIP,dir:b.dir||1}};
+const treeOf=(s,at)=>trees(RM(s))[at];
 const ME={k:'koa',w:14,h:14},wall=(s,x,y)=>{const q=hit(s,ME,x,y);return q&&!q.c};
 const onGir=(s,x,y)=>RM(s).gir?.some((d,i)=>{const g=s.g[i],u=d.dir*(x-d.x);return g.to<0&&Math.abs(y-d.y)<2&&u>=-BACK-4&&u<=(g.st?4:L+13)});
 const floor=(s,x,y)=>wall(s,x,y+3)||onGir(s,x,y);
 function other(s,k,x0,y0){ // ближайшее свободное дерево, до которого можно добежать по ровному
-  let best=-1,m=1e9;const all=trees(RM(s)).map((o,j)=>[o,j]);if(RM(s).box)s.b.forEach((b,i)=>{if((b.k=='ele'||b.k=='hippo')&&b.gnd&&!b.held&&!b.on)all.push([treeOf(s,200+i),200+i])});
-  all.forEach(([o,j])=>{const w=Math.abs(o.x-x0);if(j==k.at||Math.abs(o.y-y0)>2||w>=m||s.k.some(q=>q!=k&&q.at==j))return;
+  let best=-1,m=1e9;trees(RM(s)).forEach((o,j)=>{const w=Math.abs(o.x-x0);if(j==k.at||Math.abs(o.y-y0)>2||w>=m||s.k.some(q=>q!=k&&q.at==j))return;
     for(let u=0;u<=w;u+=7){const x=x0+Math.sign(o.x-x0)*u;if(wall(s,x,o.y)||!floor(s,x,o.y))return}m=w;best=j});return best}
 // Куски суши: клетки земли, которые касаются друг друга. Топот слышен только на своём куске
 const LANDS=new WeakMap();
@@ -204,11 +201,9 @@ function step(s,mv,call){
     ref=h=>h<0?null:h<100?s.b[h]:s.k[h-100]; // груз: тело или другая коала (100+номер)
   s.w.forEach((v,j)=>{const d=s.wt[j]-v;if(d)s.w[j]=Math.abs(d)<DT/.45?s.wt[j]:v+Math.sign(d)*DT/.45});for(const b of s.b)if(b.dr>0)b.dr-=DT;
   s.k.forEach((k,i)=>{const d=k.at<0?undefined:treeOf(s,k.at);
-    if(k.at>=200&&k.ph<3){k.x=d.x;if(!k.ph)k.y=d.y-d.h}
-    if(k.ph==4&&k.at>=200&&Math.abs(d.y-k.y)>8){k.ph=8;k.at=-1;return} // дерево ушло из-под носа
     if(k.ph==9||!k.ph&&!low(k,d))return;k.t+=DT;
     if(low(k,d)){const l=landAt(R,d.x,d.y);if(s.e.some((e,j)=>e.t<=.58&&e.t>.43&&!e.up&&landAt(R,e.x,e.y)==l)){const b=ref(k.held);if(b)free(b);k.held=-1;const o=other(s,k,d.x,d.y);if(o>=0)k.at=o;k.ph=3;k.t=0;s.ev.push(['shake',k.x,k.y]);return}}
-    if(k.ph==1){k.y=Math.min(d.y,d.y-d.h+k.t*KV);if(k.t*KV>=d.h){k.ph=2;k.t=0;let m=17;s.b.forEach((b,j)=>{let q=Math.abs(b.x-d.x);if(!b.held&&!b.att&&j!=k.at-200&&(b.k=='ele'?q<34&&(q/=2,1):b.k=='hippo'?q<26&&(q/=2,1):1)&&q<m&&Math.abs(b.y-d.y)<10){m=q;k.held=j}});
+    if(k.ph==1){k.y=Math.min(d.y,d.y-d.h+k.t*KV);if(k.t*KV>=d.h){k.ph=2;k.t=0;let m=17;s.b.forEach((b,j)=>{let q=Math.abs(b.x-d.x);if(!b.held&&!b.att&&(b.k=='ele'?q<34&&(q/=2,1):b.k=='hippo'?q<26&&(q/=2,1):1)&&q<m&&Math.abs(b.y-d.y)<10){m=q;k.held=j}});
       s.k.forEach((o,j)=>{const q=Math.abs(o.x-d.x);if(o!=k&&(o.ph==4||o.ph==8)&&q<m&&Math.abs(o.y-d.y)<10){m=q;k.held=100+j}});
       const b=ref(k.held);if(b){if(b.k){b.held=true;b.roll=b.fly=b.gnd=false;b.on=null}else{b.ph=9;b.at=-1}s.ev.push(['grab'])}}}
     if(k.ph==2){const b=ref(k.held),e=Math.min(1,k.t*KV/d.h);k.y=d.y-d.h*e;if(b){b.x=d.x;b.y=k.y}
@@ -298,8 +293,7 @@ function step(s,mv,call){
     for(const w of [...wat(s),[-9,20,99,99]])if(b.k!='hippo'&&!(b.k=='crate'&&b.gnd)&&b.x>w[0]*T&&b.x<(w[0]+w[2])*T&&b.y>w[1]*T+(b.k=='crate'?24:12)&&b.y<(w[1]+w[3])*T+20){s.ev.push(['splash',b.x,w[1]*T]);
       if(b.k=='chud')s.dead=true;else{b.x=b.sx;b.y=b.sy;b.dir=b.sd;b.vx=b.vy=0;b.roll=b.fly=false}}}
   // кого везут на спине
-  if(R.box){const t=tops(s);for(const b of s.b)if(b.on&&b.on.id){const u=t.find(q=>q.id==b.on.id),n=+b.on.id.slice(1),d=s.b[n].x-bx[n];if(u){if(d&&!hit(s,b,b.x+d,u.y))b.x+=d;if(!hit(s,b,b.x,u.y))b.y=u.y}}
-    for(const k of s.k)if(k.at>=200&&!k.ph){const d=treeOf(s,k.at);k.x=d.x;k.y=d.y-d.h}}
+  if(R.box){const t=tops(s);for(const b of s.b)if(b.on&&b.on.id){const u=t.find(q=>q.id==b.on.id),n=+b.on.id.slice(1),d=s.b[n].x-bx[n];if(u){if(d&&!hit(s,b,b.x+d,u.y))b.x+=d;if(!hit(s,b,b.x,u.y))b.y=u.y}}}
   ride(s,mv,old);
   // колючки: чудику больно, броненосец в панцире
   {const c=s.b[0];if(c.ride<0&&!c.held&&!s.dead)for(const t of R.thorn||[])if(c.x+4>t[0]*T&&c.x-4<(t[0]+t[2])*T&&c.y>t[1]*T-9&&c.y<t[1]*T+6){s.dead=true;s.ev.push(['ouch',c.x,t[1]*T])}}

@@ -196,7 +196,7 @@ function spotHip(){const c=s.b[0];s.b.forEach((b,i)=>{if(b.k!='hippo'||b.trip||b
   const key=[room,X,pick?b.x|0:'',i].join();if(spotHip.k!=key){const a=clone(s);let n=0;for(;n<700&&!a.dead&&!a.win;n++){step(a,0,n||!pick?-1:3);if(n>12&&a.b[i].gnd&&(a.b[i].tx==null||a.b[i].stuck>.5))break}spotHip.k=key;spotHip.p=[a.b[i].x,a.b[i].y]}const [PX,Y]=spotHip.p;
   x.save();x.setLineDash([5,5]);x.lineDashOffset=-clock*14;x.lineWidth=2.4;x.strokeStyle='#a5648d';x.beginPath();x.roundRect(PX-29,Y-31,58,30,9);x.stroke();x.restore()})}
 // пьёт: вода поднимается в хобот
-const koalaAt=k=>{const d=k.at>=0&&ZOO.treeOf(s,k.at);koala(d||{x:k.x,y:k.y,h:1,dir:1},k.at>=200&&!k.ph?{...k,ph:6}:k)}; // на спине сидит сверху, как на макушке жирафа
+const koalaAt=k=>koala(k.at>=0&&ZOO.treeOf(s,k.at)||{x:k.x,y:k.y,h:1,dir:1},k);
 const tiltOf=b=>{const R=RR(),f=X=>ZOO.surf(R,X)??(R.water[ZOO.pitAt(R,b.x)][1]-1)*T;return b.gnd&&!b.on&&ZOO.pitAt(R,b.x)>=0?Math.atan2(f(b.x+24)-f(b.x-24),48)*.8:0}; // на склоне наклоняется
 function eleBox(b,e){elephant({...b,dip:b.dr>0||ZOO.pond(s,b)>=0,tilt:tiltOf(b)},e);const q=b.dir<0?-1:1;if(b.dr>0){const X=b.x+q*57,Y=b.y-26,up=b.full;for(let i=0;i<4;i++){const u=(clock*2.6+i/4)%1,k=up?1-u:u;el(X+q*Math.sin(i*2+clock*9)*2,Y+k*46,3.2,4.4,'#4aa8dc')}}
   if(b.full&&!(b.dr>0)){const Y=b.y-84+(calm?0:Math.sin(clock*3)*1.5),X=b.x-q*4;for(const [z,c] of [[1.35,'#2a2a2a'],[1,'#4aa8dc']]){x.fillStyle=c;x.beginPath();x.moveTo(X,Y-9*z);x.quadraticCurveTo(X+8*z,Y+2,X+5.5*z,Y+5*z);x.quadraticCurveTo(X,Y+10*z,X-5.5*z,Y+5*z);x.quadraticCurveTo(X-8*z,Y+2,X,Y-9*z);x.fill()}}} // полный: над ним капля
