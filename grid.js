@@ -2,6 +2,9 @@
 (()=>{const {parse,move,neck,scared,D,NECK}=GRID,$=i=>document.getElementById(i),cv=$('c'),C=64;let x=cv.getContext('2d');
 let R,s,room=0,hist=[],Q=[],anim=null,wait=null,done={},over=0,clock=0,look=1,edir=[],mdir=[],shake=0,ac;
 try{const d=JSON.parse(localStorage.buzzooGrid||'{}');done=d.done||{};room=Math.min(d.room||0,GRID.ROOMS.length-1)}catch(e){}
+// запись ходов: > v < ^ шаги, 1 слон, 2 жираф, z отмена, r заново, W прошёл, x упёрся, точка: думал ещё 5 секунд
+let log={},tick=0;try{log=JSON.parse(localStorage.buzzooLog||'{}')}catch(e){}
+const rec=c=>{const n=GRID.ROOMS[room].name,t=Date.now(),p=tick?Math.min(9,(t-tick)/5000|0):0;tick=t;log[n]=((log[n]||'')+'.'.repeat(p)+c).slice(-6000);try{localStorage.buzzooLog=JSON.stringify(log)}catch(e){}};
 const save=()=>{try{localStorage.buzzooGrid=JSON.stringify({done,room})}catch(e){}};
 const IMG={};for(const n of ['chud','elephant','mouse']){IMG[n]=new Image;IMG[n].src='art/grid/'+n+'.png'}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -11,18 +14,19 @@ function load(i){room=i;({R,s}=parse(GRID.ROOMS[i]));hist=[];Q=[];anim=null;wait
 function size(){const k=Math.min(3,Math.max(1,devicePixelRatio||1));cv.width=(R.w-1)*C*k;cv.height=(R.h-1)*C*k;cv.style.aspectRatio=(R.w-1)+'/'+(R.h-1);cv.style.setProperty('--r',(R.w-1)/(R.h-1));R.k=k}
 function bar(){$('rooms').innerHTML=GRID.ROOMS.map((r,i)=>`<button data-i="${i}" aria-current="${i==room}" aria-label="Комната ${i+1}: ${r.name}">${i+1}${done[r.name]?' ✓':''}</button>`).join('')}
 // ход: считаем сразу, показываем по очереди
-function act(a){if(over)return;if(anim){wait=a;return}const n=move(R,s,a);if(a==0||a==2)look=a?-1:1;if(!n){tone(150,110,.08,'triangle',.08);return}
+function act(a){if(over)return;if(anim){wait=a;return}const n=move(R,s,a);if(a==0||a==2)look=a?-1:1;rec(n?'>v<^12'[a]:'x');if(!n){tone(150,110,.08,'triangle',.08);return}
   hist.push({s,look,edir:[...edir],mdir:[...mdir]});Q=n.ev.slice();if(a>3&&n.ev.every(e=>e.k=='no'))hist.pop();const from=s;s=n;anim={from:GRID.clone(from),st:null};
   if(a==4){tone(180,90,.25,'sine',.3)}if(a==5)tone(420,520,.2,'triangle',.12);next()}
 function next(){const st=anim.pos||(anim.pos={p:anim.from.p,m:[...anim.from.m],e:[...anim.from.e],g:anim.from.g.map(g=>g.d)});
   if(anim.cur)for(const e of anim.cur){if(e.k=='p')st.p=e.to;if(e.k=='m')st.m[e.i]=e.to;if(e.k=='e')st.e[e.i]=e.to;if(e.k=='g')st.g[e.i]=e.to}
-  if(!Q.length){anim=null;if(s.p==R.flag){over=1;done[GRID.ROOMS[room].name]=1;save();bar();[523,659,784].forEach((f,i)=>tone(f,f,.18,'triangle',.18,i*.09));setTimeout(()=>{if(over)load((room+1)%GRID.ROOMS.length)},900)}else if(wait!=null){const w=wait;wait=null;act(w)}return}
+  if(!Q.length){anim=null;if(s.p==R.flag){over=1;rec('W');done[GRID.ROOMS[room].name]=1;save();bar();[523,659,784].forEach((f,i)=>tone(f,f,.18,'triangle',.18,i*.09));setTimeout(()=>{tick=0;if(over)load((room+1)%GRID.ROOMS.length)},900)}else if(wait!=null){const w=wait;wait=null;act(w)}return}
   const e=Q.shift(),cur=[e];if(e.k=='g'||e.k=='stomp'||e.fly)while(Q.length&&(Q[0].ride!=null||Q[0].fly||e.k=='g'&&Q[0].k=='g'))cur.push(Q.shift());
   let t=.1;for(const e of cur){const dx=e.to!=null&&e.k!='g'?(e.to%R.w)-(e.from%R.w):0;if(e.k=='m'){if(dx)mdir[e.i]=Math.sign(dx);t=Math.max(t,e.fly?.3:.12);if(!e.fly&&e.ride==null)tone(1100,1500,.06,'sine',.06)}
     if(e.k=='e'){if(dx)edir[e.i]=Math.sign(dx);const n=Math.abs(e.to-e.from),l=n>=R.w?n/R.w:n;t=.07*l+.08;tone(300,380,.15,'sawtooth',.05);tone(120,70,.12,'sine',.25,t)}
     if(e.k=='stomp'){shake=1;t=Math.max(t,.12)}if(e.fly)t=Math.max(t,.32);if(e.k=='g')t=Math.max(t,.26);if(e.k=='no'){t=.2;tone(200,160,.15,'triangle',.1)}}
   anim.cur=cur;anim.t=0;anim.T=calm?.01:t}
-const undo=()=>{if(anim||!hist.length)return;const h=hist.pop();s=h.s;look=h.look;edir=h.edir;mdir=h.mdir;over=0;tone(300,240,.06,'sine',.08)};
+const again=()=>{rec('r');load(room)};
+const undo=()=>{if(anim||!hist.length)return;rec('z');const h=hist.pop();s=h.s;look=h.look;edir=h.edir;mdir=h.mdir;over=0;tone(300,240,.06,'sine',.08)};
 // рисование: бумага, штриховка, чёрный контур
 const hatch=(path,col,ink=2.2,step=7,bg='#fff')=>{x.save();x.beginPath();path();x.fillStyle=bg;x.fill();x.clip();x.strokeStyle=col;x.lineWidth=step*.62;x.beginPath();const W=R.w*C,H=R.h*C;for(let i=-H;i<W;i+=step){x.moveTo(i,H);x.lineTo(i+H,0)}x.stroke();x.restore();if(ink){x.beginPath();path();x.lineWidth=ink;x.strokeStyle='#2a2a2a';x.lineJoin='round';x.stroke()}};
 const rr=(a,b,w,h,r)=>x.roundRect(a,b,w,h,r);
@@ -56,10 +60,10 @@ let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;clock
 // управление: стрелки, 1 и 2; на телефоне провести пальцем, а зверя позвать, нажав на него
 const KEY={ArrowRight:0,KeyD:0,ArrowDown:1,KeyS:1,ArrowLeft:2,KeyA:2,ArrowUp:3,KeyW:3,Digit1:4,Digit2:5};
 const wake=()=>{try{ac=ac||new(window.AudioContext||webkitAudioContext);ac.resume()}catch(e){}};
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;wake();if(KEY[e.code]!=null){e.preventDefault();act(KEY[e.code])}else if(e.code=='KeyZ'||e.code=='Backspace'){e.preventDefault();undo()}else if(e.code=='KeyR')load(room)});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;wake();if(KEY[e.code]!=null){e.preventDefault();act(KEY[e.code])}else if(e.code=='KeyZ'||e.code=='Backspace'){e.preventDefault();undo()}else if(e.code=='KeyR')again()});
 let pt=null;const cell=e=>{const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)/r.width*(R.w-1)+.5|0,Y=(e.clientY-r.top)/r.height*(R.h-1)+.5|0;return Y*R.w+X};
 cv.addEventListener('pointerdown',e=>{wake();pt={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!pt)return;const a=e.clientX-pt.x,b=e.clientY-pt.y,m=Math.max(Math.abs(a),Math.abs(b));if(m>(pt.sw?34:22)){act(Math.abs(a)>Math.abs(b)?a>0?0:2:b>0?1:3);pt={x:e.clientX,y:e.clientY,sw:1}}});
 cv.addEventListener('pointerup',e=>{if(pt&&!pt.sw){const i=cell(e);if(s.e.includes(i))act(4);else if(s.g.some(g=>g.i==i||neck(R,g).includes(i)))act(5)}pt=null});cv.addEventListener('pointercancel',()=>pt=null);
-$('rooms').onclick=e=>{const b=e.target.closest('button');if(b)load(+b.dataset.i)};$('undo').onclick=undo;$('re').onclick=()=>load(room);
+$('rooms').onclick=e=>{const b=e.target.closest('button');if(b){tick=0;load(+b.dataset.i);if(log[GRID.ROOMS[room].name])rec('r')}};$('undo').onclick=undo;$('re').onclick=again;$('log').onclick=async()=>{const t='buzzoo клетки, версия '+(window.BUZZOO||'?')+'\n'+GRID.ROOMS.filter(r=>log[r.name]).map(r=>r.name+': '+log[r.name]).join('\n'),b=$('log');let ok=true;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}b.textContent=ok?'Скопировано':'Не вышло';setTimeout(()=>b.textContent='Скопировать запись',1500)};
 window.__grid={load,act,get s(){return s},get busy(){return!!anim}};load(room);requestAnimationFrame(loop)})();
