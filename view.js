@@ -45,7 +45,7 @@ const undo=()=>{if(!FREE||edit||next!=null)return;if(!past.length)return again()
 function bar(){if(MAP){$('rooms').innerHTML=RR()?.map?'':`<button data-map=1>${TR('К карте')}</button>`;$('re').hidden=!!RR()?.map;return}$('rooms').innerHTML=ROOMS.map((r,i)=>`<button data-i="${i}" title="${TR(r.name)}" aria-label="${TR('Комната')} ${i+1}: ${TR(r.name)}" aria-current="${i==room}">${i+1}${done[r.name]?' ✓':''}</button>`).join('')}
 $('rooms').onclick=e=>{const b=e.target.closest('button');if(b){if(b.dataset.map)toDoor(RR().name);else go(+b.dataset.i);cv.focus()}};
 $('re').onclick=()=>{FREE?again():go(room);cv.focus()};if(FREE){$('un').hidden=$('lg').hidden=false;$('un').onclick=()=>{undo();cv.focus()};$('zo').onclick=()=>{cam.far=!cam.far;cv.focus()};
-  $('lg').onclick=async()=>{const t='buzzoo, версия '+document.querySelector('#ver b').textContent+'\n'+ROOMS.filter(r=>logs[r.name]).map(r=>r.name+': '+logs[r.name]).join('\n'),b=$('lg');let ok=true;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}b.textContent=TR(ok?'Скопировано':'Не вышло');setTimeout(()=>b.textContent=TR('Скопировать запись'),1500);cv.focus()}}
+  $('lg').onclick=async()=>{const t='buzzoo, версия '+document.querySelector('#ver b').textContent+', кадров '+fps.toFixed(0)+'/с, холст '+cv.width+'×'+cv.height+', точек на пиксель '+devicePixelRatio+'\n'+ROOMS.filter(r=>logs[r.name]).map(r=>r.name+': '+logs[r.name]).join('\n'),b=$('lg');let ok=true;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}b.textContent=TR(ok?'Скопировано':'Не вышло');setTimeout(()=>b.textContent=TR('Скопировать запись'),1500);cv.focus()}}
 
 // ---------- звук ----------
 let ac,out,muted=false,beat=0,nextT=0;
@@ -339,8 +339,9 @@ function mapArt(R){const P=(t,X,Y,z,c='#2a2a2a')=>{x.textAlign='center';x.font=`
 const cam={x:0,y:0,z:1,far:false};let ZK=1;const roomW=()=>ZOO.RW(RR())*T,roomH=()=>ZOO.RH(RR())*T,wide=()=>roomW()>640||roomH()>360;
 function aimCam(dt){const c=s.b[0],W=roomW(),H=roomH(),Z=cam.far?Math.min(640/W,360/H):1,k=dt==null?1:1-Math.exp(-dt*7),fit=(p,L,V)=>L<=V?(L-V)/2:Math.max(0,Math.min(L-V,p));
   cam.z+=(Z-cam.z)*k;if(Math.abs(Z-cam.z)<.004)cam.z=Z;const vw=640/cam.z,vh=360/cam.z,X=fit(c.x+c.dir*40-vw/2,W,vw),Y=fit(c.y-20-vh*.56,H,vh);cam.x+=(X-cam.x)*(dt==null?1:1-Math.exp(-dt*4.5));cam.y+=(Y-cam.y)*(dt==null?1:1-Math.exp(-dt*6));if(cam.z!=Z||Z<1||dt==null){cam.x=fit(cam.x,W,vw);cam.y=fit(cam.y,H,vh)}}
-function draw(){const R=RR(),w=cv.clientWidth*devicePixelRatio|0,h=w*9/16|0;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
-  x.setTransform(w/640,0,0,w/640,0,0);sky();ZK=Math.round(cam.z*25)/25;x.save();x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y);if(wide()){x.fillStyle='#fff';x.fillRect(-2000,roomH()-1,6000,3000);x.fillStyle='#dcd8cc';x.fillRect(-2000,-2000,2000,6000);x.fillRect(roomW(),-2000,2000,6000)}if(shake>0&&!calm)x.translate(Math.sin(clock*90)*shake*5,Math.cos(clock*70)*shake*6);
+function draw(){const R=RR(),w=Math.round(cv.clientWidth*devicePixelRatio*res),h=w*9/16|0;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
+  x.setTransform(w/640,0,0,w/640,0,0);sky();ZK=Math.round(cam.z*25)/25;x.save();x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y);{const t=x.getTransform();x.setTransform(t.a,0,0,t.d,Math.round(t.e),Math.round(t.f))} // камера по целым пикселям: земля и звери не дрожат друг относительно друга
+  if(wide()){x.fillStyle='#fff';x.fillRect(-2000,roomH()-1,6000,3000);x.fillStyle='#dcd8cc';x.fillRect(-2000,-2000,2000,6000);x.fillRect(roomW(),-2000,2000,6000)}if(shake>0&&!calm)x.translate(Math.sin(clock*90)*shake*5,Math.cos(clock*70)*shake*6);
   trees(R).forEach(tree);if(!FREE)(R.ele||[]).forEach((d,i)=>elephant(s.e[i],s.e[i]));sign(R);
   gate(R);water(WT(R));ground(R);thorns(moats(R));if(R.gate)wire(R);plate(R);if(R.map)mapArt(R);const dp0=dip();(R.gir||[]).forEach((d,i)=>{const dp=dp0+sag(i);giraffe(dp>.2?{...d,y:d.y+dp}:d,s.g[i]);
     // стоит в воде: ноги уходят под воду. Островка нет, потому что там правда вода
@@ -440,6 +441,9 @@ function watch(){const c=s.b[0],R=RR(),d=s.b.filter(b=>b.k=='dillo');
 document.fonts?.load('700 21px Caveat','Записал').catch(()=>{});
 function drawToast(){if(toast<=0)return;x.font='700 21px Caveat,cursive';const W=x.measureText(TR('Записал в журнал')).width+46,u=Math.min(1,toast*3,(3.2-toast)*4),X=640-(W+10)*u,Y=14;x.save();x.translate(X,Y);x.rotate(-.025);rr(0,0,W,38,3,'#fbf4df');ln([[8,31],[W-8,31]],1,'#b9cfe0');x.fillStyle='#3d4452';x.font='700 21px Caveat,cursive';x.textAlign='left';x.textBaseline='middle';x.fillText(TR('Записал в журнал'),34,19);ln([[11,27],[23,11]],4,'#e0a458');ln([[9.500,29.500],[11,27]],2,'#3d4452');x.textBaseline='alphabetic';x.restore()}
 let last=0,acc=0,bumpT=0;
+let was=null;const keepPos=()=>{was={s,l:[...s.b,...s.e,...s.k].map(o=>[o,{x:o.x,y:o.y}]).concat(s.g.map(g=>[g,{a:g.a,...(g.p!=null&&g.to>=0?{p:g.p}:{})}]))}};
+// 2. если компьютер не успевает, рисуем чуть мельче, а не реже
+let res=1,tn=0,tt=0,tp=0,slowN=0,fps=0;const tune=t=>{const d=t-tp;tp=t;if(d>0&&d<200){tn++;tt+=d}if(tn<60)return;fps=1000*tn/tt;tn=tt=0;if(document.hidden)return;if(fps<48&&res>.5){if(++slowN>1){res=Math.max(.5,res-.2);slowN=0}}else slowN=0};
 function frame(t){requestAnimationFrame(frame);const dt=G.pause?0:Math.min(.05,(t-last)/1000||0);last=t;toast-=dt;clock+=dt;pad();
   mouth=Math.max(0,mouth-dt);shake=Math.max(0,shake-dt*3);sq=Math.max(0,sq-dt*6);
   for(const f of [...fx])if((f.t+=dt)>=f.d&&f.end)f.end();
@@ -458,7 +462,7 @@ function frame(t){requestAnimationFrame(frame);const dt=G.pause?0:Math.min(.05,(
     if(airOn&&c0.gnd){airOn=false;if(Math.abs(c0.x-airX)>30){learn.air=1;save()}}
     if(!learn.walk&&mvn&&!wheel.on&&(walked+=dt)>.35){learn.walk=1;save()}
     acc+=dt*(slowNow||airOn&&!c0.aim&&!mvn||wheel.on?.3:airOn?.5:1); // при открытом колесе время замедляется, но идёт
-    while(acc>=DT){acc-=DT;if(demo){const a=demo[demo.f/6|0];if(a){step(s,a[0],demo.f%6?-1:a[1]);demo.f++;events()}else{step(s,0,-1);events()}continue}
+    while(acc>=DT){acc-=DT;keepPos();if(demo){const a=demo[demo.f/6|0];if(a){step(s,a[0],demo.f%6?-1:a[1]);demo.f++;events()}else{step(s,0,-1);events()}continue}
       const mv=wheel.on&&wheel.src=='key'?0:Math.sign((K.KeyD||K.ArrowRight||K.tR?1:0)-(K.KeyA||K.ArrowLeft||K.tL?1:0)+padX)||(wheel.on?0:tap);tap=0;
       // зов не теряется, если зверь ещё занят: ждёт до полусекунды
       const busy=s.cd>0||pend==0&&s.e.some(e=>e.t>0)||pend==1&&s.g.some(g=>g.to>=0)||pend==2&&s.k.some(k=>k.ph);
@@ -467,7 +471,9 @@ function frame(t){requestAnimationFrame(frame);const dt=G.pause?0:Math.min(.05,(
       if(mv&&h.gnd&&!h.on&&bumpT<=0&&Math.abs(h.x-bx)<.1){const S=RR().solid,a=Math.floor((h.x+mv*11)/T),b=Math.round(h.y/T)-1,q=(a,b)=>S.some(c=>a>=c[0]&&a<c[0]+c[2]&&b>=c[1]&&b<c[1]+c[3]);
         if(!q(a,b)&&q(a,b-1)){bumpT=.9;sq=1;tone(190,110,.1,'triangle',.2);puff(h.x+mv*9,h.y-25,'#ffd23f',6,45);tall={x:h.x,y:h.y,q:mv,t:2.4};if(!wheel.on)say('tall')}}}}
   $('ts').hidden=!RR()?.map;$('ts').style.visibility=near?'visible':'hidden'; // зовут свайпом или зажатием, кнопка нужна только у двери
-  aimCam(dt);draw()}
+  // физика идёт шагами по 1/60 с, экран обновляется как хочет (75, 120, 144 Гц): рисуем положение между двумя шагами, иначе всё дёргается
+  const back=[],u=Math.min(1,acc/DT);if(was&&was.s==s)for(const [o,q] of was.l)for(const n in q){const d=o[n]-q[n];if(d&&Math.abs(d)<(n=='a'?.3:20)){back.push([o,n,o[n]]);o[n]=q[n]+d*u}}
+  aimCam(dt);draw();for(const [o,n,z] of back)o[n]=z;tune(t)}
 if($('ed')&&/[?&]edit/.test(location.search))$('ed').hidden=false; // редактор: только по адресу ?edit
 if(FREE){known=[1,1,1,1];G.known=known;Object.assign(learn,{walk:1,wheel:9,air:1,slow:1,fall:1,press:9});$('jr').hidden=true;document.querySelectorAll('.keys,.tap').forEach(e=>e.hidden=true)}
 load(BOX?0:MAP?(localStorage[STORE]?room:LAST+ROOMS.slice(LAST).findIndex(r=>r.map)):NEW?ROOMS.length-ZOO.DRAFTS.length:Math.min(room,ROOMS.length-1));requestAnimationFrame(frame);
