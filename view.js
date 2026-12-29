@@ -211,7 +211,7 @@ const aimHip=b=>{const d=b.trip||(b.tx!=null?Math.sign(b.tx-b.x):0);if(!d)return
   if(b.stuck>.12&&b.stuck<.5&&b.gnd&&Math.random()<.2)puff(b.x-d*24,b.y,PAPER?'#c9c7c0':'#fff',1,40)};
 // вольер: серый, почти фон. Чудик его не замечает, а бегемот выйти не может
 const fence=b=>{const g='#a9a69c',f='#f4f2ea';for(const o of [-9,-19]){ln([[b.x-38,b.y+o],[b.x+38,b.y+o]],4.4,g);ln([[b.x-38,b.y+o],[b.x+38,b.y+o]],2,f)}for(const o of [-36,-18,0,18,36]){rr(b.x+o-3.6,b.y-26,7.2,26,2.5,g);rr(b.x+o-2.2,b.y-24.6,4.4,24.6,1.6,f)}};
-const WT=R=>({...R,water:ZOO.wat(s)}); // вода на нынешнем уровне
+const WT=R=>({...R,water:ZOO.wat(s).filter(w=>!w[6])}),moats=R=>({...R,thorn:[...(R.thorn||[]),...(R.water||[]).filter(w=>w[6]).map(w=>[w[0],18,w[2]])]}); // ров: колючки на дне // вода на нынешнем уровне
 const sink=b=>{const w=ZOO.wat(s).find(w=>b.x>w[0]*T&&b.x<(w[0]+w[2])*T&&b.y>w[1]*T+4);if(!w)return;x.save();x.beginPath();x.rect(w[0]*T+2,w[1]*T-6,w[2]*T-4,99);x.clip();water(WT(RR()));x.restore()}; // в воде видна только спина
 function mouse(b){const q=b.dir,r=b.run?Math.sin(clock*30)*1.5:0;x.save();x.translate(b.x,b.y);ln([[-q*7,-3],[-q*13,-5+r],[-q*17,-2-r]],1.8,'#d98aa0');el(0,-5,8.500,5.500,'#a7a3b5');el(q*7,-6,4.500,3.8,'#a7a3b5');el(q*3,-11,3.6,3.8,'#e8b3c2');
   const E=()=>{el(q*8,-7,1.2,1.4,'#2a2a2a');el(q*11.5,-5.5,1.3,1.1,'#d9536f')};Q?keep(E):E();x.restore()}
@@ -333,7 +333,7 @@ function mapArt(R){const P=(t,X,Y,z,c='#2a2a2a')=>{x.textAlign='center';x.font=`
 function draw(){const R=RR(),w=cv.clientWidth*devicePixelRatio|0,h=w*9/16|0;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
   x.setTransform(w/640,0,0,w/640,0,0);sky();if(shake>0&&!calm)x.translate(Math.sin(clock*90)*shake*5,Math.cos(clock*70)*shake*6);
   trees(R).forEach(tree);if(!FREE)(R.ele||[]).forEach((d,i)=>elephant(s.e[i],s.e[i]));sign(R);
-  gate(R);water(WT(R));ground(R);thorns(R);if(R.gate)wire(R);plate(R);if(R.map)mapArt(R);const dp0=dip();(R.gir||[]).forEach((d,i)=>{const dp=dp0+sag(i);giraffe(dp>.2?{...d,y:d.y+dp}:d,s.g[i]);
+  gate(R);water(WT(R));ground(R);thorns(moats(R));if(R.gate)wire(R);plate(R);if(R.map)mapArt(R);const dp0=dip();(R.gir||[]).forEach((d,i)=>{const dp=dp0+sag(i);giraffe(dp>.2?{...d,y:d.y+dp}:d,s.g[i]);
     // стоит в воде: ноги уходят под воду. Островка нет, потому что там правда вода
     const cx=d.x-d.dir*25,w=(R.water||[]).find(w=>cx>w[0]*T&&cx<(w[0]+w[2])*T);if(w){const l=Math.max(w[0]*T+2,cx-40),r=Math.min((w[0]+w[2])*T-2,cx+40),t=Math.max(w[1]*T-8,d.y+30);x.save();x.beginPath();x.rect(l,t,r-l,360-t);x.clip();water(WT(R));x.restore()}});
   for(const b of s.b.slice(1))low7(b,b=>{b.k=='crate'?crate(b):b.k=='hippo'?(hippo(b),sink(b),aimHip(b),b.cage&&fence(b)):b.k=='mouse'?mouse(b):b.k=='ele'?eleBox(b,s.e[s.b.filter(q=>q.k=='ele').indexOf(b)]):dillo(b)});if(hipo()&&!FREE)spotHip();if(!s.dead)low7(s.b[0],chud);s.k.forEach(k=>koalaAt(k));

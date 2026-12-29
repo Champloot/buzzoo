@@ -57,24 +57,21 @@ const BOX=[
 ];
 // Игра: одна мысль на комнату. Проверено tools/solve.js
 const HARD=[
- {name:'Мимо мыши',box:1,chud:[30,240],solid:[[0,14,32,4],[0,12,4,2],[21,8,5,1]],hip:[[118,280,1]],mouse:[[265,280,1]],ele:[{x:392,y:280}],exit:[470,160]},
- {name:'Разворот',box:1,chud:[120,280],solid:[[0,14,17,4],[21,14,11,4]],water:[[17,15,4,3]],ele:[{x:60,y:280}],gir:[{x:275,y:280,dir:-1,st:1}],tree:[{x:175,y:280,h:60,dir:1}],koa:[{x:322,y:280,h:60,dir:-1}],exit:[600,280]},
- {name:'Тот берег',box:1,chud:[226,280],solid:[[0,14,12,4],[17,14,7,4],[24,9,8,9]],water:[[12,15,5,3]],mouse:[[165,280,-1]],ele:[{x:90,y:280}],koa:[{x:212,y:280,h:120,dir:1}],exit:[600,180]},
- {name:'Всех к стене',box:1,chud:[60,250],solid:[[0,14,32,4],[26,8,6,6]],dillo:[[60,280,1]],mouse:[[160,280,1]],ele:[{x:290,y:280}],exit:[600,160]},
- {name:'Трамплин',box:1,chud:[30,240],solid:[[0,14,19,4],[0,12,4,2],[25,14,7,4]],water:[[19,15,6,3]],dillo:[[100,280,1]],ele:[{x:150,y:280}],gir:[{x:275,y:280,dir:-1,st:2}],tree:[{x:215,y:280,h:60,dir:1}],koa:[{x:345,y:280,h:60,dir:-1}],exit:[600,280]},
- {name:'Двойной мост',box:1,chud:[20,280],solid:[[0,14,12,4],[16,14,4,4],[24,14,8,4]],water:[[12,15,4,3],[20,15,4,3]],ele:[{x:170,y:280}],mouse:[[75,280,1]],gir:[{x:325,y:280,dir:-1,st:1}],tree:[{x:328,y:280,h:60,dir:1}],koa:[{x:392,y:280,h:60,dir:-1}],exit:[600,280]},
- {name:'Большой переезд',box:1,chud:[60,280],solid:[[0,14,12,4],[17,14,8,4],[25,11,4,7],[29,7,3,11]],water:[[12,15,5,3]],hip:[[290,310,1]],ele:[{x:206,y:280}],koa:[{x:212,y:280,h:120,dir:1}],exit:[606,140]},
- {name:'Лодочник',box:1,chud:[30,240],solid:[[0,14,10,4],[0,12,4,2],[16,14,16,4],[23,8,5,1]],water:[[10,15,6,3]],hip:[[110,280,1]],mouse:[[380,280,1]],ele:[{x:500,y:280}],exit:[500,160]},
+ {name:'Верхом до слона',box:1,chud:[30,240],solid:[[0,14,32,4],[0,12,4,2],[21,8,5,1]],hip:[[118,280,1]],ele:[{x:392,y:280}],exit:[470,160]},
+ {name:'Разворот',box:1,chud:[120,280],solid:[[0,14,17,4],[21,14,11,4]],water:[[17,17,4,1,0,0,1]],ele:[{x:60,y:280}],gir:[{x:275,y:280,dir:-1,st:1}],tree:[{x:175,y:280,h:60,dir:1}],koa:[{x:322,y:280,h:60,dir:-1}],exit:[600,280]},
+ {name:'Тот берег',box:1,chud:[226,280],solid:[[0,14,12,4],[17,14,7,4],[24,9,8,9]],water:[[12,17,5,1,0,0,1]],mouse:[[165,280,-1]],ele:[{x:90,y:280}],koa:[{x:212,y:280,h:120,dir:1}],exit:[600,180]},
+ {name:'Всех к стене',box:1,chud:[60,250],solid:[[0,14,32,4],[26,6,6,8]],dillo:[[60,280,1]],mouse:[[160,280,1]],ele:[{x:290,y:280}],exit:[600,120]},
+ {name:'Трамплин',box:1,chud:[30,240],solid:[[0,14,19,4],[0,12,4,2],[26,14,6,4]],water:[[19,17,7,1,0,0,1]],dillo:[[100,280,1]],ele:[{x:150,y:280}],gir:[{x:275,y:280,dir:-1,st:2}],tree:[{x:215,y:280,h:60,dir:1}],koa:[{x:345,y:280,h:60,dir:-1}],exit:[600,280]},
+ {name:'Двойной мост',box:1,chud:[20,280],solid:[[0,14,12,4],[16,14,4,4],[24,14,8,4]],water:[[12,17,4,1,0,0,1],[20,17,4,1,0,0,1]],ele:[{x:170,y:280}],mouse:[[75,280,1]],gir:[{x:325,y:280,dir:-1,st:1}],tree:[{x:328,y:280,h:60,dir:1}],koa:[{x:392,y:280,h:60,dir:-1}],exit:[600,280]},
  {name:'Спиной',box:1,chud:[240,280],solid:[[0,14,32,4],[7,9,9,1]],ele:[{x:60,y:280}],gir:[{x:295,y:280,dir:-1,st:1}],tree:[{x:200,y:280,h:50,dir:1}],koa:[{x:440,y:280,h:60,dir:-1}],exit:[180,180]},
- {name:'Слон по мосту',box:1,chud:[20,280],solid:[[0,14,17,4],[21,14,11,4],[27,12,5,6]],water:[[17,15,4,3]],ele:[{x:200,y:280}],mouse:[[85,280,1]],gir:[{x:275,y:280,dir:-1,st:1}],tree:[{x:165,y:280,h:60,dir:1}],koa:[{x:322,y:280,h:60,dir:-1}],exit:[610,240]},
- {name:'Упал и топнул',box:1,chud:[24,280],solid:[[0,14,6,4],[10,14,22,4],[19,9,3,1]],water:[[6,15,4,3]],ele:[{x:80,y:280}],gir:[{x:415,y:280,dir:-1,st:1}],tree:[{x:330,y:280,h:60,dir:1}],koa:[{x:80,y:280,h:120,dir:1},{x:560,y:280,h:60,dir:-1}],exit:[402,180]},
+ {name:'Упал и топнул',box:1,chud:[24,280],solid:[[0,14,6,4],[10,14,22,4],[19,9,3,1]],water:[[6,17,4,1,0,0,1]],ele:[{x:80,y:280}],gir:[{x:415,y:280,dir:-1,st:1}],tree:[{x:330,y:280,h:60,dir:1}],koa:[{x:80,y:280,h:120,dir:1},{x:560,y:280,h:60,dir:-1}],exit:[402,180]},
  {name:'Тормоза',box:1,chud:[24,280],solid:[[0,14,32,4],[21,8,6,1]],water:[[8,15,9,2,0,70]],ele:[{x:135,y:280}],mouse:[[84,280,1]],hip:[[450,280,-1,1]],exit:[500,160]},
- {name:'Всех через яму',box:1,chud:[30,240],solid:[[0,14,32,4],[0,12,4,2],[27,8,5,6]],water:[[14,15,9,2,0,70]],dillo:[[100,280,1]],mouse:[[160,280,1]],ele:[{x:255,y:280}],exit:[600,160]},
+ {name:'Всех через яму',box:1,chud:[30,240],solid:[[0,14,32,4],[0,12,4,2],[25,6,7,8]],water:[[14,15,8,2,0,60]],dillo:[[100,280,1]],mouse:[[160,280,1]],ele:[{x:255,y:280}],exit:[600,120]},
  {name:'Островок',box:1,chud:[30,240],solid:[[0,12,4,6],[4,14,28,4],[28,12,4,6],[14,9,5,1]],hip:[[530,280,-1]],mouse:[[300,280,1]],ele:[{x:112,y:280}],exit:[330,180]},
  {name:'Два озера',box:1,chud:[560,280],solid:[[0,14,32,4],[30,12,2,2],[20,8,4,1]],water:[[5,15,8,2,0,60],[18,15,8,2,1,60]],mouse:[[425,280,-1]],ele:[{x:312,y:280}],exit:[430,160]},
  {name:'Заслонка',box:1,chud:[30,240],solid:[[0,14,32,4],[0,12,4,2],[21,8,5,1]],hip:[[110,280,1]],mouse:[[175,280,1]],ele:[{x:300,y:280}],gir:[{x:405,y:280,dir:-1,st:1}],exit:[480,160]},
- {name:'Все по мосту',box:1,chud:[30,240],solid:[[0,14,19,4],[0,12,4,2],[23,14,9,4],[28,8,4,6]],water:[[19,15,4,3]],dillo:[[100,280,1]],mouse:[[158,280,1]],ele:[{x:266,y:280}],gir:[{x:315,y:280,dir:-1,st:1}],tree:[{x:225,y:280,h:60,dir:1}],koa:[{x:371,y:280,h:60,dir:-1}],exit:[610,160]},
- {name:'Размен',box:1,chud:[40,280],solid:[[0,14,16,4],[20,14,12,4],[27,12,5,6]],water:[[16,15,4,3]],ele:[{x:470,y:280}],mouse:[[110,280,1]],koa:[{x:215,y:280,h:120,dir:1},{x:470,y:280,h:120,dir:-1}],exit:[610,240]}
+ {name:'Все по мосту',box:1,chud:[30,240],solid:[[0,14,19,4],[0,12,4,2],[23,14,9,4],[28,6,4,8]],water:[[19,17,4,1,0,0,1]],dillo:[[100,280,1]],mouse:[[158,280,1]],ele:[{x:266,y:280}],gir:[{x:315,y:280,dir:-1,st:1}],tree:[{x:225,y:280,h:60,dir:1}],koa:[{x:371,y:280,h:60,dir:-1}],exit:[610,120]},
+ {name:'Размен',box:1,chud:[40,280],solid:[[0,14,16,4],[20,14,12,4],[27,12,5,6]],water:[[16,17,4,1,0,0,1]],ele:[{x:470,y:280}],mouse:[[110,280,1]],koa:[{x:215,y:280,h:120,dir:1},{x:470,y:280,h:120,dir:-1}],exit:[610,240]}
 ];
 const HIP=30,EH=66,W0={hippo:18,mouse:12,ele:40},H0={hippo:HIP,mouse:9,ele:56};
 const body=(k,x,y,dir)=>({k,x,y,vx:0,vy:0,go:0,tx:null,w:W0[k]||(k=='chud'?14:k=='crate'?18:16),h:H0[k]||(k=='chud'?26:k=='crate'?18:14),
@@ -133,7 +130,7 @@ const wake={e(s,i){const e=s.e[i],b=s.b.filter(b=>b.k=='ele')[i],j=b?pond(s,b):-
   g(s,i){const R=RM(s),g=s.g[i];if(g.to<0){const d2=b=>R.gir[i].dir*(b.x-R.gir[i].x);g.to=(g.st+1)%3;g.p=0;s.ev.push(['ans',1,i]);
       for(const b of s.b)if(b.on&&b.on.g==i&&b.on.part=='neck'&&g.to==1){b.on={g:i,part:'slope'};b.sl=1;b.r=d2(b);if(b.k=='dillo')b.roll=true}
         else if(b.on&&b.on.g==i&&b.on.part!='back'&&b.on.part!='slope'){b.sl=b.slip=0;b.att={g:i,part:b.on.part,x:b.x,y:b.y,off:b.x-headOf(R.gir[i],g.a)[0]};b.roll=b.fly=false}}}};
-// Верхом на броненосце: чудик стоит на нём сам. Слезть можно, когда броненосец остановился и стрелку нажали заново
+// Верхом на броненосце: чудик стоит на нём сам. Слезает по новому нажатию стрелки: в новых комнатах и на ходу, и в полёте, в прежних только со стоящего
 const RIDE=17;
 function ride(s,mv,old){const R=RM(s),c=s.b[0];c.rc=Math.max(0,c.rc-DT);
   if(c.ride<0&&!c.held&&!c.att&&!c.on&&!c.gnd&&c.vy>=0&&!c.rc)s.b.forEach((d,i)=>{if(c.ride>=0||d.k!='dillo'||d.held||d.att)return;const [cy,dy]=old[i];
@@ -144,12 +141,13 @@ function ride(s,mv,old){const R=RM(s),c=s.b[0];c.rc=Math.max(0,c.rc-DT);
   if(d.held||hit(s,c,d.x,d.y-RIDE))return off(); // утащила коала или задел головой потолок
   c.ro-=Math.sign(c.ro)*Math.min(Math.abs(c.ro),150*DT);c.rl=Math.max(0,c.rl-130*DT);if(c.ro&&hit(s,c,d.x+c.ro,d.y-RIDE))c.ro=0;
   c.x=d.x+c.ro;c.y=d.y-RIDE+c.rl;c.vx=c.vy=0;c.gnd=true;c.on=null;c.land=0;c.air=0;if(d.roll)c.dir=d.dir;
-  if(mv&&c.rf&&!d.roll&&d.gnd){off();c.aim=mv;c.x+=mv*WALK*DT}}
+  if(mv&&c.rf&&(R.box||!d.roll&&d.gnd)){const v=d.gnd?0:d.vy;off();c.vy=v;c.aim=c.dir=mv;if(!hit(s,c,c.x+mv*WALK*DT,c.y))c.x+=mv*WALK*DT}} // в полёте скорость вверх сохраняется
 // Самостоятельные звери. Точка внутри земли, край без опоры, спины, на которые можно встать
 const PT={k:'pt',w:2,h:2},solidAt=(s,x,y)=>!!hit(s,PT,x,y),PE={k:'ele',w:2,h:2},wallAt=(s,x,y)=>!!hit(s,PE,x,y); // wallAt: без ящиков
 // вода с учётом уровня: слон может выпить реку и вылить обратно
-const wat=s=>(RM(s).water||[]).map((w,j)=>s.w[j]>=1?w:[w[0],w[1]+w[3]*(1-s.w[j]),w[2],w[3]*s.w[j],0,w[5]]).filter(w=>w[3]>.1);
-const wetAt=(s,x,y)=>wat(s).find(w=>x>w[0]*T&&x<(w[0]+w[2])*T&&y>w[1]*T-22);
+const wat=s=>(RM(s).water||[]).map((w,j)=>s.w[j]>=1?w:[w[0],w[1]+w[3]*(1-s.w[j]),w[2],w[3]*s.w[j],0,w[5],w[6]]).filter(w=>w[3]>.1);
+const wetAt=(s,x,y)=>wat(s).find(w=>!w[6]&&x>w[0]*T&&x<(w[0]+w[2])*T&&y>w[1]*T-22);
+const moat=(s,x)=>wat(s).some(w=>x>w[0]*T&&x<(w[0]+w[2])*T);
 const TOP={hippo:[HIP,26],ele:[EH,44],dillo:[15,9]},tops=s=>{const a=[];if(RM(s).box)s.b.forEach((b,i)=>{const t=TOP[b.k];if(t)a.push({id:'b'+i,k:b.k,x:b.x+(b.k=='ele'?5*b.dir:0),y:b.y-t[0],f:b.y,w:t[1]})});return a};
 // в песочнице слон это такое же тело, как все: его можно бросить, прокатить и поднять
 const eles=s=>{if(!RM(s).box)return;let n=0;for(const b of s.b)if(b.k=='ele'){const e=s.e[n++];e.x=b.x;e.y=b.y;e.dir=b.dir;e.up=!b.gnd||b.held||!!b.att}};
@@ -163,7 +161,8 @@ const REACH=140;
 function look(s){const R=RM(s);if(!R.box)return;s.g.forEach((g,i)=>{const d=R.gir[i],m=d.x-d.dir*BACK/2;if(g.to>=0)return;
   const side=[-1,1].map(v=>{let q=REACH,r=0;trees(R).forEach((t,j)=>{const u=(t.x-m)*v;if(u>0&&u<q&&Math.abs(t.y-d.y)<60){q=u;r=s.k.some(k=>k.at==j&&k.ph<3)?-1:1}});return r});
   const v=side[1]>side[0]?1:side[1]<side[0]?-1:d.dir;if(v==d.dir)return;
-  if(s.b.some(b=>b.att&&b.att.g==i||b.on&&b.on.g==i&&b.on.part!='back')||s.k.some(k=>k.ph==6&&k.g==i))return; // на шее кто-то есть: ждёт
+  if(s.k.some(k=>k.ph==6&&k.g==i))return;
+  for(const b of s.b)if(b.att&&b.att.g==i||b.on&&b.on.g==i&&b.on.part!='back'){b.att=b.on=null;b.gnd=false;b.sl=b.slip=0} // никого не ждёт: кто был на шее, остаётся без неё и падает
   g.dir=v;g.x=m+v*BACK/2;g.pa=g.a;s.ev.push(['turn',m,d.y]);
   if(g.st==2)for(const b of s.b)if(!b.held&&Math.abs(b.x-g.x)<6+b.w/2&&b.y>d.y-L+1&&b.y-b.h<d.y){const o=b.x<g.x?-1:1;for(const z of [o,-o]){const X=g.x+z*(6.1+b.w/2);if(!hit(s,b,X,b.y)){b.x=X;break}}}
   again(s)})}
@@ -174,7 +173,7 @@ function wild(s){const R=RM(s),c=s.b[0];
       if(Math.abs(q)<58&&Math.abs(c.y-b.y)<H&&!c.held)b.run=q<0?-1:1;else if(Math.abs(q)>92||Math.abs(c.y-b.y)>=H)b.run=0;
       if(b.dash>0){b.dash-=DT;b.run=b.dd}
       else if(b.run&&Math.abs(q)<24&&b.cor>.3){b.cor=0;b.dash=.75;b.dd=b.run=-b.run} // загнали в угол: проскакивает под ногами
-      if(b.run){const v=b.run,X=b.x+v*12;if(!dryAt(s,b,X)&&!b.on&&wetAt(s,X,400)&&!tops(s).some(t=>Math.abs(t.y-b.y)<4&&Math.abs(t.x-X)<t.w+9)||b.on&&b.on.id&&!dryAt(s,b,X)&&wetAt(s,X,400)&&!tops(s).some(t=>Math.abs(t.y-b.y)<4&&Math.abs(t.x-X)<t.w+9)){b.run=0;b.dash=0;b.cor=(b.cor||0)+DT}else{b.go=v*135;b.dir=v;b.cor=Math.abs(b.x-(b.ox??-9))<.3?(b.cor||0)+DT:0}b.ox=b.x}else b.cor=0}
+      if(b.run){const v=b.run,X=b.x+v*12;if(!dryAt(s,b,X)&&!b.on&&moat(s,X)&&!tops(s).some(t=>Math.abs(t.y-b.y)<4&&Math.abs(t.x-X)<t.w+9)||b.on&&b.on.id&&!dryAt(s,b,X)&&moat(s,X)&&!tops(s).some(t=>Math.abs(t.y-b.y)<4&&Math.abs(t.x-X)<t.w+9)){b.run=0;b.dash=0;b.cor=(b.cor||0)+DT}else{b.go=v*135;b.dir=v;b.cor=Math.abs(b.x-(b.ox??-9))<.3?(b.cor||0)+DT:0}b.ox=b.x}else b.cor=0}
     if(b.k=='hippo'){b.go=0;if(b.on&&b.on.part=='climb'&&b.tx!=null){b.want=b.tx;b.tx=null} // на шею не взобрался: второй раз не лезет
       if(b.trip){if(!(c.on&&c.on.id=='b'+s.b.indexOf(b)||!c.gnd&&!c.held&&Math.abs(c.x-b.x)<44&&c.y<b.y)){b.tx=b.gnd?cell(b.x+(b.stuck>.1?0:b.trip*8)):null;b.trip=0;b.stuck=0}else{b.stuck=(b.stuck||0)+DT;b.go=b.trip*85;b.dir=b.trip}}
       if(b.tx!=null){const q=b.tx-b.x;if(Math.abs(q)<.3){b.tx=null;b.stuck=0}else{b.stuck=(b.stuck||0)+DT; // таймера нет: упирается, пока не дойдёт или не позовут снова
@@ -193,7 +192,8 @@ function wild(s){const R=RM(s),c=s.b[0];
     if(!ok(v)&&wild)v=-v;e.dir=v;if(ok(v)){e.go=v*(wild?150:115);e.was=v}else{if(e.was){e.want=v;s.ev.push(['skid',e.x+v*34,e.y,v])}e.was=0}});}
 // жираф сменил позу: дорога могла открыться. Слон, если мышь всё ещё позади, бежит дальше, бегемот снова идёт, куда звали
 function again(s){for(const b of s.b){if(b.k=='hippo'&&b.want!=null&&b.tx==null&&!b.trip){b.tx=b.want;b.want=null;b.stuck=0}
-  if(b.k=='ele'){b.bar=0;if(b.want&&!b.was&&s.b.some(m=>m.k=='mouse'&&Math.abs(m.y-b.y)<30&&(b.x-m.x)*b.want>0&&Math.abs(m.x-b.x)<200))b.was=b.want;b.want=0}}}
+  if(b.k=='ele'){b.bar=0;if(b.want&&!b.was&&s.b.some(m=>m.k=='mouse'&&Math.abs(m.y-b.y)<30&&(b.x-m.x)*b.want>0&&Math.abs(m.x-b.x)<200))b.was=b.want;b.want=0;
+    if(!b.was)for(const m of s.b)if(m.k=='mouse'&&!m.held&&Math.abs(m.y-b.y)<30&&Math.abs(m.x-b.x)<120)b.was=m.x<b.x?1:-1}}} // дрожал, а дорогу открыли: уходит
 function step(s,mv,call){
   const R=RM(s);s.t+=DT;s.ev=[];if(s.dead||s.win)return;eles(s);s.cd=Math.max(0,s.cd-DT);
   if(call>=0&&s.cd<=0){s.cd=.15;s.ev.push(['call',call]);
@@ -205,10 +205,11 @@ function step(s,mv,call){
       if(up&&b.trip){b.tx=cell(b.x+b.trip*8);b.trip=0}else if(up){b.trip=c.dir;b.tx=null}else{b.trip=0;b.tx=hipTo(c)}
       s.ev.push(['ans',3,i])}});if(call==3)s.b.forEach((b,i)=>{if(b.k=='dillo'&&!b.held&&!b.att&&!b.fly&&(!b.roll||b.set)){b.roll=true;b.set=0;s.ev.push(['ans',3,i])}});}
   // топот: земля «звенит» ещё 0.15 с, и считается даже тот, кто только что сошёл с края
-  for(const b of s.b){b.air=b.gnd?0:b.air+DT;if(b.gnd){const c=b.on?null:s.b.find(c=>c!=b&&c.k=='crate'&&Math.abs(c.y-18-b.y)<2&&Math.abs(c.x-b.x)<9+b.w/2);const u=b.on&&b.on.id&&tops(s).find(t=>t.id==b.on.id);b.land=u?landAt(R,u.x,u.f):b.on?0:c?c.land:landAt(R,b.x,b.y,b.w)}b.hc=Math.max(0,b.hc-DT)}
+  for(const b of s.b){b.air=b.gnd?0:b.air+DT;if(b.gnd){const c=b.on?null:s.b.find(c=>c!=b&&c.k=='crate'&&Math.abs(c.y-18-b.y)<2&&Math.abs(c.x-b.x)<9+b.w/2);const u=b.on&&b.on.id&&tops(s).find(t=>t.id==b.on.id);b.land=u?landAt(R,u.x,u.f):b.on?R.box&&b.on.g>=0&&!b.sl&&!b.slip?landAt(R,R.gir[b.on.g].x-R.gir[b.on.g].dir*BACK/2,R.gir[b.on.g].y):0:c?c.land:landAt(R,b.x,b.y,b.w)}b.hc=Math.max(0,b.hc-DT)}
   for(const [ei,e] of s.e.entries())if(e.t>0){const p=e.t;e.t-=DT;if(p>.58&&e.t<=.58)s.ev.push(['stomp']);
     if(e.t<=.58&&e.t>.43&&!e.up){const l=landAt(R,e.x,e.y);
       for(const b of s.b)if(l&&b.land==l&&!(b.k=='chud'&&b.on&&b.on.id&&s.b[+b.on.id.slice(1)].trip)&&!(b.ride>=0)&&b.k!='crate'&&b.k!='ele'&&!b.cage&&b.air<.1&&b.vy>=0&&!b.hc&&!b.fly&&!b.held&&!b.att){b.vy=b.k=='dillo'?-DHOP:-HOP;b.gnd=false;b.on=null;b.hc=.4}}}
+  const bx=s.b.map(b=>b.x);
   s.g.forEach((g,i)=>{const d=R.gir[i];g.pa=g.a;if(g.to<0)return;g.p=Math.min(1,g.p+DT/(g.to?.35:.45));
     const e=g.p*g.p*(3-2*g.p);g.a=ANG[g.st]+(ANG[g.to]-ANG[g.st])*e;const h=headOf(d,g.a);
     for(const b of s.b)if(b.att&&b.att.g==i){const a=b.att;
@@ -240,12 +241,12 @@ function step(s,mv,call){
         if(u>=0&&u<=L+8&&Math.abs(uy*c-ux*n)<11||k.vy>0&&ux<=0&&ux>=-BACK&&Math.abs(Y-o.y)<8){k.ph=6;k.g=j;k.u=ux<=0&&uy<12?ux:Math.min(L,u);return}}
       if(wall(s,k.x,Y)){if(k.vy>0){Y=Math.floor((Y+.01)/T)*T;k.ph=8}else Y=k.y;k.vy=0}k.y=Y;
       if(Y>380||wat(s).some(w=>k.x>w[0]*T&&k.x<(w[0]+w[2])*T&&Y>w[1]*T+12)){ // вода: вылезает у своего дерева
-        s.ev.push(['splash',k.x,Math.min(Y,350)]);const h=[i,...TR.keys()].find(j=>!s.k.some(q=>q!=k&&q.at==j));k.at=h;k.x=TR[h].x;k.y=TR[h].y;k.ph=2;k.t=0}}
+        s.ev.push([R.box?'ouch':'splash',k.x,Math.min(Y,350)]);const h=[i,...TR.keys()].find(j=>!s.k.some(q=>q!=k&&q.at==j));k.at=h;k.x=TR[h].x;k.y=TR[h].y;k.ph=2;k.t=0}}
     else if(k.ph==6){const o=R.gir[k.g],g=s.g[k.g];k.u=Math.min(L,k.u+130*DT); // лезет до макушки и сидит там, пока шея не ляжет вровень с землёй
       if(k.u>0){k.x=o.x+o.dir*k.u*Math.cos(g.a);k.y=o.y-k.u*Math.sin(g.a)}else{k.x=o.x+o.dir*k.u;k.y=o.y}
       if(g.st==0&&g.to<0){const j=other(s,k,k.x,o.y);if(j>=0){k.at=j;k.ph=4;k.y=o.y}}}
     else if(k.ph==8){if(!floor(s,k.x,k.y)){k.ph=5;k.vx=k.vy=0;return}const j=other(s,k,k.x,k.y);if(j>=0){k.at=j;k.ph=4}}});
-  wild(s);const old=s.b.map(b=>[s.b[0].y,b.y]),bx=s.b.map(b=>b.x);
+  wild(s);const old=s.b.map(b=>[s.b[0].y,b.y]);
   for(const b of s.b){if(b.held||b.att||b.ride>=0){b.aim=0;continue}const wt=b.on&&b.on.id;
     if(b.k=='chud'&&(mv||b.gnd))b.aim=mv; // в воздухе хватает одного нажатия: летит туда, куда нажали последний раз
     if(b.k=='chud'&&!mv&&!b.gnd&&b.vy>0&&s.b.some(c=>c.k=='crate'&&c.gnd&&Math.abs(c.x-b.x)<7&&c.y-18>=b.y-1&&c.y-18-b.y<60))b.aim=0; // стрелку не держат: опускается на ящик, а не перелетает
@@ -312,10 +313,11 @@ function step(s,mv,call){
       b.fly=false;b.vx=0;s.ev.push(['land'])}
     if(b.k=='crate'&&b.gnd&&!g)b.vx=Math.sign(b.push)*110; // падает по инерции и не прилипает к уступу
     b.y=ny;b.gnd=g;b.on=on;if(!on||on.part!='climb')b.slip=0;
-    for(const w of [...wat(s),[-9,20,99,99]])if(b.k!='hippo'&&!(b.k=='crate'&&b.gnd)&&b.x>w[0]*T&&b.x<(w[0]+w[2])*T&&b.y>w[1]*T+(b.k=='crate'?24:12)&&b.y<(w[1]+w[3])*T+20){s.ev.push(['splash',b.x,w[1]*T]);
-      if(b.k=='chud')s.dead=true;else{b.x=b.sx;b.y=b.sy;b.dir=b.sd;b.vx=b.vy=0;b.roll=b.fly=false}}}
+    for(const w of [...wat(s),[-9,20,99,99]])if((b.k!='hippo'||w[6])&&!(b.k=='crate'&&b.gnd)&&b.x>w[0]*T&&b.x<(w[0]+w[2])*T&&b.y>w[1]*T+(b.k=='crate'?24:12)&&b.y<(w[1]+w[3])*T+20){s.ev.push([w[6]?'ouch':'splash',b.x,w[1]*T]);
+      if(b.k=='chud')s.dead=true;else{const j=pitAt(R,b.sx);b.x=b.sx;b.y=b.sy;if(j>=0&&s.w[j]>.05){const w=R.water[j],l=w[0]*T-12,q=(w[0]+w[2])*T+12;b.x=b.sx-l<q-b.sx?l:q;b.y=(w[1]-1)*T} // его место под водой: на ближайший берег
+        b.dir=b.sd;b.vx=b.vy=0;b.roll=b.fly=false}}}
   // кого везут на спине
-  if(R.box){const t=tops(s);for(const b of s.b)if(b.on&&b.on.id){const u=t.find(q=>q.id==b.on.id),n=+b.on.id.slice(1),d=s.b[n].x-bx[n];if(u){if(d&&!hit(s,b,b.x+d,u.y))b.x+=d;if(!hit(s,b,b.x,u.y))b.y=u.y}}}
+  if(R.box){const t=tops(s);for(const b of s.b)if(b.on&&b.on.id){const u=t.find(q=>q.id==b.on.id),n=+b.on.id.slice(1),d=s.b[n].x-bx[n];if(u){if(d&&Math.abs(d)<15&&!hit(s,b,b.x+d,u.y))b.x+=d;if(!hit(s,b,b.x,u.y))b.y=u.y}}}
   ride(s,mv,old);
   // колючки: чудику больно, броненосец в панцире
   {const c=s.b[0];if(c.ride<0&&!c.held&&!s.dead)for(const t of R.thorn||[])if(c.x+4>t[0]*T&&c.x-4<(t[0]+t[2])*T&&c.y>t[1]*T-9&&c.y<t[1]*T+6){s.dead=true;s.ev.push(['ouch',c.x,t[1]*T])}}
