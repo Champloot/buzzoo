@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Buzzoo: клетки</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Rubik;font-weight:500;font-display:swap;src:url(font/rubik-latin-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193}
+@font-face{font-family:Rubik;font-weight:500;font-display:swap;src:url(font/rubik-cyrillic-500.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#dcd8cc;color:#2a2a2a;font:500 16px/1.4 Rubik,system-ui,sans-serif;display:grid;place-content:center;padding:12px}
+main{width:min(1000px,calc(100vw - 24px));display:grid;justify-items:center;gap:12px}
+canvas{display:block;width:min(100%,calc((100dvh - 100px)*var(--r)));border-radius:14px;box-shadow:0 0 0 2.5px #2a2a2a;touch-action:none;cursor:pointer}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}nav span{display:contents}
+button{font:inherit;min-width:44px;min-height:44px;padding:0 14px;border:2px solid #2a2a2a;border-radius:12px;background:#fffdf6;color:inherit;cursor:pointer}
+button[aria-current=true]{background:#ffd23f}button:focus-visible{outline:3px solid #4aa8dc;outline-offset:2px}
+</style></head><body><main><canvas id="c" aria-label="Игровое поле"></canvas>
+<nav><span id="rooms"></span><button id="undo">Отменить</button><button id="re">Заново</button></nav></main>
+<script src="grid-core.js?v=68"></script><script src="grid.js?v=68"></script></body></html>
